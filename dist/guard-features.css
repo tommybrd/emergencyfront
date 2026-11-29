@@ -36,7 +36,8 @@ body[data-role="caserne"] .policePanel:has(.policeButtons):not(:has(.securitySta
 .requestReinforce{width:100%;margin:6px 0;padding:8px;background:#3a2c20;border:1px solid #b28b4e;color:#f1cd83;font-weight:700;cursor:pointer}.reinforceBadge{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#c4472f;color:#fff;font:800 11px/1 'IBM Plex Mono',monospace}.reinforceChoices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.reinforceChoices button{padding:8px 12px}
 body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 
-body:has(#vehiclePanel:not(.hidden)) #rolePanel,body:has(#incidentPanel:not(.hidden)) #rolePanel{left:auto;right:16px}
+/* Chef d'agrès : la tablette reste toujours à gauche ; pupitre et fiche s'ouvrent à sa droite. */
+@media(min-width:760px){body[data-role="agres"] :is(#incidentPanel,.vehicleConsole){left:calc(var(--hud-edge,16px) + 326px);right:auto}body[data-role="agres"] #incidentPanel{width:min(500px,calc(100vw - var(--hud-edge,16px)*2 - 336px))}body[data-role="agres"] .vehicleConsole{width:min(350px,calc(100vw - var(--hud-edge,16px)*2 - 336px))}}
 
 /* Panneau du chef d'agrès : une seule colonne lisible, de haut en bas. */
 #rolePanel>*{padding:10px 14px}#rolePanel>*+*{border-top:1px solid #ffffff14}

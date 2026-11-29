@@ -569,3 +569,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Ordre de départ v209 — 29 novembre 2026
 
 - Deux engins du même centre, à leur remise, partent dans l'ordre de leur numéro : VSAV 1, puis VSAV 2, puis VSAV 3 (avant, le plus proche de la sortie partait en premier, souvent VSAV 3). Un engin déjà sur la route reste choisi s'il est le plus proche. S'applique au CODIS, au départ type et aux renforts.
+
+## Radio de reconnaissance et tablette fixe v210 — 29 novembre 2026
+
+- Plus de message radio « reconnaissance engagée » : le bouton du chef d'agrès lance la reconnaissance sans radio, et l'arrivée des engins s'annonce par « Sur les lieux. » (statut SLL compris).
+- Chef d'agrès : la tablette reste toujours à gauche ; la fiche d'intervention et le pupitre de l'engin s'ouvrent à sa droite.

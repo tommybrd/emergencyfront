@@ -555,3 +555,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Ordre de départ v209 — 29 novembre 2026
 
 - tests/field-controls.mjs : VSAV 1, 2, 3 depuis la remise ; le plus proche depuis la route.
+
+## Radio de reconnaissance et tablette fixe v210 — 29 novembre 2026
+
+- Navigateur (1024 px) : tablette 12–322 px, fiche d'intervention 338–838 px, aucun message radio de reconnaissance.
