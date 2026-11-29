@@ -152,3 +152,9 @@ console.log('PASS VL CODIS : voiture du chef de salle, distincte du VLCG, condui
  assert.deepEqual(order,['VSAV 1','VSAV 2','VSAV 3'],'à la remise : VSAV 1 part en premier, même si VSAV 3 est plus près de la porte');
  const road={id:'VSAV 2',status:'idle',home:[-45.6,71],model:{position:{x:150,z:71}}};assert.equal([v('VSAV 1',-51),road].sort(departureOrder(c))[0].id,'VSAV 2','sur la route : le plus proche part');}
 console.log('PASS ordre de départ : VSAV 1, 2, 3 depuis la remise, le plus proche depuis la route');
+
+{const e={id:'VSAV 1',kind:'VSAV',status:'scene',call:9,nozzles:{lance:0},hoses:[],crew:3,model:{position:{x:0,z:0}}},c={id:9,type:'SUAP',name:'Malaise',reconComplete:true,bilanSent:true,victimCount:1,siteCompletedAt:null,target:[0,0]};
+ const html=agresPanel({agresChoice:'VSAV 1'},e,c,[e],{vsav:[{key:'stretcher',title:'Brancard',button:'Prendre le brancard',done:true},{key:'load',title:'Chargement',button:'Charger la victime dans le VSAV',await:true},{key:'depart',title:'Départ vers le CH',button:'Partir vers le CH'}]});
+ assert.match(html,/data-agres="vsav:load"/,'le chef d’agrès décide du chargement');assert.doesNotMatch(html,/data-agres="vsav:depart"/,'une étape à la fois');
+ const route=agresPanel({agresChoice:'VSAV 1'},{...e,status:'enroute'},c,[e],{});assert.match(route,/data-agres="driver"/,'vue conducteur proposée en route');}
+console.log('PASS VSAV du chef d’agrès : brancard, chargement et départ à la main ; vue conducteur en route');

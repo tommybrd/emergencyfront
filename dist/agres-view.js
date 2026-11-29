@@ -43,7 +43,7 @@ function agresScreen(s,e,c,engines,options={}){
  const head=`<div class="agresHead"><div class="agresHeadTop"><span class="agresEyebrow">Chef d’agrès</span><span class="agresPhase phase-${phase}">${PHASE_LABELS[phase]}</span></div><b class="agresEngine">${escapeHtml(name)}</b></div>`;
  const card=c?(options.callCard||`<section class="agresCall"><div class="agresCallTitle"><span class="incidentIdentifier">I${String(c.id).padStart(2,'0')}</span><b>${escapeHtml(c.name||'')}</b>${c.playerReinforced?'<span class="reinforceBadge" title="Renfort demandé">R</span>':''}</div></section>`):'';
  const open=c&&c.siteCompletedAt==null;
- const tools=e&&c?`<div class="agresTools">${act('console',`Commandes de l’engin`)}${open?act('reinforce','R · Renforts',{title:'Demander des renforts au CODIS'}):''}${phase==='scene'?act('walk','Déplacer mon personnage'):''}</div>`:'';
+ const tools=e&&c?`<div class="agresTools">${['route','retour'].includes(phase)?act('driver','🚒 Vue conducteur (V)',{primary:true,title:'Prototype : voir la route depuis le siège du conducteur'}):''}${act('console',`Commandes de l’engin`)}${open?act('reinforce','R · Renforts',{title:'Demander des renforts au CODIS'}):''}${phase==='scene'?act('walk','Déplacer mon personnage'):''}</div>`:'';
  if(phase==='attente'||!c){
   const n=options.next||{};
   return head+`<section class="agresWait"><p>Le CODIS déclenche votre engin : le bipeur sonne au départ.</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'Avancer jusqu’au prochain déclenchement de votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
@@ -53,12 +53,13 @@ function agresScreen(s,e,c,engines,options={}){
  const orders=!leads?`<p class="agresLead">${lead.kind==='VLCG'?'Le VLCG dirige l’intervention : vous exécutez ses ordres.':`${escapeHtml(lead.id)} est référent de l’intervention : vous exécutez ses ordres.`}</p>`:(lead?'<p class="agresLead">Vous êtes le référent : vous dirigez l’intervention.</p>':'');
  const fire=e.capacity&&fireCapable(e,c)&&!c.fireContained&&c.reconComplete,started=c.reconLaunched||c.reconComplete||c.reconProgress>0;
  const lanes=(e.hoses||[]).filter(x=>x.index<nozzleCount(e)).map(x=>`<button class="agresLane" data-agres-lance="${x.index}" title="Régler le binôme ${x.index+1} : débit, jet, position, ouverture">Binôme ${x.index+1}<span>${x.flow} L/min ›</span></button>`).join('');
+ const vsav=options.vsav?options.vsav.map(s=>step(s.done,s.title,s.await?`<div class="agresActions"><button class="agresPrimary" data-agres="vsav:${s.key}">${escapeHtml(s.button)}</button></div>`:'',s.await)).join(''):'';
  const lances=fire?`<div class="agresActions agresCounter"><button data-agres="lance-" ${nozzleCount(e)?'':'disabled'} aria-label="Retirer un binôme">−</button><span>${nozzleCount(e)} / ${nozzleLimit(e)} binômes</span><button data-agres="lance+" ${nozzleCount(e)<nozzleLimit(e)?'':'disabled'} aria-label="Engager un binôme">+</button></div>${lanes?`<div class="agresLanes">${lanes}</div>`:''}<div class="agresActions">${act('hydrant',e.hydrant?'Replier l’alimentation':'Alimenter sur poteau')}</div>`:`<small>${c.reconComplete?(c.victimCount?'L’équipage prend les victimes en charge.':'Aucune lance nécessaire.'):'Après la reconnaissance.'}</small>`;
  const recon=step(c.reconComplete,'Reconnaissance',started?(c.reconComplete?'':`<small>${Math.round((c.reconProgress||0)*100)} %</small>`):`<div class="agresActions">${act('recon','Partir en reconnaissance',{primary:true})}</div>`,!c.reconComplete);
  const bilan=step(c.bilanSent,'Bilan à la salle',c.reconComplete&&!c.bilanSent?`<div class="agresActions">${act('bilan','Transmettre le bilan',{primary:true})}</div>`:'',c.reconComplete&&!c.bilanSent);
  const access=c.accessClosed&&c.reconComplete?step(!c.accessClosed,'Accès fermé',c.accessTask?'<small>Ouverture en cours</small>':`<div class="agresActions">${act('access','Ouvrir la porte',{primary:true})}</div>`,true):'';
  const place=step(!!e.tacticalPlacement,'Placement',`<div class="agresActions">${act('placement','Choisir le placement')}</div>`);
- return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${step(nozzleCount(e)>0||!fire&&c.reconComplete,'Binômes',lances,fire&&!nozzleCount(e))}${place}</ol>`+tools;
+ return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${vsav||step(nozzleCount(e)>0||!fire&&c.reconComplete,'Binômes',lances,fire&&!nozzleCount(e))}${place}</ol>`+tools;
 }
 
 // Tablette du chef d'agrès : barre d'application, écran, onglets (intervention, ticket, bilan, moyens).

@@ -559,3 +559,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Radio de reconnaissance et tablette fixe v210 — 29 novembre 2026
 
 - Navigateur (1024 px) : tablette 12–322 px, fiche d'intervention 338–838 px, aucun message radio de reconnaissance.
+
+## VSAV à la main et vue conducteur v211 — 29 novembre 2026
+
+- Navigateur : VSAV 1 sur une chute, trois étapes cliquées (0,5 / 0,8 / 0,99) puis transport ; vue conducteur affichée en route. Tests : tests/player-roles.mjs (ordre des étapes), tests/field-controls.mjs.

@@ -574,3 +574,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Plus de message radio « reconnaissance engagée » : le bouton du chef d'agrès lance la reconnaissance sans radio, et l'arrivée des engins s'annonce par « Sur les lieux. » (statut SLL compris).
 - Chef d'agrès : la tablette reste toujours à gauche ; la fiche d'intervention et le pupitre de l'engin s'ouvrent à sa droite.
+
+## VSAV à la main et prototype de vue conducteur v211 — 29 novembre 2026
+
+- Chef d'agrès d'un VSAV : après les soins, trois étapes attendent sa décision sur la tablette : « Prendre le brancard et installer la victime », « Charger la victime dans le VSAV », « Partir vers le CH ». Sans réaction pendant 30 s, l'équipage poursuit seul (comme pour la reconnaissance).
+- Prototype : vue conducteur. En route ou au retour, bouton « Vue conducteur (V) » sur la tablette ou touche V : la caméra se place au siège du conducteur, avec pare-brise, volant et tableau de bord (engin, statut, vitesse). La conduite reste automatique. Quitter par le bouton ou V.
