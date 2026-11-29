@@ -251,7 +251,8 @@ function cellAmbulance(parent,options={}){
  softenedProfile(g,s=>{s.moveTo(back+.02,.7);s.lineTo(-2.59,.7);s.lineTo(-2.59,.59);s.absarc(-2.02,.59,.57,Math.PI,0,true);s.lineTo(-1.45,.7);s.lineTo(.66,.7);s.lineTo(.66,2.68);s.quadraticCurveTo(.56,2.82,.38,2.87);s.lineTo(back+.2,2.87);s.quadraticCurveTo(back+.03,2.82,back+.02,2.69);s.lineTo(back+.02,2.5);s.lineTo(back+1.2,2.5);s.lineTo(back+1.2,1.25);s.lineTo(back+.02,1.25);},2.13,red,.04).name='Cellule sanitaire monobloc';
  // Cellule ouverte à l'arrière : parois extérieures conservées, intérieur visible portes ouvertes.
  for(const side of[-1,1])box(g,.045,1.29,1.2,red,side*1.0825,1.875,back+.6).name='Paroi arrière cellule';
- ambulanceInterior(g,{x0:-1.06,x1:1.06,y0:1.25,y1:2.5,back:back+.02,depth:1.18});
+ // L'intérieur passe en retrait de la coque arrondie : sinon ses arêtes rouges masquent les parois blanches.
+ ambulanceInterior(g,{x0:-.97,x1:.97,y0:1.3,y1:2.44,back:back+.02,depth:1.12});
  box(g,2.02,.075,3.7,red,0,2.91,-1.25);
  box(g,.9,.13,.72,'#ecece2',0,3.015,-.72).name='Aérateur cellule';
  box(g,.38,.1,.38,'#d8dddd',0,3.01,-1.52).name='Extracteur cellule';

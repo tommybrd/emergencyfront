@@ -563,3 +563,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## VSAV à la main et vue conducteur v211 — 29 novembre 2026
 
 - Navigateur : VSAV 1 sur une chute, trois étapes cliquées (0,5 / 0,8 / 0,99) puis transport ; vue conducteur affichée en route. Tests : tests/player-roles.mjs (ordre des étapes), tests/field-controls.mjs.
+
+## Cellule du VSAV blanche v212 — 29 novembre 2026
+
+- Capture navigateur portes ouvertes avant/après : coque rouge visible à l'intérieur avant, parois blanches après.

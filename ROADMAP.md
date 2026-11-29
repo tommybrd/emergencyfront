@@ -579,3 +579,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Chef d'agrès d'un VSAV : après les soins, trois étapes attendent sa décision sur la tablette : « Prendre le brancard et installer la victime », « Charger la victime dans le VSAV », « Partir vers le CH ». Sans réaction pendant 30 s, l'équipage poursuit seul (comme pour la reconnaissance).
 - Prototype : vue conducteur. En route ou au retour, bouton « Vue conducteur (V) » sur la tablette ou touche V : la caméra se place au siège du conducteur, avec pare-brise, volant et tableau de bord (engin, statut, vitesse). La conduite reste automatique. Quitter par le bouton ou V.
+
+## Cellule du VSAV blanche v212 — 29 novembre 2026
+
+- L'intérieur de la cellule du VSAV (là où se trouve le brancard) apparaissait rouge : les arêtes arrondies de la coque rouge passaient devant les parois blanches. L'intérieur est placé en léger retrait : parois, sol et plafond visibles portes ouvertes.
