@@ -583,3 +583,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Cellule du VSAV blanche v212 — 29 novembre 2026
 
 - L'intérieur de la cellule du VSAV (là où se trouve le brancard) apparaissait rouge : les arêtes arrondies de la coque rouge passaient devant les parois blanches. L'intérieur est placé en léger retrait : parois, sol et plafond visibles portes ouvertes.
+
+## Vue chef d'agrès et retour avec l'engin v213 — 29 novembre 2026
+
+- Chef d'agrès sur « prochain engin déclenché » : il rentre avec son engin au lieu de réapparaître à la caserne dès le départ du retour ; il n'est libéré qu'une fois l'engin en remise. « Prochain départ » n'est plus bloqué par un autre engin : seul son propre engin en intervention le bloque, et pendant le retour il reste possible.
+- Vue cabine : la touche V et le bouton de la tablette ouvrent le siège du chef d'agrès (à droite), avec écran de mission (engin, statut, destination, vitesse, distance restante), GPS cap en haut (rues, itinéraire, destination) et commandes (gyrophares, deux-tons, appel maintenu). « Passer au volant » bascule sur le siège conducteur. Vitres et équipage de la cabine masqués le temps de la vue.

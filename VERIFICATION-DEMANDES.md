@@ -567,3 +567,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Cellule du VSAV blanche v212 — 29 novembre 2026
 
 - Capture navigateur portes ouvertes avant/après : coque rouge visible à l'intérieur avant, parois blanches après.
+
+## Vue chef d'agrès et retour v213 — 29 novembre 2026
+
+- Navigateur : vue cabine sur EPA et FPTL 1 en route, GPS et commandes affichés, route visible. tests/player-roles.mjs : le chef d'agrès reste sur son engin pendant le retour.

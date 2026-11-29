@@ -78,6 +78,7 @@ s.minute=10*60;chooseRole(s,'agres',ANY_ENGINE);
  game.agresAction('bilan');assert(c.bilanSent);assert(c.radio.some(r=>/Moyens|Renfort|bilan/i.test(r.message||r.text||'')));
  const gates=[];run(()=>{if(mine.vsavAwait){gates.push(mine.vsavAwait);game.agresAction('vsav:'+mine.vsavAwait);}return c.status==='closed';},16000);assert.equal(c.status,'closed','Crew handles the patient and closes');
  if(mine.kind==='VSAV'&&c.patients?.some(p=>p.transportRequired!==false))assert.deepEqual(gates,['stretcher','load','depart'],'VSAV du chef d’agrès : brancard, chargement et départ décidés par le joueur');
+ run(()=>mine.status==='returning'||mine.status==='ready',16000);if(mine.status==='returning'){assert.equal(s.playerEngine,mine.id,'Le chef d’agrès rentre avec son engin');}
  run(()=>!s.playerEngine,16000);assert.equal(s.playerEngine,null,'Free for the next departure once back');
  card.onclick();assert.equal(name.textContent,'Chef d’agrès','No named chief while waiting for a departure');
 }

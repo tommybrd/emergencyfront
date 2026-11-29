@@ -77,7 +77,8 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
  function agresDeparture(){
   if(state.role!=='agres')return;
   const mine=engines.find(e=>e.id===state.playerEngine);
-  if(state.agresChoice===ANY_ENGINE&&mine&&mine.call==null&&['ready','returning'].includes(mine.status))state.playerEngine=null;
+  // Le chef d'agrès rentre avec son engin : il n'est libéré qu'une fois l'engin de retour en remise.
+  if(state.agresChoice===ANY_ENGINE&&mine&&mine.call==null&&mine.status==='ready')state.playerEngine=null;
   if(state.agresChoice!==ANY_ENGINE||state.playerEngine)return;
   const next=agresChoices(engines).find(e=>e.call!=null&&e.status==='departing');
   if(next)state.playerEngine=next.id;
