@@ -6,6 +6,7 @@ import {signalPanel,vehicleConsole as consoleFor} from '../dist/vehicle-console.
 import {agresPanel} from '../dist/agres-view.js';
 import {callLead,playerLeads,playerRuns} from '../dist/player-role.js';
 import {capability} from '../dist/operations.js';
+import {departureOrder} from '../dist/guard-campaign.js';
 import {salleSpec,salleCallOf} from '../dist/salle-vehicle.js';
 import {tickExtrications,extricationStatus} from '../dist/extrication.js';
 import {remainingRouteDistance,smoothRoute} from '../dist/route3d.js';
@@ -145,3 +146,9 @@ console.log('PASS messages radio du chef d’agrès retenus pour transmission');
  assert.equal(salleCallOf(s,[{...car,status:'enroute',call:4}]),null,'en route : les chefs d’agrès gardent la main');s.salleCall=salleCallOf(s,[{...car,status:'scene',call:4}]);
  assert.equal(s.salleCall,4);assert(playerRuns(s,fpt),'sur place : le chef de salle mène cette intervention');assert(!playerRuns(s,other),'les autres interventions restent aux chefs d’agrès IA');}
 console.log('PASS VL CODIS : voiture du chef de salle, distincte du VLCG, conduite de l’intervention une fois sur place');
+
+{const v=(id,x,status='ready')=>({id,status,home:[x,71],model:{position:{x,z:71}}}),c={target:[200,71]};
+ const order=[v('VSAV 3',-40.2),v('VSAV 1',-51),v('VSAV 2',-45.6)].sort(departureOrder(c)).map(e=>e.id);
+ assert.deepEqual(order,['VSAV 1','VSAV 2','VSAV 3'],'à la remise : VSAV 1 part en premier, même si VSAV 3 est plus près de la porte');
+ const road={id:'VSAV 2',status:'idle',home:[-45.6,71],model:{position:{x:150,z:71}}};assert.equal([v('VSAV 1',-51),road].sort(departureOrder(c))[0].id,'VSAV 2','sur la route : le plus proche part');}
+console.log('PASS ordre de départ : VSAV 1, 2, 3 depuis la remise, le plus proche depuis la route');

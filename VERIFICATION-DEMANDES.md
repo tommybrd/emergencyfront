@@ -551,3 +551,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Renforts en attente v208 — 25 novembre 2026
 
 - Navigateur : chef d'agrès FPTL 1 en route sur une collision, demande de VSAV sans équipage disponible, mise en attente puis VSAV 3 engagé par le CODIS 9 min plus tard.
+
+## Ordre de départ v209 — 29 novembre 2026
+
+- tests/field-controls.mjs : VSAV 1, 2, 3 depuis la remise ; le plus proche depuis la route.

@@ -565,3 +565,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Renforts en attente du chef d'agrès v208 — 25 novembre 2026
 
 - Une demande de renfort sans engin armé n'est plus perdue : le CODIS la garde en attente, rappelle des personnels et engage l'engin dès qu'il est armé (« Renfort VSAV 3 engagé »). L'onglet Moyens de la tablette affiche le renfort en attente.
+
+## Ordre de départ v209 — 29 novembre 2026
+
+- Deux engins du même centre, à leur remise, partent dans l'ordre de leur numéro : VSAV 1, puis VSAV 2, puis VSAV 3 (avant, le plus proche de la sortie partait en premier, souvent VSAV 3). Un engin déjà sur la route reste choisi s'il est le plus proche. S'applique au CODIS, au départ type et aux renforts.

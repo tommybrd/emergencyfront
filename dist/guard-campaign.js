@@ -30,9 +30,14 @@ export function injectMission(state,id,seed=Math.floor(Math.random()*4294967296)
  const call={...template,catalogId:template.id,id:undefined,at:state.minute,seed:seed>>>0,forced:true};
  state.schedule.splice(state.next,0,call);return call;
 }
+// Ordre de départ : deux engins du même centre, à leur remise, partent dans l'ordre de leur numéro
+// (VSAV 1 avant VSAV 2) ; sinon le plus proche des lieux part en premier.
+const atStation=e=>e.status==='ready'&&!!e.home&&Math.hypot(e.model.position.x-e.home[0],e.model.position.z-e.home[1])<3;
+const stationOf=e=>e.localVolunteer?'CIS Sud':e.external?e.base||'extérieur':'CIS Centre';
+export const departureOrder=c=>(a,b)=>atStation(a)&&atStation(b)&&stationOf(a)===stationOf(b)?a.id.localeCompare(b.id,'fr',{numeric:true}):Math.hypot(a.model.position.x-c.target[0],a.model.position.z-c.target[1])-Math.hypot(b.model.position.x-c.target[0],b.model.position.z-c.target[1]);
 export function planDeparture(c,engines,state,kinds=missingKinds(c,engines)){
  const result=[],unavailable=[],assignments=[];let staff=state.freeStaff;
- for(const kind of kinds){const candidate=engines.filter(e=>!result.includes(e)&&e.call!==c.id&&capability(e,c)&&!engagementError([e],c,staff,state.roster)&&!localShortage([...result,e],engines,state.minute,state.citySeed)&&matchesKind(e,kind)).sort((a,b)=>Math.hypot(a.model.position.x-c.target[0],a.model.position.z-c.target[1])-Math.hypot(b.model.position.x-c.target[0],b.model.position.z-c.target[1]))[0];assignments.push({kind,id:candidate?.id??null});if(candidate){result.push(candidate);staff-=candidate.crew||candidate.external||candidate.dedicated?0:candidate.size;}else unavailable.push(kind);}
+ for(const kind of kinds){const candidate=engines.filter(e=>!result.includes(e)&&e.call!==c.id&&capability(e,c)&&!engagementError([e],c,staff,state.roster)&&!localShortage([...result,e],engines,state.minute,state.citySeed)&&matchesKind(e,kind)).sort(departureOrder(c))[0];assignments.push({kind,id:candidate?.id??null});if(candidate){result.push(candidate);staff-=candidate.crew||candidate.external||candidate.dedicated?0:candidate.size;}else unavailable.push(kind);}
  // assignments : quel engin tient chaque rôle du départ type, dans l'ordre de la grille.
  return {ids:result.map(e=>e.id),unavailable,kinds,assignments};
 }
