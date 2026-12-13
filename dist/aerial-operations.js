@@ -16,9 +16,11 @@ export function aerialTarget(c,mode='attack'){
  const yaw=c.site?.yaw||0,height=Math.min(c.site?.height||6,Math.max(4,c.fireHeight||4));
  return [c.actionPoint[0]+Math.sin(yaw)*8,height,c.actionPoint[1]+Math.cos(yaw)*8];
 }
+// Pied de l'échelle dans le repère de l'engin (tourelle) ; repli sur l'ancien gabarit pour les modèles sans repère.
+export const aerialOrigin=model=>model.userData?.aerialOrigin||[0,3.6,-2.75];
 export function aerialReachable(e,target){
  if(!target)return false;
- const yaw=e.model.rotation.y,p=e.model.position,origin=[p.x-Math.sin(yaw)*2.75,p.y+3.6,p.z-Math.cos(yaw)*2.75];
+ const yaw=e.model.rotation.y,p=e.model.position,[,oy,oz]=aerialOrigin(e.model),origin=[p.x+Math.sin(yaw)*oz,p.y+oy,p.z+Math.cos(yaw)*oz];
  const reach=Math.hypot(target[0]-origin[0],target[1]-origin[1],target[2]-origin[2]);return reach>=AERIAL.minReach&&reach<=AERIAL.reach;
 }
 function legacyRescue(e,c){return c?.complication?.status==='active'&&c.complication.choice==='aerial'&&c.complication.unitId===e.id;}

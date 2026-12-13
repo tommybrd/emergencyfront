@@ -237,9 +237,11 @@ function utilityRear(parent,back,red,yellow){
  box(g,.44,.055,.03,'#d73830',0,2.46,face-.082);
 }
 function amberRear(g,y,z){return[-1,1].map(side=>{const m=box(g,.42,.12,.07,new T.MeshStandardMaterial({color:'#d78316',emissive:'#ff9d16',emissiveIntensity:.03}),side*.7,y,z);return m;});}
+// Cellule sanitaire : 2,85 m utiles, comme un VSAV sur base fourgon 3,5 t.
+const CELL=2.85;
 function cellAmbulance(parent,options={}){
  const g=new T.Group();parent.add(g);
- const length=6.42,front=length/2,back=-length/2,w=1.07,smur=!!options.smur,red=smur?'#efee25':'#cf292d',yellow=smur?'#154c9e':'#e9ed35',black='#202b30',glass='#243b44',silver='#b8c2c0';
+ const length=5.95,front=length/2,back=-length/2,w=1.07,smur=!!options.smur,red=smur?'#efee25':'#cf292d',yellow=smur?'#154c9e':'#e9ed35',black='#202b30',glass='#243b44',silver='#b8c2c0';
  const wheels=[],headlights=[],beacons=[];
  // Base basse et silhouette Renault : capot court, pare-brise incliné et raccord propre avec la cellule.
  box(g,1.48,.18,length-.2,black,0,.49,0);
@@ -248,12 +250,12 @@ function cellAmbulance(parent,options={}){
  const cabVertices=cab.geometry.attributes.position;
  for(let i=0;i<cabVertices.count;i++){const y=cabVertices.getY(i),t=Math.max(0,Math.min(1,(y-1.5)/1.16));const nose=Math.max(0,Math.min(1,(cabVertices.getZ(i)-2.5)/.85));cabVertices.setX(i,cabVertices.getX(i)*(1-.1*t)*(1-.12*nose));if(y<1.6){const x=cabVertices.getX(i);cabVertices.setZ(i,cabVertices.getZ(i)-nose*(.16+.22*x*x));}}
  cab.geometry.computeVertexNormals();cab.geometry.computeBoundingSphere();
- softenedProfile(g,s=>{s.moveTo(back+.02,.7);s.lineTo(-2.59,.7);s.lineTo(-2.59,.59);s.absarc(-2.02,.59,.57,Math.PI,0,true);s.lineTo(-1.45,.7);s.lineTo(.66,.7);s.lineTo(.66,2.68);s.quadraticCurveTo(.56,2.82,.38,2.87);s.lineTo(back+.2,2.87);s.quadraticCurveTo(back+.03,2.82,back+.02,2.69);s.lineTo(back+.02,2.5);s.lineTo(back+1.2,2.5);s.lineTo(back+1.2,1.25);s.lineTo(back+.02,1.25);},2.13,red,.04).name='Cellule sanitaire monobloc';
+ softenedProfile(g,s=>{s.moveTo(back+.02,.7);s.lineTo(-2.59,.7);s.lineTo(-2.59,.59);s.absarc(-2.02,.59,.57,Math.PI,0,true);s.lineTo(-1.45,.7);s.lineTo(.66,.7);s.lineTo(.66,2.68);s.quadraticCurveTo(.56,2.82,.38,2.87);s.lineTo(back+.2,2.87);s.quadraticCurveTo(back+.03,2.82,back+.02,2.69);s.lineTo(back+.02,2.5);s.lineTo(back+CELL+.08,2.5);s.lineTo(back+CELL+.08,1.25);s.lineTo(back+.02,1.25);},2.13,red,.04).name='Cellule sanitaire monobloc';
  // Cellule ouverte à l'arrière : parois extérieures conservées, intérieur visible portes ouvertes.
- for(const side of[-1,1])box(g,.045,1.29,1.2,red,side*1.0825,1.875,back+.6).name='Paroi arrière cellule';
+ for(const side of[-1,1])box(g,.045,1.29,CELL+.08,red,side*1.0825,1.875,back+.02+(CELL+.08)/2).name='Paroi cellule';
  // L'intérieur passe en retrait de la coque arrondie : sinon ses arêtes rouges masquent les parois blanches.
- ambulanceInterior(g,{x0:-.97,x1:.97,y0:1.3,y1:2.44,back:back+.02,depth:1.12});
- box(g,2.02,.075,3.7,red,0,2.91,-1.25);
+ ambulanceInterior(g,{x0:-.97,x1:.97,y0:1.3,y1:2.44,back:back+.02,depth:CELL});
+ box(g,2.02,.075,.57-back,red,0,2.91,(back+.6)/2);
  box(g,.9,.13,.72,'#ecece2',0,3.015,-.72).name='Aérateur cellule';
  box(g,.38,.1,.38,'#d8dddd',0,3.01,-1.52).name='Extracteur cellule';
  // Pavillon jaune et bandeau frontal prolongent réellement le galbe de la cabine.
@@ -370,16 +372,16 @@ function fptsrSignals(g,front,back,round=false){
  return{frontBlue,rearBlue,rearAmber,blueParts};
 }
 function truckMirror(g,side,front,raise){
- const rig=new T.Group();rig.name='Rétroviseur poids lourd';rig.position.set(side*1.64,2.61+raise,front-.22);g.add(rig);
+ const rig=new T.Group();rig.name='Rétroviseur poids lourd';rig.position.set(side*1.4,2.61+raise,front-.22);g.add(rig);
  // Two cab anchor points and a rigid outward bracket; glass faces the driver/rear.
- for(const y of[-.27,.29]){box(g,.055,.12,.13,'#273137',side*1.28,2.61+raise+y,front-.34);box(g,.38,.045,.05,'#273137',side*1.46,2.61+raise+y,front-.29);}
+ for(const y of[-.27,.29]){box(g,.055,.12,.13,'#273137',side*1.28,2.61+raise+y,front-.34);box(g,.16,.045,.05,'#273137',side*1.34,2.61+raise+y,front-.29);}
  box(rig,.04,.6,.05,'#303b40',0,.01,-.06);
  const housing=box(rig,.27,.61,.13,'#202b30',0,0,0);housing.name='Coque rétroviseur';
  const glass=box(rig,.215,.405,.015,mat('#b1c4c9',.12,.85),0,.065,-.073);glass.name='Glace orientée vers l’arrière';
  box(rig,.215,.13,.015,mat('#9aafb5',.18,.75),0,-.224,-.073).name='Miroir grand angle';
  rig.rotation.y=side*.16;
 }
-function truckModel(parent,kind,color,options={}){if(kind==='CCF')options={...options,signalStyle:'round'};const g=new T.Group();parent.add(g);const tanker=kind==='CCGC',ccf=kind==='CCF',epa=kind==='EPA',rescue=kind==='VSR',firstAid=kind==='PS',length=firstAid?7.12:options.lightPump?6.6:rescue?7.4:tanker?10.4:ccf?(options.lightForest?6.2:options.longChassis?9.05:7.65):8.4,width=2.5,front=length/2,back=-length/2,cabBack=firstAid?.5:tanker?3:ccf?(options.longChassis?1.45:.75):epa?2:rescue?front-1.9:firstAid||options.lightPump||kind!=='FPT'?.5:1.15,raise=ccf?.38:0,tyre=ccf?.78:.69,rubber='#222b2d',yellow='#dfea35',silver=mat('#b9c1bc',.3,.7),glass='#2b434c',white='#e5e9df';const wheels=[],headlights=[];
+function truckModel(parent,kind,color,options={}){if(kind==='CCF')options={...options,signalStyle:'round'};const g=new T.Group();parent.add(g);const tanker=kind==='CCGC',ccf=kind==='CCF',epa=kind==='EPA',rescue=kind==='VSR',firstAid=kind==='PS',length=firstAid?7.12:options.lightPump?6.6:rescue?7.4:tanker?10.4:ccf?(options.lightForest?6.2:options.longChassis?9.05:7.65):epa?9.6:kind==='FPT'?7.1:8.4,width=2.5,front=length/2,back=-length/2,cabBack=firstAid?.5:tanker?3:ccf?(options.longChassis?1.45:.75):epa?front-2.2:rescue?front-1.9:firstAid||options.lightPump||kind!=='FPT'?.5:front-2.65,raise=ccf?.38:epa?-.3:0,tyre=ccf?.78:.69,rubber='#222b2d',yellow='#dfea35',silver=mat('#b9c1bc',.3,.7),glass='#2b434c',white='#e5e9df';const wheels=[],headlights=[];
 box(g,2.05,.4,length-.3,rubber,0,.78+raise,0);
 profile(g,[[cabBack,1.12+raise],[front,1.12+raise],[front,2.57+raise],[front-.26,3.05+raise],[cabBack,3.13+raise]],width,color);
 box(g,2.58,.15,front-cabBack+.08,ccf?white:color,0,3.16+raise,(front+cabBack)/2);
@@ -393,31 +395,31 @@ truckMirror(g,side,front,raise);box(g,.35,.08,.68,silver,side*1.3,.89+raise,step
 box(g,1.35,.45,.05,rubber,0,1.58+raise,front+.055);for(let i=0;i<3;i++)box(g,1.24,.025,.06,silver,0,1.42+raise+i*.12,front+.085);frontBumper(g,2.48,.99+raise,.36,front+.1,ccf?rubber:'#d4dad7');for(const side of[-1,1]){headlights.push(box(g,.43,.25,.06,new T.MeshStandardMaterial({color:'#ecebdd',emissive:'#fff1b3',emissiveIntensity:0}),side*.91,1.1+raise,front+.32));box(g,.15,.13,.07,'#c3913c',side*1.13,1.1+raise,front+.32);}chevronPanel(g,1.15,1.82+raise,2.0+raise,front+.035,yellow);
 const bodyFront=cabBack-.18,bodyLength=bodyFront-back,bodyZ=(bodyFront+back)/2;
 if(tanker){const tank=cylinder(g,1.16,1.16,bodyLength-.35,color,0,2.28,bodyZ,12);tank.rotation.x=Math.PI/2;for(const z of[bodyZ-1.8,bodyZ+1.8]){const strap=cylinder(g,1.18,1.18,.14,silver,0,2.28,z,12);strap.rotation.x=Math.PI/2;}cylinder(g,.4,.4,.15,silver,0,3.5,bodyZ,12);for(const side of[-1,1]){const label=sign(g,'CCGC • 12 000 L',4,.4,side*1.19,2.35,bodyZ,color,'#fff3d3');label.rotation.y=side*Math.PI/2;box(g,.05,.15,bodyLength-.2,yellow,side*1.2,1.65,bodyZ);}}else{(firstAid?premierSecoursShell(g,back,bodyLength,bodyZ,color):box(g,2.4,ccf?1.65:epa?.85:2.0,bodyLength,color,0,(ccf?1.95:epa?1.48:2.04)+raise,bodyZ));box(g,2.55,.14,bodyLength+.1,firstAid?white:silver,0,(ccf?2.85:epa?1.98:3.12)+raise,bodyZ);
-for(const side of[-1,1]){const x=side*1.225;if(ccf){box(g,.12,.48,bodyLength-.35,yellow,x,1.5+raise,bodyZ);box(g,.08,1.1,bodyLength*.45,color,x,2.08+raise,bodyZ-.43);const plaque=sign(g,options.longChassis?'CCFS • SAPEURS-POMPIERS':'SAPEURS-POMPIERS',bodyLength-.2,.25,x+side*.04,2.65+raise,bodyZ,color,'#f5f2dc');plaque.rotation.y=side*Math.PI/2;box(g,.07,.09,bodyLength,yellow,x,1.15+raise,bodyZ);box(g,.07,.09,bodyLength,yellow,x,2.68+raise,bodyZ);equipmentLocker(g,{side,z:bodyFront-.46,width:.72,height:1.14,y:1.9+raise,color:silver,frame:color});}else if(!firstAid){const lockers=epa?[{z:-.35,width:1.15},{z:-1.5,width:.95},{z:-3.9,width:.45}]:Array.from({length:3},(_,i)=>({z:back+(i+.5)*bodyLength/3,width:bodyLength/3-.12}));for(const locker of lockers)equipmentLocker(g,{side,z:locker.z,width:locker.width,height:epa?.62:1.57,y:epa?1.51:2.1,color:rescue?yellow:silver,frame:color});if(epa){for(const [z,span]of[[-.95,2.95],[-3.91,.42]])box(g,.07,.06,span,yellow,x+side*.02,1.17,z);}else box(g,.07,.06,bodyLength,yellow,x+side*.02,1.17,bodyZ);box(g,.07,.06,bodyLength,yellow,x+side*.02,epa?1.86:3.02,bodyZ);if(rescue){const plaque=sign(g,'SECOURS ROUTIER',bodyLength-.3,.24,x+side*.12,2.83,bodyZ,color,'#f5edb7');plaque.rotation.y=side*Math.PI/2;}}}
+for(const side of[-1,1]){const x=side*1.225;if(ccf){box(g,.12,.48,bodyLength-.35,yellow,x,1.5+raise,bodyZ);box(g,.08,1.1,bodyLength*.45,color,x,2.08+raise,bodyZ-.43);const plaque=sign(g,options.longChassis?'CCFS • SAPEURS-POMPIERS':'SAPEURS-POMPIERS',bodyLength-.2,.25,x+side*.04,2.65+raise,bodyZ,color,'#f5f2dc');plaque.rotation.y=side*Math.PI/2;box(g,.07,.09,bodyLength,yellow,x,1.15+raise,bodyZ);box(g,.07,.09,bodyLength,yellow,x,2.68+raise,bodyZ);equipmentLocker(g,{side,z:bodyFront-.46,width:.72,height:1.14,y:1.9+raise,color:silver,frame:color});}else if(!firstAid){const lockers=epa?[{z:back+3.85,width:1.15},{z:back+2.7,width:.95},{z:back+.3,width:.45}]:Array.from({length:3},(_,i)=>({z:back+(i+.5)*bodyLength/3,width:bodyLength/3-.12}));for(const locker of lockers)equipmentLocker(g,{side,z:locker.z,width:locker.width,height:epa?.62:1.57,y:epa?1.51:2.1,color:rescue?yellow:silver,frame:color});if(epa){for(const [z,span]of[[-.95,2.95],[-3.91,.42]])box(g,.07,.06,span,yellow,x+side*.02,1.17,z);}else box(g,.07,.06,bodyLength,yellow,x+side*.02,1.17,bodyZ);box(g,.07,.06,bodyLength,yellow,x+side*.02,epa?1.86:3.02,bodyZ);if(rescue){const plaque=sign(g,'SECOURS ROUTIER',bodyLength-.3,.24,x+side*.12,2.83,bodyZ,color,'#f5edb7');plaque.rotation.y=side*Math.PI/2;}}}
 }
 if(ccf){const rail=(a,b,r=.055)=>{const av=new T.Vector3(...a),bv=new T.Vector3(...b),dir=bv.clone().sub(av),m=new T.Mesh(new T.CylinderGeometry(r,r,dir.length(),8),mat(yellow));m.position.copy(av).add(bv).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());m.castShadow=true;g.add(m);};for(const side of[-1,1]){const x=side*1.36;rail([x,1.2+raise,front+.58],[x,3.43+raise,front+.13],.068);rail([x,3.43+raise,front+.13],[x,3.43+raise,cabBack-.1],.068);rail([side*1.13,3.21+raise,back+.1],[side*1.13,3.21+raise,bodyFront-.1]);}rail([-1.36,3.43+raise,front+.13],[1.36,3.43+raise,front+.13]);for(const y of[.9,1.32,1.75])rail([-1.38,y+raise,front+.58],[1.38,y+raise,front+.58],.075);cylinder(g,.25,.25,.7,rubber,0,1.0+raise,front+.64,12).rotation.z=Math.PI/2;box(g,1.3,.28,1.2,color,0,3.03+raise,bodyZ);for(const side of[-1,1]){const reel=cylinder(g,.3,.3,.42,yellow,side*.72,1.65+raise,back-.24,10);reel.name='Dévidoir arrière CCF';reel.rotation.z=Math.PI/2;const hub=cylinder(g,.12,.12,.46,rubber,side*.72,1.65+raise,back-.24,10);hub.name='Axe dévidoir arrière CCF';hub.rotation.z=Math.PI/2;}}
 else if(epa){
  // Cabine courte, coffre haut derrière la cabine et plateforme arrière basse.
- box(g,2.4,1.9,1.05,color,0,2.02,1.22);
- for(const side of[-1,1]){box(g,.06,1.64,.84,silver,side*1.23,2.04,1.22);for(let j=0;j<10;j++)box(g,.075,.018,.82,'#8d9a99',side*1.24,1.3+j*.16,1.22);box(g,.07,.07,1.02,yellow,side*1.24,2.93,1.22);}
- cylinder(g,.94,.94,.22,color,0,2.16,-2.75,16);
- box(g,1.65,.55,1.85,color,0,2.49,-2.75);
- for(const side of[-1,1])box(g,.32,.95,1.2,color,side*.72,2.98,-2.85);
- box(g,.5,.52,.55,rubber,.88,2.81,-3.6);
- const cradle=box(g,1.5,.18,.5,rubber,0,3.42,.96);cradle.name='Berceau avant échelle EPA';const turret=new T.Group();turret.position.set(0,3.6,-2.75);g.add(turret);
+ box(g,2.4,1.9,1.05,color,0,2.02,cabBack-.78);
+ for(const side of[-1,1]){box(g,.06,1.64,.84,silver,side*1.23,2.04,cabBack-.78);for(let j=0;j<10;j++)box(g,.075,.018,.82,'#8d9a99',side*1.24,1.3+j*.16,cabBack-.78);box(g,.07,.07,1.02,yellow,side*1.24,2.93,cabBack-.78);}
+ cylinder(g,.94,.94,.22,color,0,1.56,back+1.45,16);
+ box(g,1.65,.55,1.85,color,0,1.89,back+1.45);
+ for(const side of[-1,1])box(g,.32,.95,1.2,color,side*.72,2.38,back+1.35);
+ box(g,.5,.52,.55,rubber,.88,2.21,back+.6);
+ const cradle=box(g,1.5,.18,.5,rubber,0,2.9,cabBack-1.04);cradle.name='Berceau avant échelle EPA';const turret=new T.Group();turret.position.set(0,3.0,back+1.45);g.add(turret);g.userData.aerialOrigin=turret.position.toArray();
  const pivot=new T.Group();turret.add(pivot);const sections=[];
  const beam=(parent,a,b)=>{const av=new T.Vector3(...a),bv=new T.Vector3(...b),d=bv.clone().sub(av);const m=box(parent,.065,.065,d.length(),silver);m.position.copy(av).add(bv).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),d.normalize());};
- for(let level=0;level<5;level++){const half=.63-level*.09,y=level*.06,len=7.05-level*.06,section=new T.Group();pivot.add(section);sections.push(section);
- for(const side of[-1,1]){for(const yy of[y,y+.43])box(section,.075,.075,len,silver,side*half,yy,len/2-.1);for(let i=0;i<9;i++){const z=-.1+i*len/9;beam(section,[side*half,y,z],[side*half,y+.43,z+len/18]);beam(section,[side*half,y+.43,z+len/18],[side*half,y,z+len/9]);}}
+ for(let level=0;level<5;level++){const half=.63-level*.09,y=level*.045,len=7.05-level*.06,section=new T.Group();pivot.add(section);sections.push(section);
+ for(const side of[-1,1]){for(const yy of[y,y+.34])box(section,.075,.075,len,silver,side*half,yy,len/2-.1);for(let i=0;i<9;i++){const z=-.1+i*len/9;beam(section,[side*half,y,z],[side*half,y+.34,z+len/18]);beam(section,[side*half,y+.34,z+len/18],[side*half,y,z+len/9]);}}
  for(let i=0;i<23;i++)box(section,half*2,.055,.065,silver,0,y,-.1+i*(len-.1)/22);
  // Each section still slides independently; its fixed rails share one draw.
  batchStatic(section,[],{freezeRoot:false});}
  const basket=new T.Group();basket.position.set(0,-.15,6.85);pivot.add(basket);
- box(basket,1.55,.12,1.03,silver,0,0,0);box(basket,1.55,.74,.07,white,0,.4,.5);
- for(const side of[-1,1]){box(basket,.07,.74,1,white,side*.74,.4,0);box(basket,.08,.08,1.03,silver,side*.74,.83,0);}
- box(basket,1.55,.08,.07,silver,0,.83,.5);
- chevronPanel(basket,.72,.06,.75,.544,yellow);
- const stabilizers=[];for(const side of[-1,1])for(const z of[-3.25,.3]){const leg=new T.Group();g.add(leg);leg.position.set(side*.6,0,z);box(leg,1.4,.23,.32,silver,0,.85,0);box(leg,.2,.72,.2,silver,side*.65,.53,0);box(leg,.7,.1,.65,'#333d3e',side*.65,.12,0);stabilizers.push({leg,side});}
+ box(basket,1.55,.12,1.03,silver,0,0,0);box(basket,1.55,.6,.07,white,0,.33,.5);
+ for(const side of[-1,1]){box(basket,.07,.6,1,white,side*.74,.33,0);box(basket,.08,.08,1.03,silver,side*.74,.66,0);}
+ box(basket,1.55,.08,.07,silver,0,.66,.5);
+ chevronPanel(basket,.72,.06,.62,.544,yellow);
+ const stabilizers=[];for(const side of[-1,1])for(const z of[back+.95,cabBack-1.7]){const leg=new T.Group();g.add(leg);leg.position.set(side*.6,0,z);box(leg,1.3,.23,.32,silver,0,.85,0);box(leg,.2,.72,.2,silver,side*.42,.53,0);box(leg,.5,.1,.6,'#333d3e',side*.42,.12,0);stabilizers.push({leg,side});}
  g.userData.ladder=pivot;g.userData.aerialRig={turret,pivot,sections,basket,stabilizers};
  }else if(!tanker&&!rescue&&!firstAid){for(const x of[-.49,.49])box(g,.055,.06,bodyLength-.3,silver,x,3.35,bodyZ);for(let j=0;j<15;j++)box(g,1.08,.06,.055,silver,0,3.35,back+.2+j*(bodyLength-.4)/15);box(g,.53,.15,bodyLength-.4,'#d1b471',.82,3.3,bodyZ);}
 if(firstAid)premierSecoursBody(g,front,back,bodyFront,color);
@@ -472,12 +474,12 @@ function ambulanceInterior(g,{x0,x1,y0,y1,back,depth}){
  for(const x of[x0+.0125,x1-.0125])box(group,.025,h,depth,wall,x,cy,zc);
  box(group,w*.45,.02,depth*.45,new T.MeshStandardMaterial({color:'#fffbe6',emissive:'#fff4cc',emissiveIntensity:.6}),cx,y1-.04,zc).name='Plafonnier';
  // Brancard côté gauche, tête vers la cabine.
- const sw=Math.min(.58,w*.38),sx=x0+.08+sw/2,sl=depth-.14,sy=y0+.48;
+ const sw=Math.min(.58,w*.38),sx=x0+.08+sw/2,sl=Math.min(depth-.14,2),sy=y0+.48,seatZ=depth>2?zb-.6:zc+.12;
  box(group,sw,.05,sl,metal,sx,sy,zc);box(group,sw-.06,.1,sl-.06,'#e0782c',sx,sy+.075,zc).name='Brancard';box(group,sw-.12,.07,.24,'#f2f2ec',sx,sy+.16,zb-.2);
- for(const z of[back+.12,zb-.12])for(const dx of[-1,1])box(group,.04,.45,.04,metal,sx+dx*(sw/2-.05),y0+.24,z);
+ for(const z of[zc-sl/2+.1,zc+sl/2-.1])for(const dx of[-1,1])box(group,.04,.45,.04,metal,sx+dx*(sw/2-.05),y0+.24,z);
  // Placards, siège et matériel côté droit.
  const px=x1-.17;box(group,.3,h*.42,depth-.08,'#d5dcd8',px,y1-h*.24,zc).name='Placards';box(group,.31,.012,depth-.1,'#9aa6a3',px,y1-h*.24,zc);
- box(group,.36,.07,.38,'#2e4a6b',px-.03,y0+.42,zc+.12).name='Siège accompagnant';box(group,.36,.36,.06,'#2e4a6b',px-.03,y0+.6,zc+.32);
+ box(group,.36,.07,.38,'#2e4a6b',px-.03,y0+.42,seatZ).name='Siège accompagnant';box(group,.36,.36,.06,'#2e4a6b',px-.03,y0+.6,seatZ+.2);
  box(group,.32,.22,.04,'#1f2629',cx+.18,cy+.22,zb-.05).name='Moniteur';box(group,.25,.15,.01,new T.MeshStandardMaterial({color:'#2f8f64',emissive:'#3fd08a',emissiveIntensity:.5}),cx+.18,cy+.22,zb-.075);
  const bottle=cylinder(group,.07,.07,.5,'#f1f3ef',x1-.12,y0+.27,back+.18,10);bottle.name='Bouteille oxygène';cylinder(group,.072,.072,.08,'#2f9a52',x1-.12,y0+.55,back+.18,10);
  box(group,.32,.2,.22,'#d43b33',x1-.3,y0+.12,back+.42).name='Sac de secours';
@@ -526,8 +528,8 @@ function pumpRear(g,back,color,lightPump){
  box(group,1.65,.64,.06,black,0,1.44,face-.047);
  for(const x of[-.5,0,.5]){const outlet=cylinder(group,x===0?.14:.1,x===0?.14:.1,.16,metal,x,1.43,face-.15,12);outlet.rotation.x=Math.PI/2;const cap=cylinder(group,.075,.075,.035,black,x,1.43,face-.25,12);cap.rotation.x=Math.PI/2;box(group,.2,.035,.05,'#c83930',x,1.66,face-.17);}
  box(group,2.38,.09,.48,metal,0,.98,back-.22);const reels=[];
- for(const x of(lightPump?[0]:[-.62,.62])){box(group,.13,.45,.57,'#798b8c',x,.82,back-.25);const r=hoseReel(group);r.g.position.set(x,.65,back-.38);r.g.rotation.y=Math.PI;r.g.scale.setScalar(.72);reels.push(r.g);}
- g.userData.carriedHoseReels=reels;g.userData.rearOverhang=1.2;
+ for(const x of(lightPump?[0]:[-.62,.62])){box(group,.13,.45,.57,'#798b8c',x,.82,back-.25);const r=hoseReel(group);r.g.position.set(x,.65,back-.38);r.g.scale.setScalar(.66);reels.push(r.g);}
+ g.userData.carriedHoseReels=reels;g.userData.rearOverhang=.8;
 }
 
 function vsavAmberBar(g,back){for(const x of[-.74,.74])box(g,.11,.06,.04,new T.MeshStandardMaterial({color:'#d8322a',emissive:'#ff2a1c',emissiveIntensity:.25}),x,2.93,back-.07).name='Feu rouge du bandeau arrière';const start=g.children.length;box(g,1.3,.085,.03,'#273034',0,2.93,back-.065);const lamps=Array.from({length:8},(_,i)=>box(g,.135,.055,.04,new T.MeshStandardMaterial({color:'#dc971f',emissive:'#ffa415',emissiveIntensity:.03,roughness:.23}),-.54+i*.154,2.93,back-.085));for(const part of g.children.slice(start))part.userData.amberPart=true;return lamps;}

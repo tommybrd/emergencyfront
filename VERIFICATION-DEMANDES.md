@@ -571,3 +571,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Vue chef d'agrès et retour v213 — 29 novembre 2026
 
 - Navigateur : vue cabine sur EPA et FPTL 1 en route, GPS et commandes affichés, route visible. tests/player-roles.mjs : le chef d'agrès reste sur son engin pendant le retour.
+
+## Gabarits réels des engins v214 — 13 décembre 2026
+
+- Banc véhicules (valmont-unity/Tools/vehicles/bench.sh) : longueurs, largeurs et hauteurs dans les plages réelles sauf FPT hauteur 3,41 m (barre de feux, 1 cm au-dessus). Navigateur : engins dans leurs remises, aucune erreur console.

@@ -588,3 +588,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Chef d'agrès sur « prochain engin déclenché » : il rentre avec son engin au lieu de réapparaître à la caserne dès le départ du retour ; il n'est libéré qu'une fois l'engin en remise. « Prochain départ » n'est plus bloqué par un autre engin : seul son propre engin en intervention le bloque, et pendant le retour il reste possible.
 - Vue cabine : la touche V et le bouton de la tablette ouvrent le siège du chef d'agrès (à droite), avec écran de mission (engin, statut, destination, vitesse, distance restante), GPS cap en haut (rues, itinéraire, destination) et commandes (gyrophares, deux-tons, appel maintenu). « Passer au volant » bascule sur le siège conducteur. Vitres et équipage de la cabine masqués le temps de la vue.
+
+## Gabarits réels des engins v214 — 13 décembre 2026
+
+- Dimensions hors tout recalées sur les fiches constructeur, mesurées au banc véhicules (export glTF vers Unity) : FPT 9,88 → 8,21 m (FPT D16 réel 8,00 m), EPA 9,10 → 10,21 m et 4,25 → 3,49 m de haut (Magirus M32L-AS : 10,16 × 2,50 × 3,28 m), VSAV 7,03 → 6,56 m.
+- Rétroviseurs des poids lourds rentrés : 3,57 → 3,09 m de large hors tout. Dévidoirs arrière du FPT poignées vers la caisse : dépassement 1,13 → 0,75 m.
+- EPA : cabine basse, échelle couchée à 3,0 m sur son berceau, nacelle au-dessus de la cabine ; stabilisateurs repliés dans le gabarit.
+- VSAV : cellule sanitaire de 2,85 m de profondeur (1,12 m avant), brancard de 2 m sur ses pieds, siège accompagnant côté cabine.

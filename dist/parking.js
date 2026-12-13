@@ -51,7 +51,7 @@ export function reserveParking(engine,incident,engines,obstacles=engines.map(e=>
    if(reserved.some(e=>distance(e.parking.target,target)<(engine.kind==='VLCG'?8:engine.kind==='EPA'&&incident.site?.kind==='building'?12:20)||overlaps(body,footprint(e.model,...e.parking.target,e.parking.yaw))))continue;
    if(!clearPlacement(engine.model,...target,yaw,[...obstacles,...streetFurniture]))continue;
    const lane=[center[0]+dir[1]*side*laneWidth,center[1]-dir[0]*side*laneWidth];
-   const aerial=engine.kind==='EPA'&&incident.site?.kind==='building',reachable=!aerial||aerialReachable({model:{position:{x:target[0],y:.2,z:target[1]},rotation:{y:yaw}}},aerialTarget(incident,incident.elevatedRescue?'rescue':'attack'));
+   const aerial=engine.kind==='EPA'&&incident.site?.kind==='building',reachable=!aerial||aerialReachable({model:{position:{x:target[0],y:.2,z:target[1]},rotation:{y:yaw},userData:engine.model.userData}},aerialTarget(incident,incident.elevatedRescue?'rescue':'attack'));
    const oppositeSide=((action[0]-center[0])*dir[1]-(action[1]-center[1])*dir[0])*side<-.5;
    candidates.push({target,entry:[lane[0]-heading[0]*8,lane[1]-heading[1]*8],approach:[target[0]-heading[0]*3,target[1]-heading[1]*3],exit:[lane[0]+heading[0]*8,lane[1]+heading[1]*8],yaw,score:(supplyPartners.length&&!supplyPartners.some(e=>distance(target,e.parking.target)<=AERIAL.supplyDistance)?800:0)+(oppositeSide?125:0)+distance(target,action)+distance(target,access)*.2+facadePenalty(target,action)+(reachable?0:2000)});
   }

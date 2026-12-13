@@ -3,7 +3,7 @@ import {disposeObject} from './dispose.js';
 import * as T from 'three';
 import {box,cylinder,person,medicalResponder,setInterventionHelmet} from './models.js';
 import {dynamicTube} from './dynamic-tube.js';
-import {aerialTarget,AERIAL} from './aerial-operations.js';
+import {aerialTarget,aerialOrigin,AERIAL} from './aerial-operations.js';
 const up=new T.Vector3(0,1,0),forward=new T.Vector3(0,0,1),clamp=x=>Math.max(0,Math.min(1,x));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export function createAerialVisuals(world,engines){
@@ -34,7 +34,7 @@ export function createAerialVisuals(world,engines){
    applyEngineInsignia(operator,e,1);applyEngineInsignia(worker,e,0);const ambulance=engines.find(v=>v.kind==='VSAV'&&v.call===e.call&&v.status==='scene');applyEngineInsignia(medic,ambulance,0);bearers.forEach((p,i)=>applyEngineInsignia(p,ambulance,i));const deployed=active?a.stabilizers:legacy?1:0;
    rig.stabilizers.forEach(({leg,side})=>{leg.visible=deployed>0;leg.position.x=side*(.6+Math.min(1,deployed/.65)*1.45);leg.position.y=(1-clamp((deployed-.65)/.35))*.45;});
    const p=e.model.position,yaw=e.model.rotation.y;
-   origin.set(0,3.6,-2.75).applyAxisAngle(up,yaw).add(p);
+   origin.set(...aerialOrigin(e.model)).applyAxisAngle(up,yaw).add(p);
    let fraction=active?a.extension:legacy?1:0;
    const goal=active?a.target:legacy?(c?.elevatedRescue&&!c.elevatedRescue.done?aerialTarget(c,'rescue'):aerialTarget(c)):null;
    if(goal){
