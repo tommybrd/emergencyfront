@@ -579,3 +579,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Version Unity en ligne v215 — 13 décembre 2026
 
 - Navigateur : version Unity locale, ville et VSAV affichés, 75 images/s. Après publication : /unity/ chargée depuis le site public.
+
+## Test de rendu réaliste Unity v216 — 13 décembre 2026
+
+- Aperçus Unity (jour caserne, rue, quartier, nuit) et version web locale : matières, ciel, nuit avec gyrophare éclairant la cour ; reflet du soleil et façades sombres corrigés. Fluidité à mesurer dans Chrome (navigateur intégré en arrière-plan).

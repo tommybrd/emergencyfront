@@ -6,6 +6,7 @@
     <title>Valmont · version Unity (migration)</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
+    <style>body{margin:0;overflow:hidden}#unity-container.unity-desktop{left:0;top:0;transform:none}</style>
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
@@ -115,8 +116,8 @@
 
       } else {
         // Desktop style: Render the game canvas container in a window that can be maximized to fullscreen:
-        fullscreenContainer.style.width = "960px";
-        fullscreenContainer.style.height = "600px";
+        fullscreenContainer.style.width = "100vw";
+        fullscreenContainer.style.height = "calc(100vh - 44px)";
       }
 
 

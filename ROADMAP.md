@@ -600,3 +600,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Migration vers Unity : la version en cours est publiée sous /unity/ (ville réelle du jeu web, réseau routier, VSAV du jeu, circulation). Construite dans le projet valmont-unity, copiée dans unity/ et ajoutée au site par la publication.
 - Le service worker du jeu ignore /unity/ : les 28 Mo de la version Unity ne remplissent pas le cache du jeu.
+
+## Test de rendu réaliste Unity v216 — 13 décembre 2026
+
+- Version Unity (/unity/) : moteur de rendu URP, matières réalistes posées d'après la couleur d'origine de chaque pièce (asphalte, pavés, herbe, crépi, tuiles, briques — textures CC0 ambientCG), ciel photographique CC0 (Poly Haven), ombres douces, occlusion ambiante, tonemapping ACES, halo des lumières, brume.
+- Mode nuit (touche N ou bouton) : lampadaires proches, gyrophares et phares du VSAV éclairent la rue. Touche R ou bouton : retour au rendu du jeu web pour comparer.
+- Affichage plein écran du navigateur.
