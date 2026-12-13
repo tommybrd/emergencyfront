@@ -589,3 +589,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Tests Unity : hasard, familles, motifs, victimes et planning de garde identiques au jeu web (6/6).
 - Essai joué automatique : VSAV engagé, sur les lieux, transport, CH, retour garé dans sa remise (réussi).
 - Version web locale : démarrage sans erreur, appel entrant affiché.
+
+## Migration Unity, lot 2 : interface de garde v218 — 14 décembre 2026
+
+- Tests Unity : 9/9 identiques au jeu web (dont prise d'appel : textes, choix de motif, qualification).
+- Version web locale : prise de garde, appel sans suite qualifié « pas de départ », incendie traité automatiquement, fiche d'intervention et départ type affichés.
+- Essai joué automatique par le départ type : VSAV sur les lieux, CH, retour en remise (réussi).

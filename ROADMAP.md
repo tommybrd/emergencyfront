@@ -612,3 +612,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Migration complète vers Unity validée. Plan par lots : valmont-unity/MIGRATION.md.
 - Version Unity (/unity/) : garde de 24 h avec les appels du jeu web (même planning pour une même graine, ?graine=N), horloge automatique, trois VSAV en remise.
 - Boucle VSAV complète : engagement, départ, trajet, bilan et soins, transport au CH ou victime laissée sur place, retour en remise. Les autres missions sont reçues mais traitées automatiquement en attendant les lots suivants.
+
+## Migration Unity, lot 2 : interface de garde v218 — 14 décembre 2026
+
+- Version Unity (/unity/) : interface reprise du jeu web (bandeau et horloge, messages radio, interventions, bilan de garde, tous les moyens, main courante, tableau CODIS).
+- Prise de garde, prise d'appel avec questions et qualification du motif (identique au jeu web), fiche d'intervention avec départ type et moyens à engager, bilan de fin de garde.
