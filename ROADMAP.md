@@ -606,3 +606,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Version Unity (/unity/) : moteur de rendu URP, matières réalistes posées d'après la couleur d'origine de chaque pièce (asphalte, pavés, herbe, crépi, tuiles, briques — textures CC0 ambientCG), ciel photographique CC0 (Poly Haven), ombres douces, occlusion ambiante, tonemapping ACES, halo des lumières, brume.
 - Mode nuit (touche N ou bouton) : lampadaires proches, gyrophares et phares du VSAV éclairent la rue. Touche R ou bouton : retour au rendu du jeu web pour comparer.
 - Affichage plein écran du navigateur.
+
+## Migration Unity, lot 1 : garde jouable v217 — 13 décembre 2026
+
+- Migration complète vers Unity validée. Plan par lots : valmont-unity/MIGRATION.md.
+- Version Unity (/unity/) : garde de 24 h avec les appels du jeu web (même planning pour une même graine, ?graine=N), horloge automatique, trois VSAV en remise.
+- Boucle VSAV complète : engagement, départ, trajet, bilan et soins, transport au CH ou victime laissée sur place, retour en remise. Les autres missions sont reçues mais traitées automatiquement en attendant les lots suivants.

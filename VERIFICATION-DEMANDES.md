@@ -583,3 +583,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Test de rendu réaliste Unity v216 — 13 décembre 2026
 
 - Aperçus Unity (jour caserne, rue, quartier, nuit) et version web locale : matières, ciel, nuit avec gyrophare éclairant la cour ; reflet du soleil et façades sombres corrigés. Fluidité à mesurer dans Chrome (navigateur intégré en arrière-plan).
+
+## Migration Unity, lot 1 : garde jouable v217 — 13 décembre 2026
+
+- Tests Unity : hasard, familles, motifs, victimes et planning de garde identiques au jeu web (6/6).
+- Essai joué automatique : VSAV engagé, sur les lieux, transport, CH, retour garé dans sa remise (réussi).
+- Version web locale : démarrage sans erreur, appel entrant affiché.
