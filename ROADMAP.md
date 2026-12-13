@@ -595,3 +595,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Rétroviseurs des poids lourds rentrés : 3,57 → 3,09 m de large hors tout. Dévidoirs arrière du FPT poignées vers la caisse : dépassement 1,13 → 0,75 m.
 - EPA : cabine basse, échelle couchée à 3,0 m sur son berceau, nacelle au-dessus de la cabine ; stabilisateurs repliés dans le gabarit.
 - VSAV : cellule sanitaire de 2,85 m de profondeur (1,12 m avant), brancard de 2 m sur ses pieds, siège accompagnant côté cabine.
+
+## Version Unity en ligne v215 — 13 décembre 2026
+
+- Migration vers Unity : la version en cours est publiée sous /unity/ (ville réelle du jeu web, réseau routier, VSAV du jeu, circulation). Construite dans le projet valmont-unity, copiée dans unity/ et ajoutée au site par la publication.
+- Le service worker du jeu ignore /unity/ : les 28 Mo de la version Unity ne remplissent pas le cache du jeu.
