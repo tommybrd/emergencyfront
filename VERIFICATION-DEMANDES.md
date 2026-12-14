@@ -595,3 +595,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Tests Unity : 9/9 identiques au jeu web (dont prise d'appel : textes, choix de motif, qualification).
 - Version web locale : prise de garde, appel sans suite qualifié « pas de départ », incendie traité automatiquement, fiche d'intervention et départ type affichés.
 - Essai joué automatique par le départ type : VSAV sur les lieux, CH, retour en remise (réussi).
+
+## Migration Unity, lot 3 : incendie v219 — 14 décembre 2026
+
+- Tests Unity : 10/10, dont 8 scénarios d'incendie identiques au jeu web minute par minute (maîtrise, extension, eau, lances, poteau, mousse, EPA, R).
+- Essais joués : feu de poubelle (FPTSR, poteau, 2 lances, éteint, retour) et feu d'appartement (EPA en attaque à 500 L/min, ventilation, retour des 3 engins, citernes pleines) réussis ; essai VSAV toujours réussi.

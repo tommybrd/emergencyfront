@@ -617,3 +617,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Version Unity (/unity/) : interface reprise du jeu web (bandeau et horloge, messages radio, interventions, bilan de garde, tous les moyens, main courante, tableau CODIS).
 - Prise de garde, prise d'appel avec questions et qualification du motif (identique au jeu web), fiche d'intervention avec départ type et moyens à engager, bilan de fin de garde.
+
+## Migration Unity, lot 3 : incendie v219 — 14 décembre 2026
+
+- Version Unity (/unity/) : FPT, CCF et EPA jouables sur les incendies, avec départ type, reconnaissance et levée de doute, raccordement au poteau, deux lances, ravitaillement, mousse sur les feux de véhicule, lance sur nacelle de l'EPA, ventilation et remise en condition.
+- Effets : flammes et fumée, tuyaux, binômes, jets d'eau, échelle de l'EPA qui se déploie. Fiche incendie avec jauge de maîtrise et coefficient R.
