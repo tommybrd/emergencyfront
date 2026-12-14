@@ -622,3 +622,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Version Unity (/unity/) : FPT, CCF et EPA jouables sur les incendies, avec départ type, reconnaissance et levée de doute, raccordement au poteau, deux lances, ravitaillement, mousse sur les feux de véhicule, lance sur nacelle de l'EPA, ventilation et remise en condition.
 - Effets : flammes et fumée, tuyaux, binômes, jets d'eau, échelle de l'EPA qui se déploie. Fiche incendie avec jauge de maîtrise et coefficient R.
+
+## Migration Unity, lot 4 : circulation v220 — 14 décembre 2026
+
+- Version Unity (/unity/) : voitures de ville sur les routes, qui roulent, s'arrêtent aux carrefours et se rangent devant les engins en urgence.
+- Engins sur le vrai réseau de rues : itinéraires, priorité aux carrefours, passage de caserne, distance de sécurité, stationnement sur les lieux (gabarit, façade, poteau), retour en remise.
+- Dépannage des épaves sur les accidents (dépanneuse, chargement, réouverture de la voie), feux orange des engins (automatique, motifs ou éteints), motif d'attente affiché sur chaque engin.

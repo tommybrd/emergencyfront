@@ -600,3 +600,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Tests Unity : 10/10, dont 8 scénarios d'incendie identiques au jeu web minute par minute (maîtrise, extension, eau, lances, poteau, mousse, EPA, R).
 - Essais joués : feu de poubelle (FPTSR, poteau, 2 lances, éteint, retour) et feu d'appartement (EPA en attaque à 500 L/min, ventilation, retour des 3 engins, citernes pleines) réussis ; essai VSAV toujours réussi.
+
+## Migration Unity, lot 4 : circulation v220 — 14 décembre 2026
+
+- Tests Unity : 14/14, dont deux bancs de circulation identiques au jeu web pas à pas (ville avec 38 voitures et 3 engins, voitures qui se rangent devant un VSAV).
+- Itinéraires, carrefours, gabarits, signalisation et escorte identiques au jeu web.
+- Essais joués : VSAV (CH puis retour en remise), feu de poubelle et feu d'appartement réussis avec la circulation, attentes visibles (carrefour, passage caserne, distance de sécurité).
