@@ -628,3 +628,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Version Unity (/unity/) : voitures de ville sur les routes, qui roulent, s'arrêtent aux carrefours et se rangent devant les engins en urgence.
 - Engins sur le vrai réseau de rues : itinéraires, priorité aux carrefours, passage de caserne, distance de sécurité, stationnement sur les lieux (gabarit, façade, poteau), retour en remise.
 - Dépannage des épaves sur les accidents (dépanneuse, chargement, réouverture de la voie), feux orange des engins (automatique, motifs ou éteints), motif d'attente affiché sur chaque engin.
+
+## Migration Unity, lot 5 : personnel v221 — 15 décembre 2026
+
+- Version Unity (/unity/) : effectif de garde réel (4 à 30 personnels) ; un engin ne part que s'il peut être armé ; délais de départ du jeu web (réveil la nuit, vestiaire ou tenue de service, marche jusqu'à la remise).
+- Renforts SPV : équipe d'astreinte et rappel général selon la disponibilité de chacun (travail, obligations), voitures des SPV jusqu'au parking du personnel, vestiaire, équipes à libérer, retour au domicile.
+- Rôles : chef de salle, chef de caserne, chef d'agrès ou tout gérer ; le CODIS et la caserne IA prennent le relais des postes non tenus. Nom et grade du joueur.

@@ -606,3 +606,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Tests Unity : 14/14, dont deux bancs de circulation identiques au jeu web pas à pas (ville avec 38 voitures et 3 engins, voitures qui se rangent devant un VSAV).
 - Itinéraires, carrefours, gabarits, signalisation et escorte identiques au jeu web.
 - Essais joués : VSAV (CH puis retour en remise), feu de poubelle et feu d'appartement réussis avec la circulation, attentes visibles (carrefour, passage caserne, distance de sécurité).
+
+## Migration Unity, lot 5 : personnel v221 — 15 décembre 2026
+
+- Tests Unity : 19/19, dont 5 nouveaux identiques au jeu web (effectifs, vie de caserne, cheminements, 60 départs d'équipage, 3 rappels de SPV minute par minute, disponibilités, origines des SPV, rôles, profils).
+- Essais joués réussis : rappel SPV (5 SPV de l'astreinte au parking du personnel, libération, retour au domicile, effectif rétabli), VSAV, feu d'appartement (EPA, FPTSR, VSAV) avec les vrais délais d'équipage.
