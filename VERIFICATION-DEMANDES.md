@@ -611,3 +611,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Tests Unity : 19/19, dont 5 nouveaux identiques au jeu web (effectifs, vie de caserne, cheminements, 60 départs d'équipage, 3 rappels de SPV minute par minute, disponibilités, origines des SPV, rôles, profils).
 - Essais joués réussis : rappel SPV (5 SPV de l'astreinte au parking du personnel, libération, retour au domicile, effectif rétabli), VSAV, feu d'appartement (EPA, FPTSR, VSAV) avec les vrais délais d'équipage.
+
+## Migration Unity, lot 6 : autres services v222 — 15 décembre 2026
+
+- Tests Unity : 24/24, dont 5 nouveaux identiques au jeu web (10 plannings de police et de spécialistes, 9 sécurisations, 120 accidents avec police, 2 régulations SMUR, sauvetages aquatiques, 30 ascenseurs, 24 désincarcérations, capacités des engins).
+- Essai joué « autres services » réussi : SMUR, désincarcération avec police, mission de police, fuite chimique avec la CMIC, noyade, ascenseur ; essais VSAV, incendies et rappel SPV relancés.

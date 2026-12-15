@@ -634,3 +634,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Version Unity (/unity/) : effectif de garde réel (4 à 30 personnels) ; un engin ne part que s'il peut être armé ; délais de départ du jeu web (réveil la nuit, vestiaire ou tenue de service, marche jusqu'à la remise).
 - Renforts SPV : équipe d'astreinte et rappel général selon la disponibilité de chacun (travail, obligations), voitures des SPV jusqu'au parking du personnel, vestiaire, équipes à libérer, retour au domicile.
 - Rôles : chef de salle, chef de caserne, chef d'agrès ou tout gérer ; le CODIS et la caserne IA prennent le relais des postes non tenus. Nom et grade du joueur.
+
+## Migration Unity, lot 6 : autres services v222 — 15 décembre 2026
+
+- Version Unity (/unity/) : opérations diverses jouables (VTU, reconnaissance, travaux), ascenseur bloqué avec malaise révélé à la reconnaissance, noyade avec VPL 1 (bateau, plongeurs, retour sur la berge), désincarcération avec le FPTSR.
+- Police : patrouilles dans les rues, garées au commissariat pour le chef de salle, concours Police nationale, municipale, BAC et gendarmerie depuis la fiche, missions de police planifiées, secours sous protection, curieux et dépistage sur les accidents.
+- SMUR 1 et 2 partant du CH (régulation, médicalisation, transport médicalisé), équipes spécialisées départementales (CMIC, CMIR, sauvetage-déblaiement, GRIMP) qui entrent dans la ville.
