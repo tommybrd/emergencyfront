@@ -640,3 +640,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Version Unity (/unity/) : opérations diverses jouables (VTU, reconnaissance, travaux), ascenseur bloqué avec malaise révélé à la reconnaissance, noyade avec VPL 1 (bateau, plongeurs, retour sur la berge), désincarcération avec le FPTSR.
 - Police : patrouilles dans les rues, garées au commissariat pour le chef de salle, concours Police nationale, municipale, BAC et gendarmerie depuis la fiche, missions de police planifiées, secours sous protection, curieux et dépistage sur les accidents.
 - SMUR 1 et 2 partant du CH (régulation, médicalisation, transport médicalisé), équipes spécialisées départementales (CMIC, CMIR, sauvetage-déblaiement, GRIMP) qui entrent dans la ville.
+
+## Migration Unity, lot 7 : immersion v223 — 17 décembre 2026
+
+- Version Unity (/unity/) : vue cabine (touche V ou bouton « Cabine ») à la place du conducteur ou du chef d'agrès, avec écran de mission, GPS orienté vers l'avant, volant, gyrophares et deux-tons.
+- Vie de caserne : locaux de vie du jeu web (dortoir, réfectoire, vestiaires, tour de manœuvre), bouton « Intérieur » qui ouvre le toit, personnels visibles selon l'heure (tour des engins, sport, repas, manœuvres, dortoir la nuit) et qui montent dans l'engin au départ ; essai des feux des engins à 8 h 45.
+- Sons : deux-tons des pompiers, du SMUR et des forces de l'ordre (automatique aux carrefours, atténué hors écran et la nuit), bipeur au départ, sonnerie d'appel, bruit de fond près des feux, voix radio en français ; bouton « Son ».

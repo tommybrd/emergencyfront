@@ -616,3 +616,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Tests Unity : 24/24, dont 5 nouveaux identiques au jeu web (10 plannings de police et de spécialistes, 9 sécurisations, 120 accidents avec police, 2 régulations SMUR, sauvetages aquatiques, 30 ascenseurs, 24 désincarcérations, capacités des engins).
 - Essai joué « autres services » réussi : SMUR, désincarcération avec police, mission de police, fuite chimique avec la CMIC, noyade, ascenseur ; essais VSAV, incendies et rappel SPV relancés.
+
+## Migration Unity, lot 7 : immersion v223 — 17 décembre 2026
+
+- Tests Unity : 28/28, dont 4 nouveaux identiques au jeu web (132 places en cabine, 108 poses du chef d'agrès, 60 gains de sirène, 120 deux-tons automatiques, 18 messages radio, 22 contrôles du matin).
+- Essai joué « immersion » réussi : contrôle du matin, montée dans le VSAV avec bipeur, vue cabine conducteur et chef d'agrès, voix radio, deux-tons automatique, dortoir la nuit ; essais VSAV, incendies, rappel SPV et autres services relancés et réussis.
