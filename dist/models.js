@@ -263,7 +263,8 @@ function cellAmbulance(parent,options={}){
  softenedProfile(g,s=>{s.moveTo(.48,2.58);s.lineTo(1.39,2.58);s.quadraticCurveTo(1.34,2.7,1.18,2.73);s.lineTo(.48,2.73);},2.03,yellow,.025).name='Pavillon fluorescent';
  // Pare-brise panoramique, joints et essuie-glaces.
  panel(g,[[-.92,1.57,2.405],[.92,1.57,2.405],[.88,2.48,1.625],[-.88,2.48,1.625]],glass).name='Pare-brise panoramique';
- for(const side of[-1,1]){const wiper=box(g,.035,.025,.72,black,side*.37,1.68,2.37);wiper.rotation.z=side*.18;wiper.rotation.x=-.74;}
+ // Essuie-glaces au repos : couchés dans le plan du pare-brise (pente 0,91 m pour 0,78 m de recul), au bas de la vitre.
+ for(const side of[-1,1]){const rest=new T.Group();rest.name='Essuie-glace';rest.position.set(side*.43,1.674,2.342);rest.rotation.x=.862;g.add(rest);const blade=box(rest,.7,.022,.03,black,0,0,0);blade.rotation.y=side*.1;box(rest,.04,.03,.06,black,side*.37,0,.03).name='Pivot essuie-glace';}
  box(g,1.86,.055,.055,black,0,2.5,1.625);
  for(const side of[-1,1]){
   const x=side*1.042;

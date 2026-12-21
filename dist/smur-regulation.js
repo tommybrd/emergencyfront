@@ -36,8 +36,8 @@ export function createSmurRegulation({state,engines,dispatch,release,emit}){
  function tick(){
   if(!teams().length)return;
   for(const unit of teams()){
-   // Une équipe qui transporte reste indisponible jusqu'à la remise au CH.
-   if(unit.call==null||['transport','hospital'].includes(unit.status))continue;
+   // Une équipe qui transporte ou escorte un VSAV reste indisponible jusqu'à la remise au CH.
+   if(unit.call==null||['transport','hospital','awaitingEscortDeparture'].includes(unit.status))continue;
    const c=state.calls.find(c=>c.id===unit.call);
    const loading=unit.medicalTransport&&c?.patients?.some(p=>p.assignedTo===unit.id&&!p.evacuated&&!p.deceased);
    // L'équipe arrivée sur place reste jusqu'à la fin de l'intervention ; seul le désengagement du joueur la libère avant. Un départ encore en route peut être annulé au bilan.

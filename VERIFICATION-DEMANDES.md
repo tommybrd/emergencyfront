@@ -633,3 +633,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Prise d'appel : bouton « Décrocher », fenêtre de qualification et contrôle de rôle associé retirés ; test call-taking adapté (appel qualifié et créé par l'opérateur, aucune trace du décroché dans scene.js) ; test player-roles mis à jour.
 - Dossier unity/ supprimé du dépôt, copie retirée de .github/workflows/pages.yml, exception unity/ retirée du service worker.
 - Vérification en ligne : la page principale affiche la version 224 et /emergencyfront/unity/ ne sert plus le jeu Unity.
+
+## Essuie-glaces du VSAV, escorte systématique par le SMUR v225 — 21 décembre 2026
+
+- Escorte SMUR : nouveau test smur-escort (victime légère → escorte jusqu'au CH ; traumatisé grave → escorte jusqu'au CHU hors carte, puis retour du SMUR à sa base) ; tests smur-regulation, smur-ambulance, nursing-integration et immersion-updates (escorte VLI) inchangés et verts.
+- Essuie-glaces : l'ancienne inclinaison (rotation x -0,74) pointait vers l'avant, à l'opposé de la pente du pare-brise ; balais désormais dans le plan de la vitre (rotation 0,862, 2 cm au-dessus), au bas du pare-brise avec un pivot. Vérifié dans le navigateur de trois quarts et de face sur le VSAV 1 sorti de remise.

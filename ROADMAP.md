@@ -658,3 +658,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Prise d'appel retirée : plus de bouton « Décrocher » ni de fenêtre « Prise d'appel » ; les opérateurs de la salle qualifient seuls chaque appel entrant.
 - Migration Unity arrêtée : le jeu web reste la seule version de Valmont et reçoit de nouveau les évolutions.
 - Version Unity retirée du site (/unity/ n'est plus publié) ; le déploiement ne copie plus le dossier unity/ et le service worker n'a plus d'exception pour lui.
+
+## Essuie-glaces du VSAV, escorte systématique par le SMUR v225 — 21 décembre 2026
+
+- SMUR : dès qu'il est sur les lieux, il escorte le VSAV qui part avec une victime, dans tous les cas (victime légère ou grave, CH ou CHU), puis rentre à sa base du CH. Il ne reste sur place que s'il soigne encore une autre victime. L'infirmier (VLI) n'escorte plus que lorsqu'aucun SMUR n'est là.
+- VSAV : les deux essuie-glaces sont couchés à plat au bas du pare-brise, en position de repos, au lieu de sortir de la vitre en biais.
