@@ -646,3 +646,15 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Version Unity (/unity/) : vue cabine (touche V ou bouton « Cabine ») à la place du conducteur ou du chef d'agrès, avec écran de mission, GPS orienté vers l'avant, volant, gyrophares et deux-tons.
 - Vie de caserne : locaux de vie du jeu web (dortoir, réfectoire, vestiaires, tour de manœuvre), bouton « Intérieur » qui ouvre le toit, personnels visibles selon l'heure (tour des engins, sport, repas, manœuvres, dortoir la nuit) et qui montent dans l'engin au départ ; essai des feux des engins à 8 h 45.
 - Sons : deux-tons des pompiers, du SMUR et des forces de l'ordre (automatique aux carrefours, atténué hors écran et la nuit), bipeur au départ, sonnerie d'appel, bruit de fond près des feux, voix radio en français ; bouton « Son ».
+
+## Retour au rendu du jeu web, prise d'appel confiée aux opérateurs, panneau du CIS masquable v224 — 21 décembre 2026
+
+- Choix du poste en début de garde : textes raccourcis à une phrase par poste ; la fenêtre tient sur un écran.
+- Bipeur : plus de bouton « Voir l'intervention », un bouton « ✓ Acquitter » bien visible pour chaque message.
+- Placement de l'engin regroupé dans son panneau de commande : deux icônes sur la ligne Destination (P · emplacements proposés, épingle · placer sur la carte) ; les emplacements s'affichent sous la destination. Retirés de la fiche d'intervention, de la tablette du chef d'agrès et du grand bouton du pupitre de signalisation.
+- Marche des personnages : jambes et bras balancés depuis la hanche et l'épaule pour toutes les personnes qui se déplacent (passants, équipiers, avatar), au rythme de la distance parcourue ; retour au repos à l'arrêt, poses existantes (lance, brancard) conservées.
+- Chef d'agrès joué : son personnage remplace un équipier sur les lieux (3 personnes au VSAV, plus 4).
+- Panneau du CIS (véhicules et personnel) masquable : bouton › en haut du panneau, onglet « ‹ CIS » au bord droit pour le rouvrir ; la carte prend la place libérée et le choix est gardé d'une partie à l'autre.
+- Prise d'appel retirée : plus de bouton « Décrocher » ni de fenêtre « Prise d'appel » ; les opérateurs de la salle qualifient seuls chaque appel entrant.
+- Migration Unity arrêtée : le jeu web reste la seule version de Valmont et reçoit de nouveau les évolutions.
+- Version Unity retirée du site (/unity/ n'est plus publié) ; le déploiement ne copie plus le dossier unity/ et le service worker n'a plus d'exception pour lui.

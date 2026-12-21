@@ -24,7 +24,7 @@ import {crewLeader} from '../dist/crew-identity.js';
  assert.match(roleRefusal({role:'salle'},button('[data-nozzle]'),own),/chefs d’agrès IA/);
  assert.equal(roleRefusal({role:'agres',playerEngine:'FPT 1'},button('[data-nozzle]'),own),null,'My own engine obeys me');
  assert.match(roleRefusal({role:'agres',playerEngine:'FPT 1'},button('[data-nozzle]'),{id:'VSAV 1'}),/propre chef d’agrès/);
- assert.match(roleRefusal({role:'caserne'},button('[data-answer]')),/opérateurs/);assert.match(roleRefusal({role:'caserne'},button('[data-police]')),/salle coordonne/);
+ assert.match(roleRefusal({role:'caserne'},button('[data-police]')),/salle coordonne/);
  assert(playerRuns({role:null},own));assert(!playerRuns({role:'caserne'},own));assert(!playerRuns({role:'salle'},own),'Salle delegates scenes by default');assert(playerRuns({role:'salle',salleScene:true},own),'Salle can keep the scenes');assert.equal(roleRefusal({role:'salle',salleScene:true},button('[data-nozzle]'),own),null);
 }
 // Le choix du poste se retient d'une garde à l'autre et n'apparaît dans le brief que si on le demande.
@@ -35,7 +35,7 @@ import {crewLeader} from '../dist/crew-identity.js';
  const s={};assert(!chooseRole(s,'pompier'));assert(chooseRole(s,'agres','VSAV 1'));assert.equal(s.playerEngine,'VSAV 1');assert(chooseRole(s,'agres',ANY_ENGINE));assert.equal(s.playerEngine,null);assert(chooseRole(s,null));assert.equal(s.role,null);
  const engines=[{id:'FPT 1',kind:'FPT'},{id:'VLCG',kind:'VLCG'},{id:'SMUR 1',kind:'SAMU',external:true}];
  assert.deepEqual(agresChoices(engines).map(e=>e.id),['FPT 1']);
- const picker=rolePicker('caserne',engines);for(const id of Object.keys(ROLES))assert(picker.includes(`value="${id}"`));assert(/value="caserne" checked/.test(picker));assert(picker.includes('Tous'));assert(!picker.includes('value="VLCG"'));
+ const picker=rolePicker('caserne',engines);for(const id of Object.keys(ROLES))assert(picker.includes(`value="${id}"`));assert(/value="caserne" checked/.test(picker));assert(picker.includes('Prochain engin déclenché'));assert(!picker.includes('value="VLCG"'));
  const brief=shiftBriefHtml({minute:480,shiftStart:480},picker);assert(brief.includes('rolePicker'));assert(!shiftBriefHtml({minute:480,shiftStart:480}).includes('rolePicker'));
 }
 // Le CODIS déclenche tous les centres sans attendre le chef de caserne.

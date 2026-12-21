@@ -35,16 +35,11 @@ const s={paused:false,ended:false,minute:600,speed:60,shiftEnd:2000,schedule:[],
 let created=[];tickShift(s,0,c=>created.push(c));assert.equal(created.length,0,'Waits while the player is on the line');
 qualifyCall(s.incoming[0],'inc-fumee',600,1);tickShift(s,1,c=>created.push(c));assert.equal(created.length,1);assert.equal(created[0].declaredId,'inc-fumee');
 
-// In the game: the incoming card offers to answer, the modal shows the exchange and pauses the guard.
+// In the game: no call taking for the player, the operators qualify every call on their own.
 const game=await import('../dist/scene.js');game.state.schedule=[];game.state.next=0;game.state.paused=false;
+assert.equal(game.openCallTaking,undefined,'No call-taking window any more');
 const call={...template('avp-collision'),phoneId:41,at:game.state.minute,answerAt:game.state.minute+3};game.state.incoming.push(call);
-game.advanceSimulation?.(0);
-game.openCallTaking(41);
-assert.equal(game.state.paused,true);assert.equal(call.answerAt,Infinity);
-const content=els.get('modalContent').innerHTML;
-assert.match(content,/Prise d’appel/);assert(!content.includes('data-question'),'No interview: the caller speaks unprompted');assert.match(content,/Le requérant poursuit/);assert.match(content,/data-motif="avp-collision"/);
-qualifyCall(call,'avp-sortie',game.state.minute,0);game.state.paused=false;
-tickShift(game.state,0,game.onCall);
-const made=game.state.calls.find(c=>c.phoneId===41);assert(made,'Qualified call becomes an intervention');
-assert.equal(displayName(made),'Sortie de route');assert.equal(made.name,'Collision entre deux voitures');
-console.log('PASS prise d’appel CTA : questions par famille, choix de motifs voisins, erreur révélée à la reconnaissance, rappel, opérateur par défaut');
+{const src=(await import('node:fs')).readFileSync(new URL('../dist/scene.js',import.meta.url),'utf8');assert(!src.includes('data-answer')&&!src.includes('Décrocher')&&!src.includes('Prise d’appel'),'No answer button nor call-taking window');}
+game.state.minute+=3;tickShift(game.state,0,game.onCall);
+const made=game.state.calls.find(c=>c.phoneId===41);assert(made,'The operator qualifies and the intervention is created');
+console.log('PASS prise d’appel CTA : qualification par les opérateurs seuls (plus de décroché joueur), motifs voisins, erreur révélée à la reconnaissance, rappel');

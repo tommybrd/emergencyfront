@@ -1,6 +1,6 @@
 import {rescueTruck} from './extrication.js';
 import {firstAidFire} from './operations.js';
-import {placementError} from './tactical-placement.js';
+import {placementError,tacticalKinds} from './tactical-placement.js';
 import {pumpCapacity} from './hydraulics.js';
 import {foamError} from './foam.js';
 import {escapeHtml} from './player-profile.js';
@@ -25,6 +25,8 @@ const symbols={radio:'<rect x="7" y="10" width="18" height="20" rx="2"/><path d=
  hydrant:'<path d="M10 25V11h13v14M7 25h19M9 11V7h15v4M13 7V4h7v3M6 13h4m13 0h5v8m-14-6h5"/>',
  follow:'<circle cx="17" cy="15" r="8"/><circle cx="17" cy="15" r="3"/><path d="M17 2v5m0 16v5M4 15h5m16 0h5"/>',
  station:'<path d="M4 26V11l13-8 13 8v15M8 26V14h18v12M8 18h18M8 22h18M17 3v6"/>',
+ placeChoice:'<rect x="5" y="4" width="24" height="22" rx="3"/><path d="M13 21V9h5a4 4 0 0 1 0 8h-5"/>',
+ placeMap:'<path d="M17 27s-8-8.2-8-14a8 8 0 0 1 16 0c0 5.8-8 14-8 14z"/><circle cx="17" cy="13" r="3"/>',
  incident:'<rect x="8" y="5" width="19" height="23" rx="2"/><path d="M13 5V2h8v3M13 12h9m-9 5h9m-9 5h6M4 13v10"/>',
  unblock:'<path d="M7 9a11 11 0 1 1-1 13M7 3v7H1M9 22v-8h11l5 5v3zM20 14v5h5"/><circle cx="12" cy="23" r="2"/><circle cx="22" cy="23" r="2"/>',
  left:'<path d="M29 15H4m8-7-8 7 8 7"/>',
@@ -98,7 +100,7 @@ export function vehicleConsole(e,{boarding=false,autoSiren=false,follow=false,re
  ];
  const modes=e.model.userData.rearAmber?.length>=8?`<div class="amberModes" role="group" aria-label="Sens de la rampe orange vus depuis l’arrière"><button type="button" class="signalKey amberKey offKey" data-amber-mode="off" title="Éteindre la rampe orange" aria-label="Rampe arrière · OFF" aria-pressed="${!amber}">OFF</button>${AMBER_PATTERNS.map(([mode,label])=>key({action:`data-amber-mode="${mode}"`,icon:mode,label:'Rampe arrière · '+label,color:'amberKey',on:amber&&(e.amberPattern||'alternate')===mode})).join('')}</div>`:e.model.userData.rearAmber?.length?`<div class="amberModes"><button data-amber-mode="off" aria-pressed="${!amber}">OFF</button><button data-amber-mode="flash" aria-pressed="${!!amber}">Orange</button></div>`:'';
  const pump=fire?`<div class="pumpScreen">${waterInstrument(e)}<p class="nozzleCrew">Pompe · ${pumpCapacity(e).toLocaleString('fr-FR')} L/min max${e.pumpLimited?' · Débit partagé à la limite de pompe':''}</p><p class="nozzleCrew">${nozzleCount(e)} lance(s) demandée(s) · ${nozzleLimit(e)} ${e.kind==='CCF'?'ligne(s) disponible(s)':'binôme(s) disponible(s)'}${nozzleCount(e)>nozzleLimit(e)?' · Lances en attente d’effectif':''}</p>${e.hydrant&&e.supplyProgress>=1&&!e.longSupplyProvider?'<p class="nozzleCrew">Alimentation établie · binôme d’alimentation libéré</p>':''}${lancePanel(e,incident,scene,lance)}</div>`:'';
- return `<div class="signalController ${e.kind==='EPA'?'aerialController':''}"><i class="caseScrew screwTL" aria-hidden="true"></i><i class="caseScrew screwTR" aria-hidden="true"></i><div class="signalScreen">${signalStatus(e,autoSiren)}<div class="consoleButtons" role="group" aria-label="Commandes embarquées">${buttons.map(key).join('')}</div>${modes?`<div class="controllerLabel">BALISAGE ARRIÈRE</div>${modes}`:''}${sirenModes(e)}${pump}${e.firstAid?'<p class="nozzleCrew">Lance diphasique : 110 L/min. Incendie : poubelle, véhicule ou deux-roues. Repliez le matériel avant le transport d’une victime.</p>':''}${e.aerial?.mode?`<div class="aerialReadout" role="status">${consoleIcon(e.aerial.mode==='attack'?'aerialNozzle':'stretcher')}<span>${escapeHtml(aerialStatus(e))}${e.aerial.flow>0?` · ${Math.round(e.aerial.flow)} L/min`:e.aerial.phase==='pack'?'':` · ${Math.round(e.aerial.progress*100)} %`}${e.aerial.sourceId?`<small>${escapeHtml(e.aerial.sourceId)}</small>`:''}</span></div>`:''}</div><button class="manualPlaceButton" data-manual-place ${placementError(e,incident)?'disabled':''} title="${escapeHtml(placementError(e,incident)||'Choisir la position sur la carte')}">⌖ Placer sur la carte</button><i class="caseScrew screwBL" aria-hidden="true"></i><i class="caseScrew screwBR" aria-hidden="true"></i></div>`;
+ return `<div class="signalController ${e.kind==='EPA'?'aerialController':''}"><i class="caseScrew screwTL" aria-hidden="true"></i><i class="caseScrew screwTR" aria-hidden="true"></i><div class="signalScreen">${signalStatus(e,autoSiren)}<div class="consoleButtons" role="group" aria-label="Commandes embarquées">${buttons.map(key).join('')}</div>${modes?`<div class="controllerLabel">BALISAGE ARRIÈRE</div>${modes}`:''}${sirenModes(e)}${pump}${e.firstAid?'<p class="nozzleCrew">Lance diphasique : 110 L/min. Incendie : poubelle, véhicule ou deux-roues. Repliez le matériel avant le transport d’une victime.</p>':''}${e.aerial?.mode?`<div class="aerialReadout" role="status">${consoleIcon(e.aerial.mode==='attack'?'aerialNozzle':'stretcher')}<span>${escapeHtml(aerialStatus(e))}${e.aerial.flow>0?` · ${Math.round(e.aerial.flow)} L/min`:e.aerial.phase==='pack'?'':` · ${Math.round(e.aerial.progress*100)} %`}${e.aerial.sourceId?`<small>${escapeHtml(e.aerial.sourceId)}</small>`:''}</span></div>`:''}</div><i class="caseScrew screwBL" aria-hidden="true"></i><i class="caseScrew screwBR" aria-hidden="true"></i></div>`;
 }
 
 // Only offer equipment the crew can operate now; automatic care stays automatic.
@@ -117,7 +119,13 @@ export function incidentVehicleActions(e,{incident,engines=[],supply=null,lakeSu
  return `<div class="incidentEquipment" role="group" aria-label="Actions disponibles · ${escapeHtml(e.id)}"><small>Actions</small>${actions.map(a=>`<button class="incidentEquipmentKey ${a.on?'active':''}" data-work="${escapeHtml(e.id)}" data-command="${a.command}" data-command-value="${a.value}" title="${a.label} · ouvrir la commande" aria-label="${escapeHtml(e.id)} · ${a.label}">${consoleIcon(a.icon)}</button>`).join('')}</div>`;
 }
 
-export function vehicleNavigation(e,follow=false,returnLabel='Retour au CIS'){
- return `<span class="vehicleNav">${key({action:'data-follow',icon:'follow',label:'Suivre l’engin',on:follow})}${e.kind==='SAMU'?'':key({action:'data-cis',icon:'station',label:aerialReturnError(e)||returnLabel,disabled:['ready','hospital','transport','reconditioning','returning'].includes(e.status)||!!aerialReturnError(e)})}</span>`;
+export function vehicleNavigation(e,follow=false,returnLabel='Retour au CIS',incident=null,placing=false){
+ return `<span class="vehicleNav">${key({action:'data-follow',icon:'follow',label:'Suivre l’engin',on:follow})}${incident!==null?placementKeys(e,incident,placing):''}${e.kind==='SAMU'?'':key({action:'data-cis',icon:'station',label:aerialReturnError(e)||returnLabel,disabled:['ready','hospital','transport','reconditioning','returning'].includes(e.status)||!!aerialReturnError(e)})}</span>`;
+}
+// Placement sur les lieux, dans la gestion de l'engin : emplacements proposés ou position choisie sur la carte.
+export function placementKeys(e,incident,placing=false){
+ if(!tacticalKinds.includes(e.kind)||!incident||e.call!==incident.id||!['departing','enroute','scene'].includes(e.status)||incident.siteCompletedAt!=null)return '';
+ const error=placementError(e,incident),proposed=!incident.waterRescue&&incident.setting!=='beach';
+ return (proposed?key({action:`data-placement="${e.id}"`,icon:'placeChoice',label:error||(placing?'Fermer les emplacements proposés':'Choisir un emplacement proposé'),on:placing,disabled:!!error}):'')+key({action:'data-manual-place',icon:'placeMap',label:error||'Placer l’engin sur la carte',disabled:!!error});
 }
 export function vehicleRecoveryKey(e){return key({action:'data-unblock',icon:'unblock',label:canManualRecovery(e)?'Débloquer l’engin':'Déblocage disponible si le véhicule est bloqué en trajet',color:'warningKey',on:canManualRecovery(e),disabled:!canManualRecovery(e)});}

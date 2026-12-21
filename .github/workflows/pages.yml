@@ -20,8 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Version Unity en cours de migration (construite dans valmont-unity), publiée sous /unity/.
-      - run: cp -R unity dist/unity
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

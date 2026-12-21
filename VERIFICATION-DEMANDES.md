@@ -621,3 +621,15 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Tests Unity : 28/28, dont 4 nouveaux identiques au jeu web (132 places en cabine, 108 poses du chef d'agrès, 60 gains de sirène, 120 deux-tons automatiques, 18 messages radio, 22 contrôles du matin).
 - Essai joué « immersion » réussi : contrôle du matin, montée dans le VSAV avec bipeur, vue cabine conducteur et chef d'agrès, voix radio, deux-tons automatique, dortoir la nuit ; essais VSAV, incendies, rappel SPV et autres services relancés et réussis.
+
+## Retour au rendu du jeu web, prise d'appel confiée aux opérateurs, panneau du CIS masquable v224 — 21 décembre 2026
+
+- Choix du poste : descriptions, case « Je mène aussi les interventions » et liste « Prochain engin déclenché » raccourcies ; fenêtre vérifiée dans le navigateur, sans défilement.
+- Bipeur : test captain-pager adapté (aucun « Voir l'intervention », bouton Acquitter même pour une alerte d'intervention) ; vérifié dans le navigateur, le clic ferme le bipeur.
+- Placement : vérifié dans le navigateur sur le FPTL 1 engagé (icône P allumée, 3 emplacements dans le panneau et repères sur la carte, choix « Près du poteau » appliqué avec message radio, épingle en mode carte, plus rien dans la fiche d'intervention ni la tablette, aucune erreur en console).
+- Marche : nouveau module walk-animation.js branché sur person() et la boucle d'affichage ; test wheel-motion complété (jambes en opposition, pivot à la hanche, bras posé respecté, retour au repos) ; en jeu 205 personnes suivies, 68 en marche, aucune erreur en console.
+- Équipage dessiné sur les lieux : quand le joueur est chef d'agrès de l'engin, response-visuals.js montre un équipier de moins (son avatar prend la place).
+- Panneau du CIS vérifié dans le navigateur (ordinateur et téléphone 375×812) : masquage, onglet de réouverture, carte recadrée, choix retrouvé après rechargement, aucune erreur en console. Texte « Tout gérer moi-même » corrigé (les opérateurs prennent les appels).
+- Prise d'appel : bouton « Décrocher », fenêtre de qualification et contrôle de rôle associé retirés ; test call-taking adapté (appel qualifié et créé par l'opérateur, aucune trace du décroché dans scene.js) ; test player-roles mis à jour.
+- Dossier unity/ supprimé du dépôt, copie retirée de .github/workflows/pages.yml, exception unity/ retirée du service worker.
+- Vérification en ligne : la page principale affiche la version 224 et /emergencyfront/unity/ ne sert plus le jeu Unity.
