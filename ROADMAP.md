@@ -671,3 +671,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Police municipale et gendarmerie gardent leur bandeau de portes sur la nouvelle caisse ; la BAC reste banalisée, en Scénic sombre avec un seul gyrophare magnétique.
 - CCF en forêt : sur les pistes, le CCF tout-terrain roule nettement plus vite (78 % de sa vitesse au lieu de 32 %, les autres engins restent au pas). Le choix du placement propose désormais trois positions lues selon le vent : 1 Amont · arrière du feu, 2 Flanc du feu, 3 Aval · tête du feu, cherchées plus loin le long des pistes.
 - Dépanneuse : un accident sans épave sur la chaussée ne fait plus planter la partie ; aucune dépanneuse n'est demandée dans ce cas.
+
+## Tournée des poteaux sans giro, moyens par le VLCG v227 — 22 décembre 2026
+
+- Tournée de contrôle des poteaux et autres missions non urgentes (prévention, dispositif de surveillance) : l’engin part et roule sans gyrophares ni 2 tons jusqu’au secteur. Un engin rappelé sur un départ urgent rallume toujours ses bleus.
+- Point de situation : dès qu’un VLCG (ou le PC, le VLCS) est sur les lieux, c’est le chef de groupe qui annonce « Moyens suffisants » ou « Renfort nécessaire », plus le FPTSR. Seul sur place, le chef d’agrès du premier engin garde la parole.

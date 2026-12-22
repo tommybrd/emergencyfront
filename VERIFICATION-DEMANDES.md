@@ -645,3 +645,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Vérifié dans le navigateur, de trois quarts avant, de trois quarts arrière et de l'arrière, sur PN, PM, GN et BAC côte à côte, sans erreur dans la console. Tests police-forces (BAC avec un seul gyrophare), police-missions, signal-options, fleet-views et field-controls verts.
 - CCF : nouveau test forest-placement (feu sur une piste, vent connu : amont derrière le feu, aval devant la tête, choix de l'amont accepté, CCF plus de deux fois plus rapide qu'un FPT sur piste) ; station-config vérifie le multiplicateur 0,78 du CCF ; tactical-placement, forest-fire, noria, operational-depth et traffic-integration verts. Marqueurs non regardés dans le navigateur.
 - Dépanneuse : le contrôle complet a planté dans smur-escort (accident sans épave : r.wrecks vide, wreck indéfini). Correction dans road-clearance.js : pas de demande sans épave, et retour de la dépanneuse si la liste est vide au chargement. smur-escort et road-clearance verts.
+
+## Tournée des poteaux sans giro, moyens par le VLCG v227 — 22 décembre 2026
+
+- Tournée de contrôle des poteaux et autres missions non urgentes (prévention, dispositif de surveillance) : l’engin part et roule sans gyrophares ni 2 tons jusqu’au secteur. Un engin rappelé sur un départ urgent rallume toujours ses bleus.
+- Point de situation : dès qu’un VLCG (ou le PC, le VLCS) est sur les lieux, c’est le chef de groupe qui annonce « Moyens suffisants » ou « Renfort nécessaire », plus le FPTSR. Seul sur place, le chef d’agrès du premier engin garde la parole.

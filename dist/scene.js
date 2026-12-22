@@ -250,7 +250,7 @@ function setRoute(e,target,status){
  if(departure){e.path=[...smoothRoute([start,departure.exit]),...e.path.slice(1)];e.maneuver={center:departure.target.slice(),radius:18};}else e.maneuver=null;
  e.sceneParking=null;
  if(['enroute','positioning'].includes(status)&&e.parking){const end=e.path.pop();e.path.push(...smoothRoute([end,e.parking.approach,e.parking.target]).slice(0));}
- markHomeDeparture(state,e);e.segment=1;e.status=status;e.beacons=status!=='returning';resetRecovery(e);if(e===selected())showRoute(e);
+ markHomeDeparture(state,e);e.segment=1;e.status=status;e.beacons=status!=='returning'&&!(['enroute','positioning'].includes(status)&&state.calls.find(c=>c.id===e.call)?.prevention);resetRecovery(e);if(e===selected())showRoute(e);
 }
 function arm(e){if(e.localVolunteer){mobilizeLocalCrew(e,state.minute);return true;}if(e.external){e.crew=e.size;return true;}if(e.crew)return true;if(e.dedicated)return assignCrew(state,e);if(state.freeStaff<e.size){log(`${e.id} non armé — effectif insuffisant. Déclenchez les astreintes ou attendez un retour.`,true);return false;}assignCrew(state,e);return true;}
 // Chef de salle et « tout gérer moi-même » engagent le SAMU eux-mêmes ; chef de caserne et chef d'agrès n'y touchent pas.
