@@ -1,7 +1,8 @@
 import {setHighVisibility} from './crew-insignia.js';
 import {applyServiceSignals} from './service-signals.js';
 import * as T from 'three';
-import {vehicle,person,box,sign,cylinder} from './models.js';
+import {vehicle,person,box,sign} from './models.js';
+import {scenicLivery} from './scenic.js';
 import {roads,streetRoute,block} from './roads.js';
 import {smoothRoute} from './route3d.js';
 import {reserveParking} from './parking.js';
@@ -41,41 +42,6 @@ function buildStation(world,station){
 }
 // Gyrophares automatiques en mission, sauf réglage manuel depuis le pupitre.
 export const policeBeacons=v=>v.beacons??!!v.call;
-// Livrée sérigraphiée : bandeau sur toute la longueur, liseré, bas de caisse noir, marquage lisible depuis la caméra haute.
-function policeLivery(model,info){
- if(info.swoosh)return nationalLivery(model,info);
- for(const side of[-1,1]){
-  box(model,.025,.3,3.95,info.band,side*.972,.79,0);
-  box(model,.026,.05,3.95,info.stripe,side*.974,.97,0);
-  box(model,.027,.08,3.1,'#1a1f23',side*.973,.6,-.05);
-  const label=sign(model,info.text,info.text.length>8?2.6:1.9,.25,side*.988,.79,-.2,info.band,info.bandInk);label.rotation.y=side*Math.PI/2;
- }
- const hood=sign(model,info.mark,1.3,.2,0,1.14,1.75,info.band,info.bandInk);hood.rotation.x=-Math.PI/2;
- const roof=sign(model,info.mark,1.3,.3,0,1.59,-.46,info.color,info.ink);roof.rotation.x=-Math.PI/2;
- const rear=sign(model,info.mark,1.1,.18,0,.98,-2.24,info.band,info.bandInk);rear.rotation.y=Math.PI;
-}
-// Police nationale : caisse grise, flamme bleue à l'arrière, flamme rouge à l'avant, marquage gris sur les portes.
-function flatPanel(model,x,points,color){
- const vertices=[];for(let i=1;i<points.length-1;i++)for(const [z,y]of[points[0],points[i],points[i+1]])vertices.push(x,y,z);
- const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geometry.computeVertexNormals();
- const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.45,metalness:.1}));model.add(mesh);return mesh;
-}
-function nationalLivery(model,info){
- const blue='#2440b8',red='#d8262f',white='#f4f5f6';
- for(const side of[-1,1]){
-  const x=side*.962;
-  flatPanel(model,x,[[-.62,1.04],[-2.2,.66],[-2.2,1],[-1.9,1.05]],blue).name='Flamme bleue';
-  flatPanel(model,x,[[.72,1.04],[1.9,1],[2.2,.88],[2.2,.62],[1.35,.8]],red).name='Flamme rouge';
-  for(const [i,c]of[blue,white,red].entries()){const z=.44+i*.075;flatPanel(model,x,[[z,.8],[z+.06,.8],[z+.13,.98],[z+.07,.98]],c);}
-  const top=sign(model,'POLICE',.95,.2,side*.966,.93,-.1,null,'#3f4852');top.rotation.y=side*Math.PI/2;top.name='Marquage POLICE';
-  const low=sign(model,'N A T I O N A L E',.9,.09,side*.966,.775,-.1,null,info.ink);low.rotation.y=side*Math.PI/2;
- }
- const hood=sign(model,'POLICE NATIONALE',1.1,.14,-.2,1.14,1.72,null,info.ink);hood.rotation.x=-Math.PI/2;
- for(const [i,c]of[blue,white,red].entries()){const stripe=box(model,.09,.012,.5,c,.62+i*.1,1.105,1.72);stripe.rotation.x=.06;}
- const roof=sign(model,info.mark,1.3,.3,0,1.59,-.75,info.color,info.ink);roof.rotation.x=-Math.PI/2;
- const rear=sign(model,info.mark,1.1,.18,0,.9,-2.24,info.band,info.bandInk);rear.rotation.y=Math.PI;
- cylinder(model,.045,.055,.1,'#8d959c',-.5,1.64,-1.45,10);
-}
 // Places de stationnement sur le parvis, face à l'avenue : deux véhicules côte à côte.
 const parkingSlot=(station,i)=>[station.front+5,station.building.z-3.2+i*6.4,Math.PI/2];
 export function createPolice(world,{advance,actors,release}){
@@ -83,21 +49,10 @@ export function createPolice(world,{advance,actors,release}){
  const patrolRoads=roads.filter(r=>!r.trail&&!r.name.includes('(simulation)')&&Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1])>50),units=[];
  function addPatrol(force='PN'){
   const i=units.length,info=FORCES[force];
-  const model=vehicle(world,'VLCG',info.color,{serviceCar:true});model.userData.kind='POLICE';model.userData.force=force;model.name=info.label;
-  for(const b of model.userData.blueParts||model.userData.beacons)model.remove(b);model.userData.beacons=[];const blueStart=model.children.length;
-  if(info.unmarked){
-   // BAC : véhicule banalisé, gyrophare magnétique posé côté conducteur et feux bleus de calandre.
-   model.userData.beacons.push(box(model,.2,.15,.2,new T.MeshStandardMaterial({color:'#3f6f9c',emissive:'#168aff',emissiveIntensity:0}),-.36,1.74,.25));
-   box(model,.22,.03,.22,'#14181b',-.36,1.665,.25);
-  }else{
-   box(model,1.2,.045,.3,'#1d2830',0,1.665,.25);
-   for(const x of[-.475,-.285,-.095,.095,.285,.475])model.userData.beacons.push(box(model,.185,.075,.26,new T.MeshStandardMaterial({color:'#2f55d4',emissive:'#168aff',emissiveIntensity:0}),x,1.725,.25));
-   box(model,1.18,.1,.3,new T.MeshStandardMaterial({color:'#3a5fe0',transparent:true,opacity:.35,depthWrite:false}),0,1.73,.25);
-  }
-  model.userData.blueParts=model.children.slice(blueStart);applyServiceSignals(model,'police');installBlueLedEffects(model);
-  // La lumière bleue d'ambiance passe au-dessus du toit, en retrait : posée près du pare-brise, elle y laissait un point lumineux.
-  if(model.userData.light)model.userData.light.position.set(0,2.6,-.9);
-  if(!info.unmarked)policeLivery(model,info);
+  // Renault Scénic IV : rampe et feux de calandre fournis par le modèle, gyrophare magnétique seul pour la BAC.
+  const model=vehicle(world,'VLCG',info.color,{policeCar:true,unmarked:!!info.unmarked,id:force+':'+i});model.userData.kind='POLICE';model.userData.force=force;model.name=info.label;
+  applyServiceSignals(model,'police');installBlueLedEffects(model);
+  if(!info.unmarked)scenicLivery(model,info);
   const road=patrolRoads[i*5%patrolRoads.length],dx=road.b[0]-road.a[0],dz=road.b[1]-road.a[1],d=Math.hypot(dx,dz);model.position.set((road.a[0]+road.b[0])/2-dz/d*2.1,.2,(road.a[1]+road.b[1])/2+dx/d*2.1);model.rotation.y=Math.atan2(dx,dz);
   const officers=[person(world,0,0,info.uniform),person(world,0,0,info.uniform)];officers.forEach(p=>p.visible=false);
   const n=units.filter(v=>v.force===force).length+1;

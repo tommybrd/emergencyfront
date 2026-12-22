@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {els} from './game-environment.mjs';
+let seed=7;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const game=await import('../dist/scene.js');
+const {state,engines,onCall,selectIncident,engageUnits,openPlacement,choosePlacement}=game;
+const {roads,terrainMultiplier}=await import('../dist/roads.js');
+state.schedule=[];state.next=0;state.shiftEnd=100000;
+// Feu de forêt posé au milieu d'une piste, vent vers +x : amont à l'ouest, aval à l'est.
+const trail=roads.filter(r=>r.trail&&Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1])>80)[0];assert(trail,'a long forest track exists');
+const mid=[(trail.a[0]+trail.b[0])/2,(trail.a[1]+trail.b[1])/2],len=Math.hypot(trail.b[0]-trail.a[0],trail.b[1]-trail.a[1]),dir=Math.atan2(trail.b[1]-trail.a[1],trail.b[0]-trail.a[0]);
+const c={id:1,type:'INC',templateId:'inc-forest',name:'Feu de forêt',requires:'CCF',scene:'forest',at:state.minute,status:'waiting',duration:10000,progress:0,allowComplications:false};
+state.calls.push(c);onCall(c);Object.assign(c,{target:mid,actionPoint:mid,accessTarget:mid,duration:10000,allowComplications:false,fireFront:{downwind:20,upwind:6,flank:8,direction:dir}});
+selectIncident(1);assert.equal(engageUnits(['CCFM 1']),null);
+const ccf=engines.find(e=>e.id==='CCFM 1');
+openPlacement(ccf);const options=game.tacticalOptions,labels=options.map(o=>o.label);
+assert.deepEqual(labels.slice(0,3),['Amont · arrière du feu','Flanc du feu','Aval · tête du feu'],JSON.stringify(labels));
+const along=o=>(o.target[0]-mid[0])*Math.cos(dir)+(o.target[1]-mid[1])*Math.sin(dir);
+assert(along(options[0])<0,'upwind position sits behind the fire');assert(along(options[2])>0,'downwind position sits ahead of the fire head');
+assert(choosePlacement(ccf,0));assert.equal(ccf.tacticalPlacement,'Amont · arrière du feu');
+assert(terrainMultiplier(mid,ccf)>2*terrainMultiplier(mid,{kind:'FPT'}),'CCF is much faster than road engines on the track');
+console.log('PASS CCF en forêt : positions amont, flanc et aval selon le vent, vitesse tout-terrain sur piste');

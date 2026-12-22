@@ -663,3 +663,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - SMUR : dès qu'il est sur les lieux, il escorte le VSAV qui part avec une victime, dans tous les cas (victime légère ou grave, CH ou CHU), puis rentre à sa base du CH. Il ne reste sur place que s'il soigne encore une autre victime. L'infirmier (VLI) n'escorte plus que lorsqu'aucun SMUR n'est là.
 - VSAV : les deux essuie-glaces sont couchés à plat au bas du pare-brise, en position de repos, au lieu de sortir de la vitre en biais.
+
+## Police en Renault Scénic, CCF en forêt v226 — 22 décembre 2026
+
+- Police : les patrouilles roulent désormais en Renault Scénic IV, d'après les photos fournies. Le monospace a un pare-brise très incliné, des passages de roue noirs, des jantes de 20 pouces bi-ton, des barres de toit, une rampe bleue extra-plate avec module central et des feux bleus dans la calandre.
+- Police nationale : caisse gris argent, pointe bleue et flamme rouge autour des passages de roue (le bleu toujours à gauche de l'observateur, comme le drapeau), damier bleu et blanc en ceinture de caisse, POLICE NATIONALE avec drapeau sur la porte, marquage du capot, chevrons et carrés bleus sur le hayon.
+- Police municipale et gendarmerie gardent leur bandeau de portes sur la nouvelle caisse ; la BAC reste banalisée, en Scénic sombre avec un seul gyrophare magnétique.
+- CCF en forêt : sur les pistes, le CCF tout-terrain roule nettement plus vite (78 % de sa vitesse au lieu de 32 %, les autres engins restent au pas). Le choix du placement propose désormais trois positions lues selon le vent : 1 Amont · arrière du feu, 2 Flanc du feu, 3 Aval · tête du feu, cherchées plus loin le long des pistes.
+- Dépanneuse : un accident sans épave sur la chaussée ne fait plus planter la partie ; aucune dépanneuse n'est demandée dans ce cas.

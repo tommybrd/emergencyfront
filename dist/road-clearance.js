@@ -31,7 +31,8 @@ export function createRoadClearance(world,{engines,vehicles,advance,release=()=>
  const records=new Map(),fleet=[];let serial=0;
  const obstacles=()=>vehicles().map(v=>v.model);
  function request(c,hazard,minute){
-  if(c.type!=='AVP'||!hazard||records.has(c.id))return false;
+  // Sans épave sur la chaussée, aucune dépanneuse n'est demandée.
+  if(c.type!=='AVP'||!hazard||!hazard.children.length||records.has(c.id))return false;
   const wrecks=hazard.children.slice(),group=new T.Group();group.name='Nettoyage chaussée '+c.id;world.add(group);
   const debris=[];for(let i=0;i<8;i++){const d=box(group,.18+(i%3)*.15,.08,.17+(i%2)*.18,'#686d67',hazard.position.x+Math.sin(i*4)*3,.25,hazard.position.z+Math.cos(i*3)*4);debris.push(d);}
   const job={phase:'queued',total:wrecks.length,removed:0,requestedAt:minute};c.roadCleanup=job;
@@ -84,7 +85,7 @@ export function createRoadClearance(world,{engines,vehicles,advance,release=()=>
      v.model.rotation.y=v.parking.yaw;job.phase='loading';r.workAt=minute;r.loaded=false;
      if(!r.workers.length)for(let i=0;i<2;i++){const worker=municipalWorker(r.group,[v.model.position.x+Math.cos(v.model.rotation.y)*(2+i),v.model.position.z-Math.sin(v.model.rotation.y)*(2+i)]);r.workers.push(worker);}
      r.workers.forEach(w=>w.visible=true);v.model.userData.ramp.visible=true;
-     const wreck=r.wrecks.shift();r.cargo=wreck;r.cargoStart=wreck.getWorldPosition(new T.Vector3());world.attach(wreck);r.cargoStart.copy(wreck.position);r.cargoYaw=wreck.rotation.y;
+     const wreck=r.wrecks.shift();if(!wreck){job.removed=job.total;r.workers.forEach(w=>w.visible=false);v.model.userData.ramp.visible=false;beginReturn(r,minute);continue;}r.cargo=wreck;r.cargoStart=wreck.getWorldPosition(new T.Vector3());world.attach(wreck);r.cargoStart.copy(wreck.position);r.cargoYaw=wreck.rotation.y;
      r.cable??=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:'#394349'}));r.group.add(r.cable);r.cable.visible=true;
     }else{
      if(r.cargo){disposeObject(r.cargo);r.cargo=null;}disposeObject(v.model);fleet.splice(fleet.indexOf(v),1);r.vehicle=null;v=null;

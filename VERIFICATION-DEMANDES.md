@@ -638,3 +638,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Escorte SMUR : nouveau test smur-escort (victime légère → escorte jusqu'au CH ; traumatisé grave → escorte jusqu'au CHU hors carte, puis retour du SMUR à sa base) ; tests smur-regulation, smur-ambulance, nursing-integration et immersion-updates (escorte VLI) inchangés et verts.
 - Essuie-glaces : l'ancienne inclinaison (rotation x -0,74) pointait vers l'avant, à l'opposé de la pente du pare-brise ; balais désormais dans le plan de la vitre (rotation 0,862, 2 cm au-dessus), au bas du pare-brise avec un pivot. Vérifié dans le navigateur de trois quarts et de face sur le VSAV 1 sorti de remise.
+
+## Police en Renault Scénic, CCF en forêt v226 — 22 décembre 2026
+
+- Nouveau modèle dist/scenic.js, appelé par police.js (option policeCar) : le VLCG de service des pompiers n'est pas touché. Plaques d'immatriculation repositionnées sur le bouclier avant et sous le hayon ; signalisation personnalisée (bleus et orange) recalée sur le pavillon du Scénic.
+- Vérifié dans le navigateur, de trois quarts avant, de trois quarts arrière et de l'arrière, sur PN, PM, GN et BAC côte à côte, sans erreur dans la console. Tests police-forces (BAC avec un seul gyrophare), police-missions, signal-options, fleet-views et field-controls verts.
+- CCF : nouveau test forest-placement (feu sur une piste, vent connu : amont derrière le feu, aval devant la tête, choix de l'amont accepté, CCF plus de deux fois plus rapide qu'un FPT sur piste) ; station-config vérifie le multiplicateur 0,78 du CCF ; tactical-placement, forest-fire, noria, operational-depth et traffic-integration verts. Marqueurs non regardés dans le navigateur.
+- Dépanneuse : le contrôle complet a planté dans smur-escort (accident sans épave : r.wrecks vide, wreck indéfini). Correction dans road-clearance.js : pas de demande sans épave, et retour de la dépanneuse si la liste est vide au chargement. smur-escort et road-clearance verts.
