@@ -681,3 +681,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Forces de l’ordre selon la zone : en ville, la fiche ne propose que la police (PM, PN, BAC) ; en forêt, au lac et sur la voie rapide, seule la gendarmerie (GN) est proposée, avec la mention « Zone gendarmerie · hors ville ».
 - Hors ville, la patrouille PN ne part plus d’elle-même : la brigade de gendarmerie est engagée à la place. La réserve du commissariat suit la même règle.
+
+## Chef d’agrès aux commandes de son personnage v229 — 23 décembre 2026
+
+- Personnage : le chef d’agrès se déplace librement à tout moment (bouton « Déplacer mon personnage », clics successifs sur la carte, Échap pour arrêter), à la caserne, sur les lieux ou à l’hôpital.
+- Montée et descente à la main : « Monter dans l’engin » fait rejoindre la portière puis monter ; « Descendre de l’engin » dès que l’engin est arrêté. L’engin attend son chef d’agrès pour partir, quitter les lieux, transporter ou rentrer.
+- Messages : statuts et messages radio de l’engin se transmettent depuis le panneau de commande de l’engin ; l’onglet Intervention de la tablette garde les actions et signale seulement les messages en attente.
+- Bilan sans doublon : quand le chef d’agrès dirige, le premier bilan n’est plus envoyé automatiquement ; il part une seule fois avec « Transmettre le bilan ».

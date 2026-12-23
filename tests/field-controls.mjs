@@ -110,7 +110,7 @@ console.log('PASS désincarcération sur ordre du joueur');
 
 {const e={id:'FPTSR',kind:'FPT',status:'scene',call:3,capacity:3000,water:3000,nozzles:{lance:2},hoses:[{index:0,flow:250},{index:1,flow:250}],crew:6,model:{position:{x:0,z:0}}},c={id:3,type:'INC',reconComplete:true,accessClosed:true,victimCount:1,reconLaunched:true,reconProgress:1,siteCompletedAt:null,target:[10,10]};
  const html=agresPanel({agresChoice:'FPTSR'},e,c,[e]);
- assert.match(html,/data-agres="access"/,'chef d’agrès : ouvrir la porte');assert.match(html,/data-agres-lance="1"/,'chef d’agrès : réglage de chaque binôme');assert.match(html,/data-agres="console"/,'chef d’agrès : commandes de l’engin');assert.match(html,/data-agres="walk"/,'chef d’agrès : déplacer son personnage');assert.match(html,/data-agres="reinforce"/,'chef d’agrès : renforts à volonté');}
+ assert.match(html,/data-agres="access"/,'chef d’agrès : ouvrir la porte');assert.match(html,/data-agres-lance="1"/,'chef d’agrès : réglage de chaque binôme');assert.match(html,/data-agres="console"/,'chef d’agrès : commandes de l’engin');assert.match(agresPanel({agresChoice:'FPTSR'},e,c,[e],{body:{aboard:false,distance:20}}),/data-agres="walk"/,'chef d’agrès : déplacer son personnage');assert.match(agresPanel({agresChoice:'FPTSR'},e,c,[e],{body:{aboard:true}}),/data-agres="alight"/,'chef d’agrès : descendre de l’engin');assert.match(html,/data-agres="reinforce"/,'chef d’agrès : renforts à volonté');}
 console.log('PASS poste chef d’agrès : porte, binômes, déplacement, renforts');
 
 {const mk=(id,kind,status,since)=>({id,kind,call:5,status,sceneSince:since,capacity:kind==='FPT'?3000:0,nozzles:{lance:0},hoses:[],crew:4,model:{position:{x:0,z:0}}}),c={id:5,type:'INC',reconComplete:false,siteCompletedAt:null,target:[0,0]};
@@ -123,20 +123,10 @@ console.log('PASS poste chef d’agrès : porte, binômes, déplacement, renfort
 console.log('PASS direction de l’intervention : VLCG ou référent');
 
 {const e={id:'VSAV 1',kind:'VSAV',status:'scene',call:9,nozzles:{lance:0},hoses:[],crew:3,model:{position:{x:0,z:0}}},c={id:9,type:'SAP',name:'Malaise',reconComplete:true,victimCount:1,siteCompletedAt:null,target:[0,0]};
- const tabs={ticket:'<section>TICKET-OK</section>',bilan:'<section>BILAN-OK</section>',moyens:'<section>MOYENS-OK</section>'};
- const home=agresPanel({agresChoice:'VSAV 1'},e,c,[e],{tabs,tab:'actions',clock:'12:34'});
- assert.match(home,/TABLETTE CA/);assert.equal((home.match(/data-agres-tab=/g)||[]).length,4,'quatre onglets');assert.match(home,/data-agres="console"/);
- const bilan=agresPanel({agresChoice:'VSAV 1'},e,c,[e],{tabs,tab:'bilan'});assert.match(bilan,/BILAN-OK/);assert.doesNotMatch(bilan,/data-agres="console"/,'onglet bilan : écran dédié');assert.match(bilan,/VSAV 1/,'en-tête conservé');
- assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},null,null,[],{tabs}),/data-agres-tab/,'pas d’onglets sans intervention');}
-console.log('PASS tablette du chef d’agrès : onglets intervention, ticket, bilan, moyens');
-
-{const e={id:'VSAV 1',kind:'VSAV',status:'scene',call:9,nozzles:{lance:0},hoses:[],crew:3,model:{position:{x:0,z:0}}},c={id:9,type:'SAP',name:'Malaise',reconComplete:true,victimCount:1,siteCompletedAt:null,target:[0,0]};
- const html=agresPanel({agresChoice:'VSAV 1'},e,c,[e],{status:'Sur les lieux (SLL)'});assert.match(html,/data-agres="status"[^>]*>📻 Sur les lieux \(SLL\)/,'statut à transmettre par le chef d’agrès');
- assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{}),/data-agres="status"/);}
+ // Statuts et radio se transmettent depuis le panneau de commande : la tablette ne fait que les signaler.
+ const html=agresPanel({agresChoice:'VSAV 1'},e,c,[e],{messages:2});assert.match(html,/2 messages à transmettre/);assert.match(html,/data-agres="console"/);assert.doesNotMatch(html,/data-agres="status"|data-agres="radio"/,'pas de transmission en double dans la tablette');
+ assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{}),/à transmettre/);}
 console.log('PASS statuts radio transmis par le chef d’agrès');
-
-{const e={id:'FPTL 1',kind:'FPT',status:'scene',call:9,nozzles:{lance:0},hoses:[],crew:4,model:{position:{x:0,z:0}}},c={id:9,type:'INC',name:'Feu',reconComplete:true,siteCompletedAt:null,target:[0,0]};
- const html=agresPanel({agresChoice:'FPTL 1'},e,c,[e],{radio:{text:'Moyens suffisants.',count:2}});assert.match(html,/Message radio \(2\) : « Moyens suffisants. »/);assert.match(html,/data-agres="radio"/,'message radio retenu à transmettre');}
 console.log('PASS messages radio du chef d’agrès retenus pour transmission');
 
 {const car={...salleSpec(),status:'ready'},fire={id:4,type:'INC',status:'active'},visit={id:5,type:'OD',prevention:true};

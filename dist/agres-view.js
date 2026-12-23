@@ -7,6 +7,26 @@ import {nozzleCount,nozzleLimit} from './hydraulics.js';
 import {ANY_ENGINE,callLead} from './player-role.js';
 
 const MUSTER=[-73,82],RECON_WALK=14;
+// Le joueur commande son personnage à tout moment : marche, montée et descente de l'engin.
+export const BOARD_RANGE=4.5;
+// Portière du chef d'agrès : côté droit de la cabine (x local négatif), à l'avant de l'engin.
+export function cabDoor(e){
+ const p=e.model.position,yaw=e.model.rotation.y,ahead=(e.model.userData.length||6)*.28,side=1.9;
+ return [p.x+Math.sin(yaw)*ahead-Math.cos(yaw)*side,p.z+Math.cos(yaw)*ahead+Math.sin(yaw)*side];
+}
+// L'engin ne roule pas : on peut y monter ou en descendre.
+export const engineStopped=e=>!!e&&(!e.path||!!e.controlWaiting?.includes('chef d’agrès'));
+// Bandeau du personnage : à pied ou à bord, avec les commandes disponibles.
+export function agresBodyBar(e,body){
+ if(!body)return '';
+ if(body.aboard){
+  const stopped=engineStopped(e);
+  return `<div class="agresBody"><span>🚒 À bord${e?' de '+escapeHtml(e.id):''}</span>${act('alight','Descendre de l’engin',{primary:stopped&&body.callWaiting,disabled:!stopped,title:stopped?'Descendre par la portière du chef d’agrès':'L’engin roule : attendez l’arrêt'})}</div>`;
+ }
+ const near=body.distance!=null&&body.distance<=BOARD_RANGE,where=body.distance==null?'À pied':`À pied · ${near?'à la portière':Math.round(body.distance)+' m de l’engin'}`;
+ const board=e?act('board',body.boarding?'Je rejoins l’engin…':'Monter dans l’engin',{primary:!!body.engineWaiting,disabled:!engineStopped(e)&&!body.boarding,title:engineStopped(e)?'Rejoindre la portière et monter':'L’engin roule'}):'';
+ return `<div class="agresBody"><span>🧍 ${where}</span>${act('walk',body.walking?'✓ Déplacement actif · Échap':'Déplacer mon personnage',{title:'Cliquez sur la carte pour marcher, autant de fois que voulu'})}${board}</div>`;
+}
 export function agresPhase(e,c){
  if(!e)return 'attente';
  if(e.status==='departing')return 'montee';
@@ -43,7 +63,7 @@ function agresScreen(s,e,c,engines,options={}){
  const head=`<div class="agresHead"><div class="agresHeadTop"><span class="agresEyebrow">Chef d’agrès</span><span class="agresPhase phase-${phase}">${PHASE_LABELS[phase]}</span></div><b class="agresEngine">${escapeHtml(name)}</b></div>`;
  const card=c?(options.callCard||`<section class="agresCall"><div class="agresCallTitle"><span class="incidentIdentifier">I${String(c.id).padStart(2,'0')}</span><b>${escapeHtml(c.name||'')}</b>${c.playerReinforced?'<span class="reinforceBadge" title="Renfort demandé">R</span>':''}</div></section>`):'';
  const open=c&&c.siteCompletedAt==null;
- const tools=e&&c?`<div class="agresTools">${['route','retour'].includes(phase)?act('driver','🚒 Vue cabine (V)',{primary:true,title:'Siège du chef d’agrès : écran, GPS et commandes ; volant au choix'}):''}${act('console',`Commandes de l’engin`)}${open?act('reinforce','R · Renforts',{title:'Demander des renforts au CODIS'}):''}${phase==='scene'?act('walk','Déplacer mon personnage'):''}</div>`:'';
+ const tools=e&&c?`<div class="agresTools">${['route','retour'].includes(phase)?act('driver','🚒 Vue cabine (V)',{primary:true,title:'Siège du chef d’agrès : écran, GPS et commandes ; volant au choix'}):''}${act('console',`Commandes de l’engin`)}${open?act('reinforce','R · Renforts',{title:'Demander des renforts au CODIS'}):''}</div>`:'';
  if(phase==='attente'||!c){
   const n=options.next||{};
   return head+`<section class="agresWait"><p>Le CODIS déclenche votre engin : le bipeur sonne au départ.</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'Avancer jusqu’au prochain déclenchement de votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
@@ -68,9 +88,9 @@ export function agresPanel(s,e,c,engines,options={}){
  let screen=agresScreen(s,e,c,engines,options);
  const cut=screen.indexOf('</b></div>')+10,head=screen.slice(0,cut);
  if(tab!=='actions')screen=head+options.tabs[tab];
- // Statut radio en attente : le chef d'agrès le transmet lui-même (départ, SLL, transport, disponible…).
- if(options.radio)screen=head+`<div class="agresStatus agresRadio"><span>📻 Message radio${options.radio.count>1?` (${options.radio.count})`:''} : « ${escapeHtml(options.radio.text)} »</span><button class="agresPrimary" data-agres="radio">Transmettre</button></div>`+screen.slice(cut);
- if(options.status)screen=head+`<div class="agresStatus"><span>Statut à transmettre</span><button class="agresPrimary" data-agres="status">📻 ${escapeHtml(options.status)}</button></div>`+screen.slice(cut);
+ // Statuts et messages radio se transmettent depuis le panneau de commande de l'engin : la tablette ne fait que les signaler.
+ if(tab==='actions'&&options.body)screen=head+agresBodyBar(e,options.body)+screen.slice(cut);
+ if(tab==='actions'&&options.messages)screen=head+`<div class="agresStatus agresRadio"><span>📻 ${options.messages} message${options.messages>1?'s':''} à transmettre</span><button class="agresPrimary" data-agres="console">Commandes de l’engin</button></div>`+screen.slice(cut);
  const bar=`<div class="tabletBar"><span>TABLETTE CA · SDIS 41</span><span>${e?`<b class="tabletTag">${escapeHtml(e.id)}</b>`:''}${options.clock?` ${escapeHtml(options.clock)}`:''}</span></div>`;
  const nav=c?`<nav class="tabletTabs" aria-label="Onglets de la tablette">${TABS.map(([id,icon,label])=>`<button data-agres-tab="${id}" aria-pressed="${id===tab}"><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>`:'';
  return bar+`<div class="tabletScreen">${screen}</div>`+nav;

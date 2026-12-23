@@ -71,11 +71,13 @@ s.minute=10*60;chooseRole(s,'agres',ANY_ENGINE);
 {
  const c=call(80);assert.match(game.engageUnits([game.engines.find(e=>e.kind==='VSAV'&&e.status==='ready').id]),/CODIS décide/,'The player cannot dispatch');
  run(()=>s.playerEngine);assert(s.playerEngine,'Next triggered engine becomes mine');const mine=game.engines.find(e=>e.id===s.playerEngine);assert.equal(mine.call,c.id);
+ assert.equal(mine.status,'departing');run(()=>false,200);assert.equal(mine.status,'departing','L’engin attend son chef d’agrès');s.agresAboard=mine.id;
  const card=document.getElementById('captainCard'),name=document.getElementById('captainName'),chief=crewLeader(mine,s);assert(chief,'A crew chief leads my engine');
  card.onclick();assert.equal(name.textContent,`${chief.grade} ${chief.name}`,'Card shows the crew chief, not the commander');assert.match(card.title,new RegExp(`suivre ${mine.id}`));
  run(()=>mine.status==='scene',12000);assert.equal(mine.status,'scene');run(()=>false,8);assert.equal(c.reconProgress||0,0,'Reconnaissance waits for the player');assert(c.reconHeld);
  game.agresAction('recon');assert(c.reconLaunched);run(()=>c.reconComplete,800);assert(c.reconComplete);
- game.agresAction('bilan');assert(c.bilanSent);assert(c.radio.some(r=>/Moyens|Renfort|bilan/i.test(r.message||r.text||'')));
+ run(()=>false,40);assert(!(mine.pendingRadio||[]).some(m=>/Moyens|Renfort/.test(m.message)),'Pas de bilan automatique en double : le chef d’agrès référent le transmet');assert(!c.bilanSent);
+ game.agresAction('bilan');assert(c.bilanSent);const bilans=()=>c.radio.filter(r=>/Moyens|Renfort/.test(r.message||'')).length;assert.equal(bilans(),1,'Un seul bilan');run(()=>false,40);assert.equal(bilans()+(mine.pendingRadio||[]).filter(m=>/Moyens|Renfort/.test(m.message)).length,1,'Pas de point des moyens répété après le bilan');assert(c.radio.some(r=>/Moyens|Renfort|bilan/i.test(r.message||r.text||'')));
  const gates=[];run(()=>{if(mine.vsavAwait){gates.push(mine.vsavAwait);game.agresAction('vsav:'+mine.vsavAwait);}return c.status==='closed';},16000);assert.equal(c.status,'closed','Crew handles the patient and closes');
  if(mine.kind==='VSAV'&&c.patients?.some(p=>p.transportRequired!==false))assert.deepEqual(gates,['stretcher','load','depart'],'VSAV du chef d’agrès : brancard, chargement et départ décidés par le joueur');
  run(()=>mine.status==='returning'||mine.status==='ready',16000);if(mine.status==='returning'){assert.equal(s.playerEngine,mine.id,'Le chef d’agrès rentre avec son engin');}
