@@ -35,7 +35,7 @@ applyPersonInsignia(avatar,{id:2,grade:'Adjudant'});assert.equal(avatar.userData
 setInsigniaState({calls:[{id:12,type:'AVP',status:'active'}],roster:[{id:42,grade:'Caporal'}]});applyEngineInsignia(avatar,{kind:'VSR',call:12,crewIds:[42]},0);assert.equal(avatar.userData.personGrade,'Caporal');assert(avatar.userData.highVisibility.visible);
 console.log('PASS explicit roster grade, readable chest patch and automatic accident vest');
 // Role colours follow the actual crew leader, independent of vehicle or call type.
-const roleState={calls:[{id:15,type:'INC',status:'active'}],roster:[{id:71,grade:'Sapeur'},{id:72,grade:'Adjudant'},{id:73,role:'captain'}]};
+const roleState={calls:[{id:15,type:'AVP',status:'active'}],roster:[{id:71,grade:'Sapeur'},{id:72,grade:'Adjudant'},{id:73,role:'captain'}]};
 setInsigniaState(roleState);
 for(const kind of ['FPT','CCF','EPA','VSR','VSAV','PC','VPCE']){
  const unit={kind,call:15,crewIds:[71,72]},chief=new T.Group(),member=new T.Group();
@@ -44,6 +44,7 @@ for(const kind of ['FPT','CCF','EPA','VSR','VSAV','PC','VPCE']){
  assert.equal(member.userData.personId,71);assert.equal(member.userData.highVisibility.userData.color,'orange');
  assert(chief.userData.highVisibility.visible&&member.userData.highVisibility.visible);
  roleState.calls[0].status='closed';applyEngineInsignia(chief,unit,0);assert(!chief.userData.highVisibility.visible);roleState.calls[0].status='active';
+ roleState.calls[0].type='INC';applyEngineInsignia(chief,unit,0);assert(!chief.userData.highVisibility.visible,'pas de gilet hors accident');roleState.calls[0].type='AVP';
 }
 applyEngineInsignia(avatar,{kind:'VLCG',call:15,crewIds:[73]},0);assert.equal(avatar.userData.highVisibility.userData.color,'white');
 assert.equal(avatar.userData.highVisibility.userData.body.material.color.getHexString(),'f0f1e9');

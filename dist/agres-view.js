@@ -104,6 +104,10 @@ export function agresPanel(s,e,c,engines,options={}){
  return bar+`<div class="tabletScreen">${screen}</div>`+nav;
 }
 
+// Gestes courants de l'engin : notés dans la main courante, jamais proposés à la radio.
+// La salle attend les départs, arrivées, bilans, victimes, renforts et fins d'intervention.
+const ROUTINE_RADIO=/^(Établissement |Lance sur nacelle établie|Position atteinte|Rejoignons la position|Placement demandé|Mousse coupée|Ventilation |Escortons |Protection incendie de l’accident|Lance de protection)/;
+export const routineRadio=message=>ROUTINE_RADIO.test(message);
 // Mon personnage : quatre onglets repliables (action, tenue, bip, radio), à gauche du panneau de commande.
 export const AGRES_OUTFITS={sap:'Secours',fire:'Feu',forest:'Forêt',station:'Caserne'};
 // Tenue mise d'office : celle de l'engin au départ, la tenue de caserne en attendant.
@@ -120,8 +124,12 @@ export function agresKit({tab='',engine=null,person=null,outfit='station',vest=f
  let body='';
  if(tab==='action')body=`<div class="kitAction">${agresBodyBar(engine,person)}</div>`;
  if(tab==='outfit')body=`<div class="kitGrid">${Object.entries(AGRES_OUTFITS).map(([id,label])=>`<button type="button" data-kit-outfit="${id}" aria-pressed="${id===outfit}">${label}</button>`).join('')}<button type="button" class="kitWide" data-kit-vest aria-pressed="${!!vest}">Gilet haute visibilité</button></div>`;
- if(tab==='pager'){const [last,before]=pages;body=last?`<div class="kitPager"><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>${before?`<small>Avant : ${clock(before.at)} · ${escapeHtml(before.detail)}</small>`:''}`:'<small>Aucun déclenchement depuis votre prise de poste.</small>';}
- if(tab==='radio')body=waiting?`<p>${status?`Statut · ${escapeHtml(status.label)}`:escapeHtml(radio[0].message)}</p><button type="button" class="kitSend" data-kit-send="${status?'status':'radio'}">Transmettre</button>${waiting>1?`<small>Encore ${waiting-1} ensuite</small>`:''}`:'<small>Aucun message à transmettre.</small>';
+ if(tab==='pager'){const [last]=pages;body=last?`<div class="kitPager"><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>`:'<small>Aucun déclenchement depuis votre prise de poste.</small>';}
+ // Tous les messages en attente, empilés du plus ancien au plus récent, chacun avec son bouton.
+ if(tab==='radio'){
+  const row=(text,send)=>`<li><span>${text}</span><button type="button" class="kitSend" data-kit-send="${send}">Transmettre</button></li>`;
+  body=waiting?`<ul class="kitStack">${status?row(`Statut · ${escapeHtml(status.label)}`,'status'):''}${radio.map((m,i)=>row(escapeHtml(m.message),`radio:${i}`)).join('')}</ul>`:'<small>Aucun message à transmettre.</small>';
+ }
  if(tab==='radio'&&reinforce)body+='<button type="button" class="kitAsk" data-kit-reinforce title="Engins, SMUR ou police, par radio au CODIS">Demander un renfort</button>';
  return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('action',`Action${called?'<i class="kitCount" aria-label="votre engin vous attend">!</i>':''}`)}${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
 }

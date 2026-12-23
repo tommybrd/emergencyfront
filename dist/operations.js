@@ -6,7 +6,7 @@ export const fireCapable=(e,c)=>e.firstAid?firstAidFire(c):['FPT','CCF'].include
 export const canEngage=e=>outOfKits(e)?false:e.capacity>0&&e.water<1&&!e.firstAid?false:e.localVolunteer?['ready','returning'].includes(e.status):e.external?e.status==='ready'&&!e.doctorAway:['ready','idle','returning'].includes(e.status)||e.onPrevention&&['departing','enroute','scene'].includes(e.status)||e.kind==='VLCG'&&(e.status==='yardMoving'||e.status==='departing'&&!!(e.commuteDestination||e.yardRoutine));
 export const accessCapable=e=>['VTU','FPT','VSR'].includes(e?.kind);
 export function capability(e,c){
- return primaryCapability(e,c)||(c.reconComplete&&c.accessClosed&&accessCapable(e)?c.type==='OD'?'resolve':'firstAid':null);
+ return primaryCapability(e,c)||(c.reconComplete&&c.accessClosed&&accessCapable(e)?c.type==='OD'?'resolve':'firstAid':null)||(c.askedKinds?.includes(e.kind)?'command':null);
 }
 function primaryCapability(e,c){
  // VL CODIS : réservé au chef de salle, sur les interventions de secours.

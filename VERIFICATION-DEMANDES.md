@@ -716,3 +716,11 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Boîtier sans bandeau v237 — 23 décembre 2026
 
 - Bandeau « SIGNALISATION · BLEUS ACTIFS » retiré : les touches allumées donnent déjà l’état.
+
+## Bip v238 — 23 décembre 2026
+
+- Onglet Bip : seul le dernier déclenchement est affiché, comme sur un vrai bip.
+- Gilet haute visibilité : mis d’office seulement sur accident de la route, pour le joueur comme pour les équipages ; il reste disponible à la main dans l’onglet Tenue. La chasuble blanche du commandement ne change pas.
+- Onglet Radio : tous les messages en attente sont empilés, chacun avec son bouton « Transmettre ».
+- Renfort « FPT ou FPTL » : accepté sur toute intervention, y compris un secours à personne ; il était refusé avant.
+- Radio du chef d’agrès : les gestes courants (établissement de lance, nacelle, placement, mousse, ventilation, escorte) vont dans la main courante ; restent à transmettre les bilans, victimes, renforts et fins d’intervention.

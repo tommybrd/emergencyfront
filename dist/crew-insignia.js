@@ -34,7 +34,8 @@ export function applyEngineInsignia(model,engine,index=0){
  if(command&&index===0)markChief(model);if(model?.userData.breathingApparatus)model.userData.breathingApparatus.visible=!['VSR','VPL'].includes(engine?.kind)&&!(engine?.kind==='EPA'&&index===0);
  applyPersonInsignia(model,person);
  const color=person?.role==='captain'||engine?.kind==='VLCG'?'white':hasChief&&index===0?'yellow':'orange';
- setHighVisibility(model,state?.calls?.some(c=>c.id===engine?.call&&c.status!=='closed'),color);
+ // Gilet haute visibilité sur accident de la route seulement ; la chasuble blanche du commandement reste partout.
+ setHighVisibility(model,state?.calls?.some(c=>c.id===engine?.call&&c.status!=='closed'&&(c.type==='AVP'||color==='white')),color);
 }
 
 const vestMaterials={white:new T.MeshStandardMaterial({color:'#f0f1e9',roughness:.85}),yellow:new T.MeshStandardMaterial({color:'#dbe83d',roughness:.85}),orange:new T.MeshStandardMaterial({color:'#ef832a',roughness:.85}),stripe:new T.MeshStandardMaterial({color:'#e4e9df',roughness:.55})};

@@ -29,7 +29,7 @@ assert.equal(agresKitState().worn,'station');assert.equal(agresKitState().vest,f
 const c={id:501,type:'SUAP',name:'Malaise sur la voie publique',setting:'sidewalk',scene:'patient',requires:'VSAV',casualties:'single',severity:0,at:state.minute,status:'waiting',duration:20,progress:0,allowComplications:false};
 state.calls.push(c);game.onCall(c);state.freeStaff=14;game.dispatchUnits([own.id],c);assert.equal(own.status,'departing');
 // Au départ, la tenue de l'engin revient d'office et le bip garde le déclenchement.
-frames(2);assert.equal(agresKitState().worn,'sap');assert.equal(agresKitState().vest,true);assert.match(agresKitState().pages[0].detail,/Malaise/);
+frames(2);assert.equal(agresKitState().worn,'sap');assert.equal(agresKitState().vest,false,'Pas de gilet d’office hors accident');{const type=c.type;c.type='AVP';assert.equal(agresKitState().vest,true,'Gilet d’office sur accident');c.type=type;}assert.match(agresKitState().pages[0].detail,/Malaise/);
 agresKitAction('tab','pager');assert.match(document.getElementById('agresKit').innerHTML,/kitPager[^]*Malaise/);agresKitAction('tab','pager');assert.doesNotMatch(document.getElementById('agresKit').innerHTML,/kitBody/,'Un second clic referme l’onglet');
 {const waiting=own.pendingStatus;own.pendingStatus={label:'Essai',text:'essai radio',callId:c.id};own.pendingRadio=[{callId:c.id,message:'Message d’essai'}];agresKitAction('tab','radio');assert.match(document.getElementById('agresKit').innerHTML,/Statut · Essai/);
  agresKitAction('send','status');assert.equal(own.pendingStatus,null);assert.match(document.getElementById('agresKit').innerHTML,/Message d’essai/);agresKitAction('send','radio');assert.equal(own.pendingRadio.length,0);assert.match(document.getElementById('agresKit').innerHTML,/Aucun message/);agresKitAction('tab','radio');own.pendingStatus=waiting;}
@@ -55,7 +55,7 @@ assert.equal(agresBody().aboard,null);assert.equal(agresBody().visible,true);con
 // Renforts : demandés depuis l'onglet Radio, police comprise.
 {agresKitAction('tab','radio');const kitHtml=()=>document.getElementById('agresKit').innerHTML;assert.match(kitHtml(),/data-kit-reinforce/);
  const {police}=game,before=police.units.filter(v=>v.call===c.id&&v.requested).length;game.requestReinforcement('POLICE',c);assert.equal(police.units.filter(v=>v.call===c.id&&v.requested).length,before+1,'Une patrouille est demandée');
- assert(c.radio.some(r=>/Demande de concours : Police/.test(r.message||'')));game.requestReinforcement('POLICE',c);assert.equal(police.units.filter(v=>v.call===c.id&&v.requested).length,before+1,'Pas de double demande');agresKitAction('tab','radio');}
+ assert(c.radio.some(r=>/Demande de concours : Police/.test(r.message||'')));game.requestReinforcement('POLICE',c);assert.equal(police.units.filter(v=>v.call===c.id&&v.requested).length,before+1,'Pas de double demande');game.requestReinforcement('FPT',c);assert(game.engines.some(e=>e.kind==='FPT'&&e.call===c.id),'FPT ou FPTL engagé sur un secours à personne');for(const e of game.engines)if(e.kind==='FPT'&&e.call===c.id)game.returnEngine(e);agresKitAction('tab','radio');}
 // Brancardage puis accueil à l'hôpital, joueur à pied : trois personnes au total.
 {const saved={patientAssigned:own.patientAssigned,patientProgress:own.patientProgress,status:own.status,transportAt:own.transportAt,hospitalArrivedAt:own.hospitalArrivedAt},paused=state.paused;state.paused=true;own.patientAssigned=true;
  for(const p of[.55,.7,.85]){own.patientProgress=p;frames(2);assert.equal(crewCheck('Brancardage '+p),3);}

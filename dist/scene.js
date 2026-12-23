@@ -44,7 +44,7 @@ import {daySummary} from './day-summary.js';
 import {configureCrew} from './crew-config.js';
 import {shiftBriefHtml} from './shift-briefing.js';
 import {ownEngine,handles,engageRefusal,roleRefusal,playerRuns,playerAtCall,hasRole,roleLabel,rolePicker,loadRole,saveRole,chooseRole,ANY_ENGINE,agresChoices,playerLeads} from './player-role.js';
-import {agresPanel,agresKit,agresOutfit,agresPose,agresPhase,agresLabel,cabDoor,engineStopped,BOARD_RANGE} from './agres-view.js';
+import {agresPanel,agresKit,agresOutfit,agresPose,agresPhase,agresLabel,cabDoor,engineStopped,BOARD_RANGE,routineRadio} from './agres-view.js';
 import {createRoleAI,PLAYER_SCENE_SECONDS} from './role-ai.js';
 import {simulationClock,adaptSimulationSpeed,vehicleTimeScale} from './simulation-clock.js';
 import {nonPlayerStuck} from './nonplayer-recovery.js';
@@ -265,7 +265,7 @@ function notifySmur(c=callNow(),unitId=null){const error=smurDirect()?smurRegula
 function autoSiren(e,traffic,crossings){return state.role==='agres'&&e.id===state.playerEngine?false:automaticSiren(e,traffic,crossings);}
 const REINFORCE_KINDS=['VSAV','VLI','SMUR','FPT','EPA','VSR','CCF','VTU','VLCG','POLICE'];
 // Hors de la ville, la gendarmerie remplace la police.
-const reinforceLabel=(k,c)=>k==='SMUR'?'SMUR (régulation médicale)':k==='POLICE'?(policeArea(c)==='rural'?'Gendarmerie':'Police'):DEPARTURE_LABELS[k]||k;
+const reinforceLabel=(k,c)=>k==='SMUR'?'SMUR (régulation médicale)':k==='POLICE'?(policeArea(c)==='rural'?'Gendarmerie':'Police'):k==='FPT'?'FPT ou FPTL':DEPARTURE_LABELS[k]||k;
 function openReinforcementRequest(){const c=callNow();if(!c||state.role!=='agres')return;modal(`<span class="eyebrow">RENFORTS</span><h2>Demander des renforts · I${String(c.id).padStart(2,'0')}</h2><p>Le CODIS déclenche l’engin demandé s’il est disponible.</p><div class="reinforceChoices">${REINFORCE_KINDS.map(k=>`<button data-reinforce-kind="${k}">${escapeHtml(reinforceLabel(k,c))}</button>`).join('')}</div><div class="actions"><button data-close>Annuler</button></div>`);
  $('modalContent').querySelectorAll('[data-reinforce-kind]').forEach(b=>b.onclick=()=>{$('modal').close();requestReinforcement(b.dataset.reinforceKind,c);});
 }
@@ -277,6 +277,8 @@ export function requestReinforcement(kind,c){
   if(result.error)log(result.error,true);else{c.playerReinforced=true;playerRadio(c,sender,`Demande de concours : ${reinforceLabel(kind,c)}.`);radio(c,state.minute,'CODIS',result.message,log);}
   renderUI();return;
  }
+ // Demande expresse du chef d'agrès : ce type d'engin est accepté quelle que soit l'intervention.
+ if(!c.askedKinds?.includes(kind))(c.askedKinds??=[]).push(kind);
  const plan=planDeparture(c,engines,state,[kind]);c.playerReinforced=true;
  if(!plan.ids.length)(c.playerRequests??=[]).push(kind);
  playerRadio(c,sender,`Demande de renfort : ${kind}.`);
@@ -288,7 +290,7 @@ export function requestReinforcement(kind,c){
 function playerRadio(c,sender,text,urgent=false){state.statusSending=true;try{return radio(c,state.minute,sender,text,log,urgent);}finally{state.statusSending=false;}}
 // Chef d'agrès référent : le premier bilan est le sien, transmis depuis l'étape « Bilan à la salle ».
 radioGate.playerBilan=c=>state.role==='agres'&&!!state.playerEngine&&engines.some(e=>e.id===state.playerEngine&&e.call===c.id)&&playerLeads(state,c,engines);
-radioGate.hold=(c,sender,message,urgent)=>{if(state.role!=='agres'||state.statusSending||!state.playerEngine||!(sender===state.playerEngine||sender==='Chef d’agrès'&&playerLeads(state,c,engines)))return false;const own=engines.find(x=>x.id===state.playerEngine);if(!own)return false;(own.pendingRadio??=[]).push({callId:c.id,message,urgent});if(own.pendingRadio.length>6)own.pendingRadio.shift();return true;};
+radioGate.hold=(c,sender,message,urgent)=>{if(state.role!=='agres'||state.statusSending||!state.playerEngine||!(sender===state.playerEngine||sender==='Chef d’agrès'&&playerLeads(state,c,engines)))return false;const own=engines.find(x=>x.id===state.playerEngine);if(!own)return false;if(routineRadio(message)){log(`${own.id} — ${message}`);return true;}(own.pendingRadio??=[]).push({callId:c.id,message,urgent});if(own.pendingRadio.length>6)own.pendingRadio.shift();return true;};
 // Chef d'agrès d'un VSAV : brancard, chargement et départ vers le CH attendent sa décision.
 const VSAV_GATES=[[.5,'stretcher','Brancard','Prendre le brancard et installer la victime'],[.8,'load','Chargement','Charger la victime dans le VSAV'],[.995,'depart','Départ vers le CH','Partir vers le CH']];
 function vsavGate(e,patient){if(state.role!=='agres'||e.id!==state.playerEngine||e.kind!=='VSAV'||e.firstAid||patient.transportRequired===false||e.patientWalking)return null;return VSAV_GATES.find(([at,key])=>!e.vsavSteps?.[key]&&e.patientProgress>=at)||null;}
@@ -768,7 +770,7 @@ function policeReserve(){
 function myEngine(){return engines.find(e=>e.id===state.playerEngine)||null;}
 function agresAction(action){
  const e=myEngine(),c=state.calls.find(c=>c.id===e?.call);
- if(action==='radio'){const own=myEngine(),m=own?.pendingRadio?.shift();if(m){const call=state.calls.find(x=>x.id===m.callId);if(call)playerRadio(call,own.id,m.message,m.urgent);renderUI();}return;}
+ if(action==='radio'||action.startsWith('radio:')){const own=myEngine(),m=own?.pendingRadio?.splice(Number(action.slice(6))||0,1)[0];if(m){const call=state.calls.find(x=>x.id===m.callId);if(call)playerRadio(call,own.id,m.message,m.urgent);renderUI();}return;}
  if(action==='status'){const own=myEngine(),p=own?.pendingStatus;if(p){own.pendingStatus=null;const call=state.calls.find(x=>x.id===p.callId);state.statusSending=true;try{if(call)radio(call,state.minute,own.id,p.text,log);else log(`${own.id} — ${p.text}`,true);}finally{state.statusSending=false;}renderUI();}return;}
  if(action.startsWith('vsav:')){const own=myEngine(),key=action.slice(5);if(own?.vsavAwait===key){(own.vsavSteps??={})[key]=true;own.vsavAwait=null;renderUI();}return;}
  if(action==='driver'){const own=myEngine();if(driverView.active)driverView.exit(camera,controls);else if(own)driverView.enter(own,camera,controls,'chef');return;}
@@ -784,7 +786,7 @@ function agresAction(action){
  else if(action==='lance+'||action==='lance-')setNozzle(e,'lance',(e.nozzles?.lance||0)+(action==='lance+'?1:-1));
  else if(action==='hydrant')toggleHydrant(e);
  else if(action==='extricate'){if(c.reconComplete&&c.extrication&&!c.extrication.done&&!c.extrication.ordered&&rescueTruck(e)){c.extrication.ordered=true;c.extrication.waiting=false;}}
- else if(action==='protect'){if(setFireProtection(e,c,!nozzleCount(e)))playerRadio(c,e.id,nozzleCount(e)?'Protection incendie de l’accident : une lance en attente.':'Lance de protection incendie repliée.');}
+ else if(action==='protect'){if(setFireProtection(e,c,!nozzleCount(e)))log(`${e.id} — ${nozzleCount(e)?'protection incendie : une lance en attente':'lance de protection incendie repliée'}.`);}
  else if(action==='access'){if(c.reconComplete&&c.accessClosed&&!c.accessTask){if(accessCapable(e)&&e.crew>=2){c.accessTask={unit:e.id,at:state.minute};log(`${e.id} — ouverture de l’accès en cours.`);}else log('Ouverture impossible avec cet engin : il faut un VTU, FPT ou VSR avec deux équipiers.',true);}}
 
  renderUI();
@@ -807,7 +809,7 @@ function agresTabs(c,e){
 }
 // Tenue, bip et radio du personnage. outfit et vest restent vides tant que le joueur garde la tenue d'office.
 const kit={tab:'',outfit:null,vest:null,pages:[]};
-const kitOutfit=e=>kit.outfit||agresOutfit(e),kitVest=e=>kit.vest??agresOutfit(e)!=='station';
+const kitOutfit=e=>kit.outfit||agresOutfit(e),kitVest=e=>kit.vest??(agresOutfit(e)!=='station'&&state.calls.some(c=>c.id===e.call&&c.type==='AVP'));
 export const agresKitState=()=>{const e=myEngine();return {tab:kit.tab,outfit:kitOutfit(e),vest:kitVest(e),worn:agresAvatar?.userData.look??null,pages:kit.pages};};
 const agresPerson=e=>({aboard:agresAboard(e),distance:e&&agresAvatar?agresDoorDistance(e):null,walking:agresWalkMode,boarding:agresBoarding,engineWaiting:!!e&&agresHolds(e)&&(e.status==='departing'||!!e.controlWaiting?.includes('chef d’agrès')),callWaiting:agresAboard(e)&&e.status==='scene'});
 function renderAgresKit(){
