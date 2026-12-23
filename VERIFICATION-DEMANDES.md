@@ -668,3 +668,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - VTU redessiné d’après la photo : Renault Master restylé rouge, chevrons jaunes et rouges sur le capot, bande jaune de ceinture, galerie de toit avec deux échelles aluminium, feux bleus aux coins du pavillon et dans la calandre, calandre noire au losange, feux de jour en C, jantes tôle blanches, baguette noire, inscription SAPEURS-POMPIERS et écusson du CIS sur la portière.
 - Panneau de commande de l’engin en chef d’agrès : version compacte en bas à droite, pour laisser la scène dégagée.
 - Escorte SMUR : sur les lieux, le SMUR contourne son propre VSAV pour prendre la tête du convoi (plus d’attente mutuelle quand les deux engins se font face).
+
+## Marche aux flèches et cabine compacte v231 — 23 décembre 2026
+
+- Chef d’agrès : les flèches du clavier font marcher le personnage (relatif à la caméra, qui le suit) ; ZQSD reste réservé au déplacement de la carte. Le clic sur la carte fonctionne toujours.
+- Vue cabine : le tableau de bord (écran de mission, GPS, commandes) devient un bloc compact en bas à droite, la route reste dégagée.
