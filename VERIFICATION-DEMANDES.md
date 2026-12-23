@@ -662,3 +662,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Montée et descente à la main : « Monter dans l’engin » fait rejoindre la portière puis monter ; « Descendre de l’engin » dès que l’engin est arrêté. L’engin attend son chef d’agrès pour partir, quitter les lieux, transporter ou rentrer.
 - Messages : statuts et messages radio de l’engin se transmettent depuis le panneau de commande de l’engin ; l’onglet Intervention de la tablette garde les actions et signale seulement les messages en attente.
 - Bilan sans doublon : quand le chef d’agrès dirige, le premier bilan n’est plus envoyé automatiquement ; il part une seule fois avec « Transmettre le bilan ».
+
+## VTU Renault Master et panneau de commande discret v230 — 23 décembre 2026
+
+- VTU redessiné d’après la photo : Renault Master restylé rouge, chevrons jaunes et rouges sur le capot, bande jaune de ceinture, galerie de toit avec deux échelles aluminium, feux bleus aux coins du pavillon et dans la calandre, calandre noire au losange, feux de jour en C, jantes tôle blanches, baguette noire, inscription SAPEURS-POMPIERS et écusson du CIS sur la portière.
+- Panneau de commande de l’engin en chef d’agrès : version compacte en bas à droite, pour laisser la scène dégagée.
+- Escorte SMUR : sur les lieux, le SMUR contourne son propre VSAV pour prendre la tête du convoi (plus d’attente mutuelle quand les deux engins se font face).

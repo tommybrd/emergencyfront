@@ -135,3 +135,14 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 #vehiclePanel .agresStatus .agresPrimary{background:#ecb866;border-color:#ecb866;color:#1b2326;font-weight:700;white-space:nowrap}
 #vehiclePanel .agresStatus span{color:#4a3510;font-size:12px;font-weight:600}
 #vehiclePanel .agresMessages small{color:#6c7d80}
+/* Chef d'agrès : panneau de commande discret, en bas à droite, pour laisser la scène visible. */
+@media(min-width:760px){
+ body[data-role="agres"] #vehiclePanel.vehicleConsole{left:auto;right:var(--hud-edge,16px);top:auto;bottom:calc(var(--dock-height,48px) + 18px);width:290px;max-height:min(50vh,430px);padding:8px 10px;font-size:12px;box-shadow:0 6px 18px #0004}
+ body[data-role="agres"] #vehiclePanel>.incidentHeading{top:-8px;padding-top:4px;padding-bottom:4px}
+ body[data-role="agres"] #vehiclePanel>.incidentHeading h2{font-size:16px;margin:0}
+ body[data-role="agres"] #vehiclePanel .eyebrow{font-size:9px}
+ body[data-role="agres"] #vehiclePanel .vehicleDestination{padding:6px 8px;margin:6px 0;font-size:11px}
+ body[data-role="agres"] #vehiclePanel .signalController{padding:5px;margin-bottom:8px}
+ body[data-role="agres"] #vehiclePanel .signalKey{min-height:46px}
+ body[data-role="agres"] #vehiclePanel .signalKey svg{width:20px;height:20px}
+}
