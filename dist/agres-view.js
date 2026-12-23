@@ -109,12 +109,12 @@ export function agresPanel(s,e,c,engines,options={}){
 const ROUTINE_RADIO=/^(Établissement |Lance sur nacelle établie|Position atteinte|Rejoignons la position|Placement demandé|Mousse coupée|Ventilation |Escortons |Protection incendie de l’accident|Lance de protection)/;
 export const routineRadio=message=>ROUTINE_RADIO.test(message);
 // Mon personnage : quatre onglets repliables (action, tenue, bip, radio), à gauche du panneau de commande.
-export const AGRES_OUTFITS={sap:'Secours',fire:'Feu',forest:'Forêt',station:'Caserne'};
+export const AGRES_OUTFITS={station:'Caserne',sport:'Sport',ceremony:'Cérémonie',sap:'Secours',road:'Secours routier',fire:'Feu',fireAri:'Feu + ARI',forest:'Forêt',water:'Eau',ropes:'Cordes',chemical:'Chimique',wasps:'Guêpes'};
 // Tenue mise d'office : celle de l'engin au départ, la tenue de caserne en attendant.
 export function agresOutfit(e){
  if(!e||e.status==='ready')return 'station';
  if(!e.firstAid&&['VSAV','VLI'].includes(e.kind))return 'sap';
- return e.kind==='CCF'?'forest':'fire';
+ return e.kind==='CCF'?'forest':e.kind==='VPL'?'water':'fire';
 }
 export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,clock=String}={}){
  const waiting=(status?1:0)+radio.length;
