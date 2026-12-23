@@ -35,10 +35,3 @@ for(const accident of accidents)accident.status='closed';
 console.log('PASS concurrent fire and two accidents receive visible autonomous patrols');
 fireCall.siteCompletedAt=game.state.minute;game.tickEngines(.25);assert(!game.police.units.some(v=>v.call===fireCall.id));
 console.log('PASS autonomous fire police dispatch, safe standoff, visible officers and release');
-const first=game.engines[0],other=game.engines[1];game.state.selected=first.id;
-for(const mode of ['night','day','auto']){
- els.get('vehiclePanel').onclick({target:{closest:selector=>selector==='[data-siren-mode]'?{dataset:{sirenMode:mode}}:null}});
- assert.equal(first.sirenMode,mode,'actual vehicle console updates selected engine');
- assert.equal(other.sirenMode,undefined,'other engine retains its own automatic setting');
-}
-console.log('PASS actual siren-mode click handler and independent vehicle preferences');

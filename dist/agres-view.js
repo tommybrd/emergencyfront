@@ -88,10 +88,26 @@ export function agresPanel(s,e,c,engines,options={}){
  let screen=agresScreen(s,e,c,engines,options);
  const cut=screen.indexOf('</b></div>')+10,head=screen.slice(0,cut);
  if(tab!=='actions')screen=head+options.tabs[tab];
- // Statuts et messages radio se transmettent depuis le panneau de commande de l'engin : la tablette ne fait que les signaler.
  if(tab==='actions'&&options.body)screen=head+agresBodyBar(e,options.body)+screen.slice(cut);
- if(tab==='actions'&&options.messages)screen=head+`<div class="agresStatus agresRadio"><span>📻 ${options.messages} message${options.messages>1?'s':''} à transmettre</span><button class="agresPrimary" data-agres="console">Commandes de l’engin</button></div>`+screen.slice(cut);
  const bar=`<div class="tabletBar"><span>TABLETTE CA · SDIS 41</span><span>${e?`<b class="tabletTag">${escapeHtml(e.id)}</b>`:''}${options.clock?` ${escapeHtml(options.clock)}`:''}</span></div>`;
  const nav=c?`<nav class="tabletTabs" aria-label="Onglets de la tablette">${TABS.map(([id,icon,label])=>`<button data-agres-tab="${id}" aria-pressed="${id===tab}"><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>`:'';
  return bar+`<div class="tabletScreen">${screen}</div>`+nav;
+}
+
+// Mon personnage : trois onglets repliables (tenue, bip, radio), à gauche du panneau de commande.
+export const AGRES_OUTFITS={sap:'Secours',fire:'Feu',forest:'Forêt',station:'Caserne'};
+// Tenue mise d'office : celle de l'engin au départ, la tenue de caserne en attendant.
+export function agresOutfit(e){
+ if(!e||e.status==='ready')return 'station';
+ if(!e.firstAid&&['VSAV','VLI'].includes(e.kind))return 'sap';
+ return e.kind==='CCF'?'forest':'fire';
+}
+export function agresKit({tab='',outfit='station',vest=false,pages=[],status=null,radio=[],clock=String}={}){
+ const waiting=(status?1:0)+radio.length;
+ const button=(id,label)=>`<button type="button" data-kit-tab="${id}" aria-expanded="${id===tab}">${label}</button>`;
+ let body='';
+ if(tab==='outfit')body=`<div class="kitGrid">${Object.entries(AGRES_OUTFITS).map(([id,label])=>`<button type="button" data-kit-outfit="${id}" aria-pressed="${id===outfit}">${label}</button>`).join('')}<button type="button" class="kitWide" data-kit-vest aria-pressed="${!!vest}">Gilet haute visibilité</button></div>`;
+ if(tab==='pager'){const [last,before]=pages;body=last?`<div class="kitPager"><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>${before?`<small>Avant : ${clock(before.at)} · ${escapeHtml(before.detail)}</small>`:''}`:'<small>Aucun déclenchement depuis votre prise de poste.</small>';}
+ if(tab==='radio')body=waiting?`<p>${status?`Statut · ${escapeHtml(status.label)}`:escapeHtml(radio[0].message)}</p><button type="button" class="kitSend" data-kit-send="${status?'status':'radio'}">Transmettre</button>${waiting>1?`<small>Encore ${waiting-1} ensuite</small>`:''}`:'<small>Aucun message à transmettre.</small>';
+ return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
 }

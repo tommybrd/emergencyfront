@@ -14,7 +14,7 @@ const gendarmerieTone=new Audio(new URL('./sirene-gendarmerie.wav',import.meta.u
 export function sirenOnce(samu=false){if(!on)return;const clip=samu?smurOneShot:oneShot;clip.pause();clip.currentTime=0;clip.play().catch(()=>{});}
 export const isSoundOn=()=>on;
 export const getVolume=()=>volume;
-export function sirenScheduleScale(minute,mode='auto'){if(mode==='night')return .42;if(mode==='day')return 1;const h=minute/60%24;return (h>=21||h<7)?.42:1;}
+export function sirenScheduleScale(minute){const h=minute/60%24;return (h>=21||h<7)?.42:1;}
 export const radioVoice=createRadioVoice({enabled:()=>on&&volume>0,volume:()=>volume,onSpeaking:value=>{voiceSpeaking=value;}});
 globalThis.document?.addEventListener?.('visibilitychange',()=>{if(document.hidden)radioVoice.stop();});
 async function ready(){ctx??=new(window.AudioContext||window.webkitAudioContext)();if(!master){master=ctx.createGain();master.connect(ctx.destination);}master.gain.value=on?volume:0;await ctx.resume();}

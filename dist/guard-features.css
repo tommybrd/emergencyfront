@@ -129,12 +129,6 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 #rolePanel .agresBody span{flex:1 1 100%;font-size:12px;color:#bcd2cd}
 #rolePanel .agresBody button{flex:1 1 auto}
 /* Messages de l'engin dans le panneau de commande. */
-#vehiclePanel .agresMessages{display:grid;gap:6px;margin:6px 0 10px}
-#vehiclePanel .agresMessages small{font-size:10px;letter-spacing:.08em;color:#9fb6b2}
-#vehiclePanel .agresStatus{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:6px;background:#ecb8661f}
-#vehiclePanel .agresStatus .agresPrimary{background:#ecb866;border-color:#ecb866;color:#1b2326;font-weight:700;white-space:nowrap}
-#vehiclePanel .agresStatus span{color:#4a3510;font-size:12px;font-weight:600}
-#vehiclePanel .agresMessages small{color:#6c7d80}
 /* Chef d'agrès : panneau de commande discret, en bas à droite, pour laisser la scène visible. */
 @media(min-width:760px){
  body[data-role="agres"] #vehiclePanel.vehicleConsole{left:auto;right:var(--hud-edge,16px);top:auto;bottom:calc(var(--dock-height,48px) + 18px);width:290px;max-height:min(50vh,430px);padding:8px 10px;font-size:12px;box-shadow:0 6px 18px #0004}
@@ -185,9 +179,8 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 /* Balisage et volume du deux-tons : petites touches noires à liseré lumineux. */
 .vehicleConsole .signalController .amberModes .signalKey,.vehicleConsole .signalController .amberModes button{width:auto;height:auto;min-height:30px;padding:4px;border-radius:14px;font-size:10px}
 .vehicleConsole .signalController .amberModes .signalKey svg{width:18px;height:18px}
-.vehicleConsole .signalController .amberModes button:not(.signalKey),.vehicleConsole .signalScreen .sirenModes button{border:1px solid #49525a;border-radius:14px;background:#0f1315;color:#e9eeec;padding:4px 9px}
-.vehicleConsole .signalController .amberModes button[aria-pressed=true]:not(.signalKey),.vehicleConsole .signalScreen .sirenModes button[aria-pressed=true]{background:#0f1315;border-color:#ffb13b;box-shadow:0 0 6px #ffb13b;color:#ffe2a0}
-.vehicleConsole .signalScreen .sirenModes>span{color:#a9b8b4;font-weight:700}
+.vehicleConsole .signalController .amberModes button:not(.signalKey){border:1px solid #49525a;border-radius:14px;background:#0f1315;color:#e9eeec;padding:4px 9px}
+.vehicleConsole .signalController .amberModes button[aria-pressed=true]:not(.signalKey){background:#0f1315;border-color:#ffb13b;box-shadow:0 0 6px #ffb13b;color:#ffe2a0}
 /* Pompe et nacelle : écran encastré. */
 .vehicleConsole .signalScreen :is(.pumpScreen,.aerialReadout){background:#0c1316;color:#cfe6ea;border:1px solid #05090b;border-radius:8px;padding:7px;margin-top:8px;box-shadow:inset 0 1px 4px #000}
 .vehicleConsole .signalScreen p.nozzleCrew{color:#b9d0d4;font-size:11.5px;line-height:1.35}
@@ -209,3 +202,25 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 #driverView .cabCommands button{border:1px solid #49525a;border-radius:16px;background:radial-gradient(circle at 36% 30%,#3d454a,#0b0d0f);color:#e9eeec}
 #driverView .cabCommands button[aria-pressed="true"]{background:radial-gradient(circle at 36% 30%,#3d454a,#0b0d0f);border-color:#2f8dff;box-shadow:0 0 10px #2f8dff;color:#bfe0ff}
 #driverView .cabCommands [data-cab-siren][aria-pressed="true"]{background:radial-gradient(circle at 36% 30%,#3d454a,#0b0d0f);border-color:#ffb13b;box-shadow:0 0 10px #ffb13b;color:#ffe2a0}
+/* Mon personnage (v233) : onglets Tenue, Bip et Radio, à gauche du panneau de commande. */
+#agresKit{position:fixed;right:calc(var(--hud-edge,16px) + 300px);bottom:calc(var(--dock-height,48px) + 18px);width:236px;z-index:21;background:#1a1f22;border:1px solid #3a4348;border-radius:10px;color:#e9eeec;font-size:13px;overflow:hidden;box-shadow:0 6px 18px #0004}
+#agresKit[hidden]{display:none}
+body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 340px)}
+#agresKit button{font:inherit;color:#e9eeec;cursor:pointer;min-height:0}
+#agresKit button:focus-visible{outline:2px solid #ffb13b;outline-offset:-2px}
+#agresKit .kitTabs{display:grid;grid-template-columns:repeat(3,1fr)}
+#agresKit .kitTabs button{padding:10px 4px;background:none;border:0;border-top:2px solid transparent;border-radius:0;color:#a9bdb9}
+#agresKit .kitTabs button:hover{color:#fff}
+#agresKit .kitTabs button[aria-expanded=true]{color:#ffc163;border-top-color:#ffb13b;background:#232a2e}
+#agresKit .kitCount{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#c4472f;color:#fff;font:700 11px/16px inherit;font-style:normal}
+#agresKit .kitBody{padding:10px 12px;background:#232a2e;max-height:40vh;overflow:auto}
+#agresKit .kitBody p{margin:0 0 8px;font-size:13px;line-height:1.35;color:#e9eeec}
+#agresKit .kitBody small{display:block;margin-top:6px;font-size:12px;color:#a9bdb9}
+#agresKit .kitBody>small:first-child{margin-top:0}
+#agresKit .kitGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#agresKit .kitGrid button{padding:8px 4px;background:#0f1315;border:1px solid #4b565b;border-radius:7px}
+#agresKit .kitGrid button[aria-pressed=true]{border-color:#ffb13b;color:#ffc163}
+#agresKit .kitWide{grid-column:1/-1}
+#agresKit .kitPager{display:grid;gap:2px;padding:8px 10px;border-radius:6px;background:#b9c7a4;color:#1c2618;font:12px/1.35 'IBM Plex Mono',monospace}
+#agresKit .kitSend{width:100%;padding:8px;background:#ecb866;border:1px solid #ecb866;border-radius:7px;color:#1b2326;font-weight:700}
+@media(max-width:940px){#agresKit,body:has(#driverView:not([hidden])) #agresKit{right:var(--hud-edge,16px)}body[data-role="agres"] #vehiclePanel.vehicleConsole,body[data-role="agres"] #driverView .driverDash{bottom:calc(var(--dock-height,48px) + 66px)}}

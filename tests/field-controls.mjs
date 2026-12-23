@@ -3,7 +3,7 @@ import './game-environment.mjs';
 import * as T from 'three';
 import {vehicle,medicalResponder} from '../dist/models.js';
 import {signalPanel,vehicleConsole as consoleFor} from '../dist/vehicle-console.js';
-import {agresPanel} from '../dist/agres-view.js';
+import {agresPanel,agresKit,agresOutfit} from '../dist/agres-view.js';
 import {callLead,playerLeads,playerRuns} from '../dist/player-role.js';
 import {capability} from '../dist/operations.js';
 import {departureOrder} from '../dist/guard-campaign.js';
@@ -84,13 +84,9 @@ smallCrew.crew=4;smallCrew.hydrant={};smallCrew.supplyProgress=.5;assert.equal(n
 console.log('PASS CCF: no large hose, two small or LDT + small, shared water, busy crew gating, no third line');
 for(const [minute,expected] of [[7*60,1],[21*60,.42],[6*60+59,.42],[20*60+59,1]]){
  assert.equal(sirenScheduleScale(minute),expected);
- assert.equal(sirenScheduleScale(minute,'night'),.42);
- assert.equal(sirenScheduleScale(minute,'day'),1);
 }
-const nightConsole=vehicleConsole({kind:'VSAV',status:'ready',model:ambulance,sirenMode:'night'});
-assert.match(nightConsole,/data-siren-mode="night" aria-pressed="true"/);
-assert.match(nightConsole,/data-siren-mode="auto" aria-pressed="false"/);
-console.log('PASS per-vehicle siren Auto/Day/Night controls and 21:00–07:00 boundaries');
+assert.doesNotMatch(vehicleConsole({kind:'VSAV',status:'ready',model:ambulance}),/data-siren-mode|sirenModes/);
+console.log('PASS volume du deux-tons automatique, réduit de 21 h à 7 h, sans réglage dans le panneau');
 
 for(const options of [{lightForest:true,tankCapacity:2000},{tankCapacity:4000},{tankCapacity:8000,longChassis:true}]){
  const forest={...options,kind:'CCF',status:'scene',crew:4,model:vehicle(new T.Scene(),'CCF',undefined,options)};initWater(forest);
@@ -99,8 +95,8 @@ for(const options of [{lightForest:true,tankCapacity:2000},{tankCapacity:4000},{
 }
 console.log('PASS CCFL, CCFM and CCFS consoles expose only LDT and small hoses with two-line capacity');
 
-for(const kind of ['SAMU','POLICE']){const panel=signalPanel({kind,beacons:true,siren:false,sirenMode:'night'},{prefix:'data-unit-'});assert.match(panel,/data-unit-blue/);assert.match(panel,/data-unit-siren-once/);assert.match(panel,/data-siren-mode="night" aria-pressed="true"/,`${kind} a le réglage de volume jour/nuit`);}
-console.log('PASS pupitre SAMU et police : bleus, sirène, appel et volume');
+for(const kind of ['SAMU','POLICE']){const panel=signalPanel({kind,beacons:true,siren:false},{prefix:'data-unit-'});assert.match(panel,/data-unit-blue/);assert.match(panel,/data-unit-siren-once/);assert.doesNotMatch(panel,/data-siren-mode/);}
+console.log('PASS pupitre SAMU et police : bleus, sirène et appel');
 
 {const vsr={id:'VSR',kind:'VSR',call:7,status:'scene',crew:3},call={id:7,status:'open',reconComplete:true,extrication:{patient:0,progress:0,approach:0,packing:0,unitId:null,done:false},patients:[{trapped:true}]},said=[];
  tickExtrications([call],[vsr],1,(c,u,m)=>said.push(m),()=>true);assert.equal(call.extrication.progress,0,'désincarcération attend l’ordre du joueur');assert.match(extricationStatus(call),/à lancer/);
@@ -123,9 +119,14 @@ console.log('PASS poste chef d’agrès : porte, binômes, déplacement, renfort
 console.log('PASS direction de l’intervention : VLCG ou référent');
 
 {const e={id:'VSAV 1',kind:'VSAV',status:'scene',call:9,nozzles:{lance:0},hoses:[],crew:3,model:{position:{x:0,z:0}}},c={id:9,type:'SAP',name:'Malaise',reconComplete:true,victimCount:1,siteCompletedAt:null,target:[0,0]};
- // Statuts et radio se transmettent depuis le panneau de commande : la tablette ne fait que les signaler.
- const html=agresPanel({agresChoice:'VSAV 1'},e,c,[e],{messages:2});assert.match(html,/2 messages à transmettre/);assert.match(html,/data-agres="console"/);assert.doesNotMatch(html,/data-agres="status"|data-agres="radio"/,'pas de transmission en double dans la tablette');
- assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{}),/à transmettre/);}
+ // Statuts et radio se transmettent depuis l'onglet Radio du personnage : ni la tablette ni le panneau de commande ne les répètent.
+ assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{}),/à transmettre/);
+ assert.equal(agresOutfit(null),'station');assert.equal(agresOutfit({...e,status:'ready'}),'station');assert.equal(agresOutfit(e),'sap');assert.equal(agresOutfit({kind:'FPT',status:'departing'}),'fire');assert.equal(agresOutfit({kind:'CCF',status:'scene'}),'forest');assert.equal(agresOutfit({...e,firstAid:true}),'fire');
+ const closed=agresKit({status:{label:'Départ'},radio:[{message:'Bilan'}]});assert.doesNotMatch(closed,/kitBody/,'fermé par défaut');assert.match(closed,/kitCount[^>]*>2</,'pastille des messages en attente');
+ assert.match(agresKit({tab:'radio',status:{label:'Départ'},radio:[{message:'<b>'}]}),/Statut · Départ[^]*data-kit-send="status"[^]*Encore 1/);
+ assert.match(agresKit({tab:'radio',radio:[{message:'<b>'}]}),/&lt;b&gt;[^]*data-kit-send="radio"/);assert.doesNotMatch(agresKit({tab:'radio'}),/data-kit-send|kitCount/);
+ assert.match(agresKit({tab:'outfit',outfit:'forest',vest:true}),/data-kit-outfit="forest" aria-pressed="true"[^]*data-kit-vest aria-pressed="true"/);
+ assert.match(agresKit({tab:'pager',pages:[{at:2,engine:'VSAV 1',detail:'Malaise'},{at:1,engine:'VSAV 1',detail:'Chute'}]}),/Malaise[^]*Avant : 1 · Chute/);}
 console.log('PASS statuts radio transmis par le chef d’agrès');
 console.log('PASS messages radio du chef d’agrès retenus pour transmission');
 

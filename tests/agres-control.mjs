@@ -20,9 +20,18 @@ agresAction('walk');assert.equal(agresBody().walking,false);
 {const from=agresBody().position;game.agresKey('ArrowUp');frames(20);game.agresKey('ArrowUp',false);const to=agresBody().position,moved=Math.hypot(to[0]-from[0],to[1]-from[1]);
  assert(moved>3&&moved<6,'Flèche haut : le personnage marche (~5 m/s) : '+moved.toFixed(2));frames(5);const still=agresBody().position;assert(Math.hypot(still[0]-to[0],still[1]-to[1])<.01,'Touche relâchée : il s’arrête');}
 renderRolePanel();assert.match(document.getElementById('rolePanel').innerHTML,/Flèches/,'Aide : flèches pour marcher');
-// Alerte : l'engin attend que son chef d'agrès soit monté.
+// Tenue : caserne en attendant, puis choix libre sans bouger le personnage.
+const {agresKitAction,agresKitState}=game;
+assert.equal(agresKitState().worn,'station');assert.equal(agresKitState().vest,false);
+{const at=agresBody().position;for(const look of['fire','forest','sap','station','fire']){agresKitAction('outfit',look);frames(2);assert.equal(agresKitState().worn,look);assert.deepEqual(agresBody().position,at,'Se changer ne déplace pas le personnage');}
+ agresKitAction('vest');assert.equal(agresKitState().vest,true);agresKitAction('vest');assert.equal(agresKitState().vest,false);}
 const c={id:501,type:'SUAP',name:'Malaise sur la voie publique',setting:'sidewalk',scene:'patient',requires:'VSAV',casualties:'single',severity:0,at:state.minute,status:'waiting',duration:20,progress:0,allowComplications:false};
 state.calls.push(c);game.onCall(c);state.freeStaff=14;game.dispatchUnits([own.id],c);assert.equal(own.status,'departing');
+// Au départ, la tenue de l'engin revient d'office et le bip garde le déclenchement.
+frames(2);assert.equal(agresKitState().worn,'sap');assert.equal(agresKitState().vest,true);assert.match(agresKitState().pages[0].detail,/Malaise/);
+agresKitAction('tab','pager');assert.match(document.getElementById('agresKit').innerHTML,/kitPager[^]*Malaise/);agresKitAction('tab','pager');assert.doesNotMatch(document.getElementById('agresKit').innerHTML,/kitBody/,'Un second clic referme l’onglet');
+{const waiting=own.pendingStatus;own.pendingStatus={label:'Essai',text:'essai radio',callId:c.id};own.pendingRadio=[{callId:c.id,message:'Message d’essai'}];agresKitAction('tab','radio');assert.match(document.getElementById('agresKit').innerHTML,/Statut · Essai/);
+ agresKitAction('send','status');assert.equal(own.pendingStatus,null);assert.match(document.getElementById('agresKit').innerHTML,/Message d’essai/);agresKitAction('send','radio');assert.equal(own.pendingRadio.length,0);assert.match(document.getElementById('agresKit').innerHTML,/Aucun message/);agresKitAction('tab','radio');own.pendingStatus=waiting;}
 for(let i=0;i<400;i++)game.advanceSimulation(.25);
 assert.equal(own.status,'departing','Pas de départ sans le chef d’agrès');assert.match(own.controlWaiting||'',/chef d’agrès/);
 renderRolePanel();assert.match(document.getElementById('rolePanel').innerHTML,/data-agres="board"/,'Bouton « Monter dans l’engin »');
@@ -31,6 +40,8 @@ const world=own.model.parent,drawn=()=>{const found=[];const walk=o=>{if(!o.visi
 const crewCheck=when=>{const ids=drawn();assert.equal(new Set(ids).size,ids.length,when+' : aucun équipier en double ('+ids+')');assert(ids.length<=own.size,when+' : '+ids.length+' équipiers affichés pour '+own.size);return ids.length;};
 assert.equal(own.crewIds.length,3);
 {const alertAt=own.alertAt,longest=Math.max(...own.boarding.map(b=>b.duration)),paused=state.paused,minute=state.minute;state.paused=true;for(const f of[.1,.4,.7,.95]){state.minute=alertAt+longest*f;frames(2);crewCheck('Embarquement '+f);}state.minute=minute;state.paused=paused;}
+// Panneau de commande : ni liste d'équipage, ni messages en double.
+agresAction('console');assert.match(document.getElementById('vehiclePanel').innerHTML,/signalController/);assert.doesNotMatch(document.getElementById('vehiclePanel').innerHTML,/crewRoster|Équipage<|agresMessages/);
 agresAction('board');frames(400,()=>!!agresBody().aboard);
 assert.equal(agresBody().aboard,own.id,'Le personnage rejoint la portière et monte');assert.equal(agresBody().visible,false,'Dans la cabine, il disparaît');
 for(let i=0;i<4000&&own.status!=='scene';i++)game.advanceSimulation(.25);

@@ -681,3 +681,12 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Vue cabine : les commandes reprennent la même façade.
 - VSAV et VTU : vrais rétroviseurs de fourgon (coque arrondie, pied sur la portière, clignotant, glace et miroir grand angle vers l’arrière).
 - Équipage : en chef d’agrès, le personnage du joueur compte dans l’équipage. Plus de quatrième équipier au VSAV à l’embarquement, au brancardage ou à l’hôpital, ni de second chef dehors sur incendie.
+
+## Mon personnage v233 — 23 décembre 2026
+
+- Chef d’agrès : une petite barre de trois onglets (Tenue, Bip, Radio) à gauche du panneau de commande, design validé par le joueur. Fermée par défaut, un clic ouvre l’onglet, un second le referme. Visible aussi en vue cabine.
+- Tenue : Secours, Feu, Forêt ou Caserne, et gilet haute visibilité à mettre ou enlever, partout et tout de suite. Tenue de caserne en attente ; au départ, la tenue de l’engin se met seule.
+- Bip : dernier déclenchement de l’engin et le précédent.
+- Radio : statuts et messages à transmettre en un clic, avec une pastille du nombre en attente. Ils quittent le panneau de commande et la tablette, sans doublon.
+- Panneau de commande : liste de l’équipage retirée, pour tous les postes.
+- Boîtier allégé : icône « Suivre l’engin » et réglage Deux-tons Auto / Jour / Nuit retirés. Le volume du deux-tons reste automatique (réduit de 21 h à 7 h) ; recliquer sur l’engin reprend le suivi.
