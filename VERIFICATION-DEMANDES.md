@@ -738,3 +738,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Commandement v241 — 23 décembre 2026
 
 - Le VLCG prend le commandement à son arrivée sur les lieux, plus dès son engagement ; le premier engin arrivé reste référent en attendant.
+
+## Tenue de secours v242 — 23 décembre 2026
+
+- Tenue « Secours » du chef d’agrès : plus de valise rouge à la main.

@@ -29,8 +29,7 @@ const BUILD={
   box(g.children[0],.16,.045,.02,'#c32a27',.155,.17,.155);box(g.children[0],.05,.06,.02,'#e0c13b',.155,.115,.155);
   for(const i of ARMS){box(g.children[i],.16,.035,.2,'#e0c13b',0,.31,0);box(g.children[i],.15,.03,.19,'#e0c13b',0,-.17,0);}
   const cap=new T.Group();cap.name='Képi';g.add(cap);cylinder(cap,.225,.245,.16,'#1d2636',0,1.88,0,16);cylinder(cap,.25,.25,.035,'#c32a27',0,1.81,0,16);cylinder(cap,.235,.24,.025,'#e0c13b',0,1.86,0,16);box(cap,.3,.025,.14,'#101416',0,1.79,.26);return g;},
- sap(p){const g=medicalResponder(p,0,0),bag=new T.Group();bag.name='Sac de premiers secours';bag.position.set(.03,-.5,.02);g.children[4].add(bag);
-  box(bag,.15,.27,.42,'#c32a27');box(bag,.155,.03,.425,'#dfe5df',0,.05,0);box(bag,.16,.13,.045,'#f4f4ee',0,-.045,0);box(bag,.16,.045,.13,'#f4f4ee',0,-.045,0);box(bag,.04,.05,.18,BLACK,0,.16,0);return g;},
+ sap(p){return medicalResponder(p,0,0);},
  road(p){const g=base(p,'secours routier','#323b39','#323b39');bands(g);gloves(g,'#e0c13b');boots(g,BLACK);lightHelmet(g,'#d8322a');return g;},
  fire(p,profile){return captain(p,0,0,{...profile,outfit:'fire'});},
  fireAri(p,profile){const g=captain(p,0,0,{...profile,outfit:'fire'});g.name='Sapeur-pompier · feu sous ARI';const ari=breathingApparatus(g);
