@@ -690,3 +690,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Radio : statuts et messages à transmettre en un clic, avec une pastille du nombre en attente. Ils quittent le panneau de commande et la tablette, sans doublon.
 - Panneau de commande : liste de l’équipage retirée, pour tous les postes.
 - Boîtier allégé : icône « Suivre l’engin » et réglage Deux-tons Auto / Jour / Nuit retirés. Le volume du deux-tons reste automatique (réduit de 21 h à 7 h) ; recliquer sur l’engin reprend le suivi.
+
+## Tablette allégée v234 — 23 décembre 2026
+
+- Chef d’agrès : bouton « Déplacer mon personnage » et aide clavier retirés de la tablette ; les flèches suffisent. Sur écran tactile seulement, « Marcher au doigt » reste proposé.
+- Panneau de commande : déblocage, fermeture, placement et retour ont le même format de bouton (police et SMUR compris).

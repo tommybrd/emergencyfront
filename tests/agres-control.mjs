@@ -19,7 +19,8 @@ agresAction('walk');assert.equal(agresBody().walking,false);
 // Flèches du clavier : marche directe, sans passer par le clic.
 {const from=agresBody().position;game.agresKey('ArrowUp');frames(20);game.agresKey('ArrowUp',false);const to=agresBody().position,moved=Math.hypot(to[0]-from[0],to[1]-from[1]);
  assert(moved>3&&moved<6,'Flèche haut : le personnage marche (~5 m/s) : '+moved.toFixed(2));frames(5);const still=agresBody().position;assert(Math.hypot(still[0]-to[0],still[1]-to[1])<.01,'Touche relâchée : il s’arrête');}
-renderRolePanel();assert.match(document.getElementById('rolePanel').innerHTML,/Flèches/,'Aide : flèches pour marcher');
+renderRolePanel();assert.doesNotMatch(document.getElementById('rolePanel').innerHTML,/Flèches|Déplacer mon personnage/,'Ni aide clavier ni bouton de déplacement');
+assert.match(agresBodyBar(null,{aboard:false}),/^<div class="agresBody agresTouch">/,'Sans engin, bloc réservé aux écrans tactiles');
 // Tenue : caserne en attendant, puis choix libre sans bouger le personnage.
 const {agresKitAction,agresKitState}=game;
 assert.equal(agresKitState().worn,'station');assert.equal(agresKitState().vest,false);

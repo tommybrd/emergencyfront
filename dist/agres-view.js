@@ -25,7 +25,9 @@ export function agresBodyBar(e,body){
  }
  const near=body.distance!=null&&body.distance<=BOARD_RANGE,where=body.distance==null?'À pied':`À pied · ${near?'à la portière':Math.round(body.distance)+' m de l’engin'}`;
  const board=e?act('board',body.boarding?'Je rejoins l’engin…':'Monter dans l’engin',{primary:!!body.engineWaiting,disabled:!engineStopped(e)&&!body.boarding,title:engineStopped(e)?'Rejoindre la portière et monter':'L’engin roule'}):'';
- return `<div class="agresBody"><span>🧍 ${where}</span>${act('walk',body.walking?'✓ Déplacement actif · Échap':'Déplacer mon personnage',{title:'Cliquez sur la carte pour marcher, autant de fois que voulu'})}${board}<small class="agresKeysHint">Flèches ← ↑ ↓ → pour marcher · ZQSD pour la carte</small></div>`;
+ // Au clavier, les flèches suffisent : le déplacement au doigt n'est proposé que sur écran tactile (CSS).
+ const walk=act('walk',body.walking?'✓ Touchez la carte':'Marcher au doigt',{title:'Touchez la carte pour marcher'}).replace('class=""','class="agresTouch"');
+ return `<div class="agresBody${e?'':' agresTouch'}">${e?`<span>🧍 ${where}</span>`:''}${walk}${board}</div>`;
 }
 export function agresPhase(e,c){
  if(!e)return 'attente';

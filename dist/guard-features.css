@@ -146,7 +146,7 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 #driverView .driverWheel{display:none}
 #driverView canvas{width:100%;height:150px}
 #driverView .cabActions{grid-template-columns:1fr 1fr;align-self:stretch}
-#rolePanel .agresBody .agresKeysHint{flex-basis:100%;font-size:10px;color:#9fb6b2}
+@media(hover:hover) and (pointer:fine){#rolePanel .agresTouch{display:none}}
 #driverView canvas{height:110px}
 #driverView :is(.driverInfo,.cabScreen,.cabGps,.cabCommands){padding:6px 8px}
 #driverView .cabScreen{min-width:0;max-width:none}
@@ -224,3 +224,10 @@ body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 
 #agresKit .kitPager{display:grid;gap:2px;padding:8px 10px;border-radius:6px;background:#b9c7a4;color:#1c2618;font:12px/1.35 'IBM Plex Mono',monospace}
 #agresKit .kitSend{width:100%;padding:8px;background:#ecb866;border:1px solid #ecb866;border-radius:7px;color:#1b2326;font-weight:700}
 @media(max-width:940px){#agresKit,body:has(#driverView:not([hidden])) #agresKit{right:var(--hud-edge,16px)}body[data-role="agres"] #vehiclePanel.vehicleConsole,body[data-role="agres"] #driverView .driverDash{bottom:calc(var(--dock-height,48px) + 66px)}}
+/* Boutons d'action du panneau (v234) : déblocage et fermeture au même format que placement et retour. */
+#vehiclePanel .incidentHeading .vehicleHeadingActions{gap:3px}
+#vehiclePanel .incidentHeading .vehicleHeadingActions .signalKey,#vehiclePanel .incidentHeading [data-panel-close]{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;min-width:0;min-height:0;margin:0;padding:3px;border-radius:7px;border:1px solid #3d5257;background:#162a30;color:#d7e8df;box-shadow:none;font-size:16px;line-height:1;opacity:1}
+#vehiclePanel .incidentHeading .vehicleHeadingActions .signalKey svg{width:17px;height:17px}
+#vehiclePanel .incidentHeading .vehicleHeadingActions .signalKey:disabled{opacity:1;color:#6b8288}
+#vehiclePanel .incidentHeading .vehicleHeadingActions .signalKey[aria-pressed=true]{border-color:#ffb13b;color:#ffc163}
+#vehiclePanel .incidentHeading button:hover:not(:disabled),#vehiclePanel .signalController .vehicleNavRow .vehicleNav .signalKey:hover:not(:disabled){border-color:#7fa3a3;background:#20393f}
