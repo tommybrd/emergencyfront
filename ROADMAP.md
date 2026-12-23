@@ -760,3 +760,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Arrière de l’EPA refait d’après les photos (maquette validée) : panneau central à chevrons, coffres à marches, plateau en tôle larmée, tourelle avec contrepoids et poste de commande, deux gyrophares arrière, rideaux jaunes.
 - Douze tenues dans l’onglet Tenue (maquette validée) : caserne, sport, cérémonie, secours, secours routier, feu, feu + ARI, forêt, eau, cordes, chimique, guêpes. Le gilet reste un bouton à part ; il vient avec la tenue de secours routier.
 - Panneau de commande : stationnement, emplacement et retour au CIS remontés sur la ligne de la croix.
+
+## Commandement v241 — 23 décembre 2026
+
+- Le VLCG prend le commandement à son arrivée sur les lieux, plus dès son engagement ; le premier engin arrivé reste référent en attendant.

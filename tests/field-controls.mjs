@@ -112,7 +112,7 @@ console.log('PASS poste chef d’agrès : porte, binômes, montée et descente')
 {const mk=(id,kind,status,since)=>({id,kind,call:5,status,sceneSince:since,capacity:kind==='FPT'?3000:0,nozzles:{lance:0},hoses:[],crew:4,model:{position:{x:0,z:0}}}),c={id:5,type:'INC',reconComplete:false,siteCompletedAt:null,target:[0,0]};
  const fpt=mk('FPT 1','FPT','scene',3),vsav=mk('VSAV 1','VSAV','scene',1),vlcg=mk('VLCG','VLCG','enroute');
  assert.equal(callLead(c,[fpt,vsav]).id,'VSAV 1','le premier arrivé est référent');
- assert.equal(callLead(c,[fpt,vsav,vlcg]).id,'VLCG','le VLCG dirige dès qu’il est engagé');
+ for(const status of['departing','enroute'])assert.equal(callLead(c,[fpt,vsav,{...vlcg,status}]).id,'VSAV 1','le VLCG en route ne commande pas encore');assert.equal(callLead(c,[fpt,vsav,{...vlcg,status:'scene'}]).id,'VLCG','le VLCG dirige une fois sur les lieux');
  const s={role:'agres',playerEngine:'FPT 1'};assert.equal(playerLeads(s,c,[fpt,vsav]),false);assert.equal(playerLeads(s,c,[fpt]),true,'référent : prend la direction');
  assert.doesNotMatch(agresPanel(s,fpt,c,[fpt,vsav,vlcg]),/data-agres="recon"/,'sous les ordres du VLCG : pas de reconnaissance à lancer');
  assert.match(agresPanel(s,fpt,c,[fpt]),/data-agres="recon"/,'référent : reconnaissance à lancer');}

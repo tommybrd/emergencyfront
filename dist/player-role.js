@@ -26,11 +26,12 @@ export function engageRefusal(s,units){
 }
 // Le chef de salle peut garder la conduite des interventions (salleScene) ou la déléguer aux chefs d'agrès IA.
 export const playerRuns=(s,e)=>!hasRole(s)||s.role==='agres'&&e?.id===s.playerEngine||s.role==='salle'&&(!!s.salleScene||s.salleCall!=null&&e?.call===s.salleCall);
-// Qui dirige l'intervention : le VLCG s'il est engagé dessus (le chef d'agrès exécute alors ses ordres), sinon le premier engin arrivé, le référent.
+// Qui dirige l'intervention : le VLCG une fois arrivé sur les lieux (le chef d'agrès exécute alors ses ordres) ;
+// avant son arrivée ou sans lui, le premier engin arrivé reste le référent.
 export function callLead(c,engines){
- const on=engines.filter(e=>e.call===c.id&&['departing','enroute','positioning','scene'].includes(e.status));
- const vlcg=on.find(e=>e.kind==='VLCG');if(vlcg)return vlcg;
- return on.filter(e=>e.status==='scene').sort((a,b)=>(a.sceneSince??Infinity)-(b.sceneSince??Infinity))[0]||null;
+ // Un VLCG déjà arrivé garde le commandement pendant qu'il change de place.
+ const vlcg=engines.find(e=>e.call===c.id&&e.kind==='VLCG'&&(e.status==='scene'||e.status==='positioning'&&e.sceneSince!=null));if(vlcg)return vlcg;
+ return engines.filter(e=>e.call===c.id&&e.status==='scene').sort((a,b)=>(a.sceneSince??Infinity)-(b.sceneSince??Infinity))[0]||null;
 }
 export const playerLeads=(s,c,engines)=>s.role==='agres'&&callLead(c,engines)?.id===s.playerEngine;
 export const playerAtCall=(s,c,engines)=>s.role==='agres'&&engines.some(e=>e.id===s.playerEngine&&e.call===c.id);
