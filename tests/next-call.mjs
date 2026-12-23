@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createShift,requestNextCall,nextCallBlocked,tickShift} from '../dist/sim.js';
+import {createShift,requestNextCall,bringCallForward,nextCallBlocked,tickShift} from '../dist/sim.js';
 const state=createShift();state.minute=600;state.schedule=[{at:850,type:'SUAP',name:'Malaise'},{at:980,noDispatch:true}];state.next=0;
 let phones=0,calls=0;
 for(const status of ['waiting','active','transport']){
@@ -24,3 +24,16 @@ els.get('nextCall').onclick();
 assert(Math.abs(game.state.minute-target)<1e-6);assert.equal(game.state.paused,true);assert.equal(game.state.incoming.length,1);assert.equal(els.get('nextCall').disabled,true);
 const sameMinute=game.state.minute;els.get('nextCall').onclick();assert.equal(game.state.minute,sameMinute);
 console.log('PASS actual next-call button advances the simulation and disables during qualification');
+
+// Chef d'agrès : l'appel qui convient à l'engin est avancé, sans faire défiler la garde.
+{const s=createShift();s.minute=600;s.calls=[];s.incoming=[];s.next=0;s.schedule=[{at:700,noDispatch:true},{at:750,type:'INC',name:'Feu'},{at:900,type:'SUAP',name:'Malaise'}];
+ const c=bringCallForward(s,x=>x.type==='SUAP');assert.equal(c.name,'Malaise');assert.equal(s.minute,600,'l’heure ne bouge pas');assert.deepEqual(s.schedule.map(x=>x.at),[700,750],'le reste de la journée est conservé');
+ let got=null;s.speed=60;tickShift(s,1,x=>got=x);assert.equal(got?.name,'Malaise');
+ assert.equal(bringCallForward(s,x=>x.type==='AVP').type,'AVP','planning épuisé : un appel plausible');assert.equal(bringCallForward(s,()=>false),null);}
+{const {chooseRole}=await import('../dist/player-role.js');const {state,engines}=game;
+ for(const c of state.calls)c.status='closed';state.incoming=[];state.role='agres';chooseRole(state,'agres','VSAV 1');state.paused=true;const at=state.minute,own=engines.find(e=>e.id==='VSAV 1');
+ const t0=performance.now();game.agresAction('next');assert(performance.now()-t0<500,'le bouton répond tout de suite');assert.equal(state.minute,at);assert.equal(state.paused,false);assert.equal(state.incoming.filter(c=>c.forAgres==='VSAV 1').length,1);
+ game.agresAction('next');assert.equal(state.incoming.filter(c=>c.forAgres).length,1,'un seul appel à la fois');
+ let seconds=0;while(own.call==null&&seconds<60){game.advanceSimulation(.25,true);seconds+=.25;}
+ assert(own.call!=null,'VSAV 1 est engagé');assert(seconds<=15,`départ en ${seconds} s`);}
+console.log('PASS prochain départ : appel avancé pour l’engin du joueur, sans figer le jeu');

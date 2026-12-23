@@ -46,8 +46,8 @@ export function installGuardFeatures(api){
   if(c.status==='closed'||!c.accessClosed)return;
   const openers=openingUnits(c);
   if(c.accessTask&&!openers.some(e=>e.id===c.accessTask.unit)){c.accessTask=null;c.accessReported=true;announce(c,'Ouverture interrompue : moyen adapté indisponible. Concours VTU, FPT ou VSR nécessaire.',true);}
-  if(c.reconComplete&&!c.accessReported&&engines.some(e=>inRange(e,c))){c.accessReported=true;announce(c,openers.length?`${openers[0].id} peut ouvrir l’accès avant les soins.`:'Accès fermé : concours VTU, FPT ou VSR nécessaire pour l’ouverture.',true);}
-  if(c.accessTask&&state.minute-c.accessTask.at>=4){c.accessOpenedBy=c.accessTask.unit;c.accessClosed=false;c.accessTask=null;announce(c,'Accès ouvert.');}
+  if(c.reconComplete&&!c.accessReported&&engines.some(e=>inRange(e,c))){c.accessReported=true;if(openers.length)log(`${openers[0].id} — accès fermé, ouverture possible, intervention n°${c.id}.`,true);else announce(c,'Accès fermé : concours VTU, FPT ou VSR nécessaire pour l’ouverture.',true);}
+  if(c.accessTask&&state.minute-c.accessTask.at>=4){c.accessOpenedBy=c.accessTask.unit;c.accessClosed=false;c.accessTask=null;log(`${c.accessOpenedBy} — accès ouvert, intervention n°${c.id}.`);}
  }
  function action(c,key){
   if(['suggest','thermal','relief','protect','cutaway'].includes(key))return;

@@ -45,16 +45,19 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
   if(handles(state,'dispatch'))return;
   const ids=preferPlayerEngine(c,plan.ids);
   if(!ids.length)return;
+  c.forAgres=null;
   if(state.role==='caserne')announce(c,'CODIS',`Départ ordonné : ${ids.join(', ')}.`);
   if(!dispatch(ids,c))c.roleWait=0;
  }
  // Chef d'agrès sur un engin précis : le CODIS l'envoie de préférence à un engin équivalent du même centre.
  function preferPlayerEngine(c,ids){
-  if(state.role!=='agres'||!state.playerEngine||ids.includes(state.playerEngine))return ids;
-  const mine=engines.find(e=>e.id===state.playerEngine);
+  // forAgres : appel avancé pour cet engin par « Prochain départ », il en fait toujours partie.
+  const wanted=c.forAgres||state.playerEngine;
+  if(state.role!=='agres'||!wanted||ids.includes(wanted))return ids;
+  const mine=engines.find(e=>e.id===wanted);
   if(!mine||mine.call!=null||mine.status!=='ready'||engagementError([mine],c,state.freeStaff,state.roster))return ids;
-  const index=ids.findIndex(id=>{const other=engines.find(e=>e.id===id);return other&&other.kind===mine.kind&&!!other.firstAid===!!mine.firstAid&&!other.external&&!other.mutualAid&&!other.localVolunteer;});
-  if(index<0)return ids;
+  const index=ids.findIndex(id=>{const other=engines.find(e=>e.id===id);return other&&other.kind===mine.kind&&!!other.firstAid===!!mine.firstAid&&(!!c.forAgres||!other.external&&!other.mutualAid&&!other.localVolunteer);});
+  if(index<0)return c.forAgres?[...ids,mine.id]:ids;
   const swapped=[...ids];swapped[index]=mine.id;return swapped;
  }
  function work(e,c){

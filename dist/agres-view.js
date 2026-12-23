@@ -3,7 +3,8 @@ import {boardingPosition} from './crew.js';
 import {crewLeader} from './crew-identity.js';
 import {escapeHtml} from './player-profile.js';
 import {fireCapable} from './operations.js';
-import {nozzleCount,nozzleLimit} from './hydraulics.js';
+import {nozzleCount,nozzleLimit,protectsAccident} from './hydraulics.js';
+import {rescueTruck,extricationStatus} from './extrication.js';
 import {ANY_ENGINE,callLead} from './player-role.js';
 
 const MUSTER=[-73,82],RECON_WALK=14;
@@ -58,6 +59,13 @@ export function agresPose(e,c,minute){
 export function agresLabel(s,e){const chief=e&&crewLeader(e,s);return chief?`${chief.grade} ${chief.name}`:'Chef d’agrès';}
 const step=(done,label,body='',current=false)=>`<li class="${done?'done':current?'current':''}"><b><i aria-hidden="true">${done?'✓':''}</i>${label}</b>${body}</li>`;
 const act=(action,label,{primary=false,disabled=false,title=''}={})=>`<button class="${primary?'agresPrimary':''}" data-agres="${action}" ${disabled?'disabled':''} ${title?`title="${escapeHtml(title)}"`:''}>${label}</button>`;
+function roadSteps(e,c,lanes){
+ const on=nozzleCount(e)>0,short=!on&&nozzleLimit(e)<1,r=c.extrication,ready=on&&e.hoses?.[0]?.progress>=1;
+ const protect=step(on,'Protection incendie',`${on?`<small>${ready?'Lance en attente près des véhicules':'Lance en cours d’établissement'}</small>${lanes?`<div class="agresLanes">${lanes}</div>`:''}`:''}<div class="agresActions">${act('protect',on?'Replier la lance':'Établir une lance',{primary:!on,disabled:short,title:short?'Pas de binôme disponible pour le moment':on?'':'Une lance prête en cas de départ de feu'})}</div>`,!on);
+ if(!r||!rescueTruck(e))return protect;
+ const wait=!r.done&&!r.ordered;
+ return protect+step(r.done,'Désincarcération',wait?`<small>Une victime est coincée</small><div class="agresActions">${act('extricate','Lancer la désincarcération',{primary:true})}</div>`:`<small>${escapeHtml(extricationStatus(c))}</small>`,!r.done);
+}
 // Panneau unique du chef d'agrès : en-tête (engin et phase), fiche de l'intervention, étapes, puis actions.
 // options.next : état du bouton « Prochain départ » ; options.callCard : fiche détaillée préparée par la scène.
 function agresScreen(s,e,c,engines,options={}){
@@ -67,7 +75,7 @@ function agresScreen(s,e,c,engines,options={}){
  const tools=e&&c&&['route','retour'].includes(phase)?`<div class="agresTools">${act('driver','🚒 Vue cabine (V)',{primary:true,title:'Siège du chef d’agrès : écran, GPS et commandes ; volant au choix'})}</div>`:'';
  if(phase==='attente'||!c){
   const n=options.next||{};
-  return head+`<section class="agresWait"><p>Le CODIS déclenche votre engin : le bipeur sonne au départ.</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'Avancer jusqu’au prochain déclenchement de votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
+  return head+`<section class="agresWait"><p>Le CODIS déclenche votre engin : le bipeur sonne au départ.</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'Le prochain appel pour votre engin arrive tout de suite'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
  }
  if(phase!=='scene')return head+card+tools;
  const lead=callLead(c,engines),leads=!lead||lead.id===e.id;
@@ -79,7 +87,9 @@ function agresScreen(s,e,c,engines,options={}){
  const recon=step(c.reconComplete,'Reconnaissance',started?(c.reconComplete?'':`<small>${Math.round((c.reconProgress||0)*100)} %</small>`):`<div class="agresActions">${act('recon','Partir en reconnaissance',{primary:true})}</div>`,!c.reconComplete);
  const bilan=step(c.bilanSent,'Bilan à la salle',c.reconComplete&&!c.bilanSent?`<div class="agresActions">${act('bilan','Transmettre le bilan',{primary:true})}</div>`:'',c.reconComplete&&!c.bilanSent);
  const access=c.accessClosed&&c.reconComplete?step(!c.accessClosed,'Accès fermé',c.accessTask?'<small>Ouverture en cours</small>':`<div class="agresActions">${act('access','Ouvrir la porte',{primary:true})}</div>`,true):'';
- return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${vsav||step(nozzleCount(e)>0||!fire&&c.reconComplete,'Binômes',lances,fire&&!nozzleCount(e))}</ol>`+tools;
+ // FPT sur accident : protection incendie, puis désincarcération si une victime est coincée.
+ const road=protectsAccident(e,c)&&c.reconComplete&&c.siteCompletedAt==null?roadSteps(e,c,lanes):'';
+ return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${vsav||road||step(nozzleCount(e)>0||!fire&&c.reconComplete,'Binômes',lances,fire&&!nozzleCount(e))}</ol>`+tools;
 }
 
 // Tablette du chef d'agrès : barre d'application, écran, onglets (intervention, ticket, bilan, moyens).

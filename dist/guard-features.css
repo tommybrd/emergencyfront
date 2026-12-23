@@ -187,18 +187,14 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 .vehicleConsole .signalScreen :is(.pumpScreen,.aerialReadout){background:#0c1316;color:#cfe6ea;border:1px solid #05090b;border-radius:8px;padding:7px;margin-top:8px;box-shadow:inset 0 1px 4px #000}
 .vehicleConsole .signalScreen p.nozzleCrew{color:#b9d0d4;font-size:11.5px;line-height:1.35}
 .vehicleConsole .signalController .amberModes .signalKey[aria-pressed=true]{background:#0f1315;color:#ffc163}
-/* Écran destination : première ligne de la façade. */
-#vehiclePanel .signalController .vehicleDestination{order:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 8px;margin:0 0 9px;padding:5px 6px 6px 9px;background:#0a1a1f;border:1px solid #04080a;border-radius:8px;box-shadow:inset 0 1px 4px #000;color:#d6f0ea;font-size:12px}
-#vehiclePanel .signalController .vehicleDestination small{grid-area:1/1;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#86aaa3}
-#vehiclePanel .signalController .vehicleDestination b{grid-area:2/1/3/-1;min-width:0;overflow-wrap:anywhere;font-size:12.5px;line-height:1.25;color:#eafaf5}
-#vehiclePanel .signalController .vehicleNavRow{grid-area:1/2;display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
-#vehiclePanel .signalController .gpsDistance{position:static;transform:none;padding:0 4px;background:none;font:700 13px 'IBM Plex Mono',monospace;color:#ffd77a}
+/* Touches de placement et de retour : première ligne de la façade. */
+#vehiclePanel .signalController .vehicleNavRow{order:0;display:flex;justify-content:flex-end;margin:0 0 8px}
 #vehiclePanel .signalController .vehicleNav{margin-left:0;gap:3px}
 #vehiclePanel .signalController .vehicleNavRow .vehicleNav .signalKey{width:28px;height:28px;min-height:0;padding:3px;border-radius:7px;border:1px solid #3d5257;background:#162a30;color:#d7e8df;box-shadow:none}
 #vehiclePanel .signalController .vehicleNavRow .vehicleNav .signalKey svg{width:17px;height:17px}
 #vehiclePanel .signalController .vehicleNavRow .vehicleNav .signalKey[aria-pressed=true]{background:#2c5a54;border-color:#7fd3b5;color:#fff}
 /* Chef d'agrès : boîtier plus compact. */
-@media(min-width:760px){body[data-role="agres"] #vehiclePanel .signalController .vehicleDestination small{display:none}body[data-role="agres"] #vehiclePanel .signalController .vehicleNavRow{grid-area:1/1/2/-1}body[data-role="agres"] #vehiclePanel .signalController .vehicleNav{margin-left:auto}body[data-role="agres"] #vehiclePanel .signalController{padding:7px;border-radius:18px;margin-bottom:8px}body[data-role="agres"] #vehiclePanel .signalController .signalKey{width:46px;height:46px;min-height:0}body[data-role="agres"] #vehiclePanel .signalController .signalKey svg{width:20px;height:20px}body[data-role="agres"] #vehiclePanel .signalController .amberModes .signalKey{width:auto;height:30px}}
+@media(min-width:760px){body[data-role="agres"] #vehiclePanel .signalController .vehicleNavRow{grid-area:1/1/2/-1}body[data-role="agres"] #vehiclePanel .signalController .vehicleNav{margin-left:auto}body[data-role="agres"] #vehiclePanel .signalController{padding:7px;border-radius:18px;margin-bottom:8px}body[data-role="agres"] #vehiclePanel .signalController .signalKey{width:46px;height:46px;min-height:0}body[data-role="agres"] #vehiclePanel .signalController .signalKey svg{width:20px;height:20px}body[data-role="agres"] #vehiclePanel .signalController .amberModes .signalKey{width:auto;height:30px}}
 /* Vue cabine : même façade noire. */
 #driverView .cabCommands{background:linear-gradient(#262c30,#1a1f22);border:1px solid #06080a;border-radius:14px;color:#a9b8b4}
 #driverView .cabCommands button{border:1px solid #49525a;border-radius:16px;background:radial-gradient(circle at 36% 30%,#3d454a,#0b0d0f);color:#e9eeec}
@@ -211,10 +207,10 @@ body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 
 #agresKit button{font:inherit;color:#e9eeec;cursor:pointer;min-height:0}
 #agresKit button:focus-visible{outline:2px solid #ffb13b;outline-offset:-2px}
 #agresKit .kitTabs{display:grid;grid-template-columns:repeat(4,1fr)}
-#agresKit .kitTabs button{padding:10px 4px;background:none;border:0;border-top:2px solid transparent;border-radius:0;color:#a9bdb9}
+#agresKit .kitTabs button{position:relative;padding:10px 4px;background:none;border:0;border-top:2px solid transparent;border-radius:0;color:#a9bdb9}
 #agresKit .kitTabs button:hover{color:#fff}
 #agresKit .kitTabs button[aria-expanded=true]{color:#ffc163;border-top-color:#ffb13b;background:#232a2e}
-#agresKit .kitCount{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#c4472f;color:#fff;font:700 11px/16px inherit;font-style:normal}
+#agresKit .kitCount{position:absolute;top:2px;right:3px;padding:0 5px;border-radius:8px;background:#c4472f;color:#fff;font-size:10px;font-weight:700;line-height:15px;font-style:normal}
 #agresKit .kitBody{padding:10px 12px;background:#232a2e;max-height:40vh;overflow:auto}
 #agresKit .kitBody p{margin:0 0 8px;font-size:13px;line-height:1.35;color:#e9eeec}
 #agresKit .kitBody small{display:block;margin-top:6px;font-size:12px;color:#a9bdb9}

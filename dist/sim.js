@@ -45,6 +45,17 @@ export function requestNextCall(s,onPhone=()=>{},advance){
  }finally{s.paused=paused;}
  return true;
 }
+// Chef d'agrès : le prochain appel qui convient à son engin arrive maintenant, sans faire défiler la garde.
+// Pris dans le planning de la journée ; s'il n'y en a plus, un appel plausible à cette heure est ajouté.
+export function bringCallForward(s,fits,extra={}){
+ if(s.ended||s.minute>=s.shiftEnd)return null;
+ const index=s.schedule.findIndex((c,i)=>i>=s.next&&!c.noDispatch&&!c.handover&&fits(c));
+ let c=index>=0?s.schedule.splice(index,1)[0]:null;
+ for(let i=0;!c&&i<400;i++){const t=pickIncident(['SUAP','INC','AVP','OD'][i%4],s.minute,rnd);if(t&&fits(t))c={...t,catalogId:t.id,id:undefined};}
+ if(!c)return null;
+ Object.assign(c,extra,{at:s.minute,receivedAt:s.minute,phoneId:++s.phoneSerial,answerAt:s.minute+.3});
+ s.lastDispatchAt=s.minute;s.incoming.push(c);return c;
+}
 // Admission follows operational workload, including calls still being qualified.
 // Minutes are simulation minutes, independent of frame rate and game speed.
 export function incidentWorkload(c){

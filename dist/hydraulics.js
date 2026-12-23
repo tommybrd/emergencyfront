@@ -25,6 +25,9 @@ export function nozzleAllowed(e,key,count){const r=resolveKey(e,key);if(!r.ok||!
 export function staffedHoses(e){return (e.hoses||[]).filter(h=>h.index<nozzleCount(e)).slice(0,nozzleLimit(e));}
 // Établit ou replie des lances. Un ancien nom de lance fixe le débit des nouvelles lances.
 export function setNozzle(e,key,count){if(e.noria||e.tacticalPlacement==='Aspiration au lac'&&count>0||e.kind==='CCGC'||e.status!=='scene'||!e.capacity)return false;const r=resolveKey(e,key);if(!r.ok||!Number.isFinite(count)||!nozzleAllowed(e,key,count))return false;if(!e.hoses||e.nozzles?.lance==null)migrateLances(e);const before=nozzleCount(e),next=Math.max(0,Math.min(NOZZLES.lance.max,Math.floor(count)));for(const h of e.hoses){if(h.index>=before&&h.index<next){if(h.progress<=0){h.position=null;h.from=null;h.relocate=0;h.jet='droit';h.open=true;}if(r.flow)h.flow=r.flow;}}e.nozzles={lance:next};return true;}
+// Accident de la route : une lance établie près du véhicule, fermée, prête en cas de départ de feu.
+export const protectsAccident=(e,c)=>c?.type==='AVP'&&e?.kind==='FPT'&&!!e.capacity;
+export function setFireProtection(e,c,on){if(!protectsAccident(e,c)||!c.reconComplete||!setNozzle(e,'lance',on?1:0))return false;if(on)e.hoses[0].open=false;return true;}
 export function lanceAt(e,index){const h=e.hoses?.[index];return h&&index<nozzleCount(e)?h:null;}
 export function setLanceFlow(e,index,flow){const h=lanceAt(e,index);if(!h||!lanceFlows(e).includes(flow))return false;h.flow=flow;return true;}
 export function setLanceJet(e,index,jet){const h=lanceAt(e,index);if(!h||!JETS[jet])return false;h.jet=jet;return true;}

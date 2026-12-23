@@ -149,3 +149,16 @@ console.log('PASS ordre de départ : VSAV 1, 2, 3 depuis la remise, le plus proc
  assert.match(html,/data-agres="vsav:load"/,'le chef d’agrès décide du chargement');assert.doesNotMatch(html,/data-agres="vsav:depart"/,'une étape à la fois');
  const route=agresPanel({agresChoice:'VSAV 1'},{...e,status:'enroute'},c,[e],{});assert.match(route,/data-agres="driver"/,'vue conducteur proposée en route');}
 console.log('PASS VSAV du chef d’agrès : brancard, chargement et départ à la main ; vue conducteur en route');
+
+{const {setFireProtection,nozzleCount}=await import('../dist/hydraulics.js');
+ const e={id:'FPTSR',kind:'FPT',status:'scene',call:4,capacity:3000,water:3000,nozzles:{lance:0},hoses:[0,1].map(index=>({key:'lance',index,flow:250,progress:0,open:true,jet:'droit'})),crew:6,model:{position:{x:0,z:0}}};
+ const c={id:4,type:'AVP',reconComplete:false,victimCount:1,patients:[{trapped:true}],siteCompletedAt:null,target:[10,10],extrication:{patient:0,progress:0,approach:0,packing:0,unitId:null,done:false,waiting:true}};
+ const panel=()=>agresPanel({agresChoice:'FPTSR'},e,c,[e]);
+ assert.equal(setFireProtection(e,c,true),false,'pas de lance avant la reconnaissance');assert.doesNotMatch(panel(),/data-agres="(protect|extricate)"/);
+ c.reconComplete=true;assert.match(panel(),/data-agres="protect"[^]*data-agres="extricate"/,'accident : protection incendie et désincarcération proposées');
+ assert.equal(setFireProtection(e,c,true),true);assert.equal(nozzleCount(e),1);assert.equal(e.hoses[0].open,false,'lance en attente : pas d’eau');assert.match(panel(),/Replier la lance/);
+ c.extrication.ordered=true;assert.doesNotMatch(panel(),/data-agres="extricate"/);
+ assert.equal(setFireProtection(e,c,false),true);assert.equal(nozzleCount(e),0);
+ assert.doesNotMatch(agresPanel({agresChoice:'FPTSR'},{...e,lightPump:true},c,[e]),/Désincarcération/,'FPTL : pas de matériel de désincarcération');
+ assert.equal(setFireProtection(e,{...c,type:'SUAP'},true),false);}
+console.log('PASS FPTSR sur accident : protection incendie et désincarcération');

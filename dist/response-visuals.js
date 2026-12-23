@@ -3,7 +3,7 @@ import {inRiver} from './river-layout.js';
 import {suspendHiddenTransforms} from './batching.js';
 import {updateEquipmentLockers,createCarryTool,prepareCrew} from './equipment-maneuvers.js';
 import {applyEngineInsignia} from './crew-insignia.js';
-import {nozzleLimit,nozzleCount,equipmentBusy,staffedHoses,hoseFlowing} from './hydraulics.js';
+import {protectsAccident,nozzleLimit,nozzleCount,equipmentBusy,staffedHoses,hoseFlowing} from './hydraulics.js';
 import {disposeObject} from './dispose.js';
 import {updateWalkingPatient} from './walking-patient.js';
 import {updateLoading} from './ambulance-loading.js';
@@ -56,7 +56,7 @@ export function responseVisuals(world,engines){
   for(const e of engines){
    const {g,lines,stretcher,team,kit,carry}=records.get(e),c=calls.get(e.call);const preparation=updateEquipmentLockers(e,c,t,state.minute);if(carry)carry.visible=false;
    g.visible=['scene','reconditioning','hospital'].includes(e.status)&&!e.hospitalAway;if(!g.visible){updateLoading(e,stretcher,team,end,state.minute);continue;}
-   if(c?.fireTarget||c?.scene==='fuel')e.hoseTarget=(e.protectNeighbor&&c.neighborTarget||c.fireTarget||c.actionPoint||c.target).slice();
+   if(c?.fireTarget||c?.scene==='fuel'||protectsAccident(e,c))e.hoseTarget=(e.protectNeighbor&&c.neighborTarget||c.fireTarget||c.actionPoint||c.target).slice();
    const visibleHoses=(e.hoses||[]).filter(h=>h.progress>0),count=e.status==='hospital'?0:visibleHoses.length;
    const onsite=e.status==='scene'&&c&&!['VLCG','VLCS'].includes(e.kind),recon=onsite&&!c.reconComplete,rescuing=onsite&&c.complication?.status==='active'&&c.complication.unitId===e.id,medical=onsite&&['VSAV','VTU','VLI','SAMU'].includes(e.kind)&&!!c.victimCount&&!(e.firstAid&&(nozzleCount(e)||e.hydrant||equipmentBusy(e))),diverse=onsite&&(c.type==='OD'||c.inspection&&c.fireConfirmed!==true);
    start.copy(e.model.position);end.set(c?.actionPoint?.[0]??(c?.target?.[0]??start.x)+4,0,c?.actionPoint?.[1]??(c?.target?.[1]??start.z)-5);

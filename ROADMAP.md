@@ -729,3 +729,12 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Boîtier : Bleus, Sirène et Appel allumés deviennent des touches pleines, comme de grosses LED. Même rendu en vue cabine.
 - Bouton « Commandes de l’engin » retiré de la tablette : le panneau de commande s’ouvre à la montée dans l’engin, et depuis la fiche du joueur en haut de l’écran.
 - Onglet Action : monter dans l’engin et en descendre, à la place du bandeau de la tablette. Un « ! » signale que l’engin attend son chef d’agrès, ou qu’il est arrivé sur les lieux.
+
+## FPTSR sur accident v236 — 23 décembre 2026
+
+- Tablette du chef d’agrès, accident de la route : étapes « Protection incendie » (une lance établie, fermée, près des véhicules) et « Désincarcération » quand une victime est coincée.
+- Mât d’éclairage du FPT : noir, placé à l’arrière de l’engin, avec un gyrophare bleu au sommet, allumé avec les bleus de l’engin.
+- Boîtier de commande : écran de destination et distance retirés ; restent les touches de placement et de retour.
+- Marchepied de cabine des camions : il ne rentre plus dans la roue avant ni dans son garde-boue.
+- « Prochain départ » ne fige plus le jeu : l’appel suivant qui convient à l’engin du joueur est avancé et arrive tout de suite, au lieu de calculer des heures de garde d’un bloc.
+- Ouverture de porte : plus de message radio (« Ouverture engagée », « Accès ouvert ») ; l’information reste dans la main courante.

@@ -118,7 +118,8 @@ export function incidentVehicleActions(e,{incident,engines=[],supply=null,lakeSu
 }
 
 export function vehicleNavigation(e,returnLabel='Retour au CIS',incident=null,placing=false){
- return `<span class="vehicleNav">${incident!==null?placementKeys(e,incident,placing):''}${e.kind==='SAMU'?'':key({action:'data-cis',icon:'station',label:aerialReturnError(e)||returnLabel,disabled:['ready','hospital','transport','reconditioning','returning'].includes(e.status)||!!aerialReturnError(e)})}</span>`;
+ if(e.kind==='SAMU')return '';
+ return `<span class="vehicleNav">${incident!==null?placementKeys(e,incident,placing):''}${key({action:'data-cis',icon:'station',label:aerialReturnError(e)||returnLabel,disabled:['ready','hospital','transport','reconditioning','returning'].includes(e.status)||!!aerialReturnError(e)})}</span>`;
 }
 // Placement sur les lieux, dans la gestion de l'engin : emplacements proposés ou position choisie sur la carte.
 export function placementKeys(e,incident,placing=false){
