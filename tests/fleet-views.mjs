@@ -22,10 +22,15 @@ const clickBac=()=>$('fleet').onclick({target:{closest:selector=>selector==='[da
 const call={id:77,type:'SUAP',name:'Rixe',requires:'VSAV',at:state.minute,status:'waiting',progress:0,radio:[]};state.calls.push(call);onCall(call);selectIncident(call.id);$('viewPolice').onclick();
 assert.match(fleet(),/Mobiliser · I77/);assert(!/data-police-force="BAC"[^>]*disabled/.test(fleet()));
 clickBac();const bac=police.units.find(v=>v.force==='BAC');assert.equal(bac?.call,call.id,'BAC is mobilised on the selected call');assert.match(fleet(),/data-police-unit="BAC 1"/);assert.match(fleet(),/Déjà engagée/);
-// La Gendarmerie se mobilise de la même façon et vient de sa brigade, pas du commissariat.
-assert.match(fleet(),/data-police-force="GN"/);$('fleet').onclick({target:{closest:selector=>selector==='[data-police-force]'?{dataset:{policeForce:'GN'}}:null}});
-const gn=police.units.find(v=>v.force==='GN');assert.equal(gn?.id,'GN 1');assert.equal(gn.call,call.id);assert.match(fleet(),/data-police-unit="GN 1"/);assert.match(police.request(state,call,'GN').error,/déjà engagée/);
+// En ville, seule la police est compétente : pas de gendarmerie proposée ni demandable.
+assert(!/data-police-force="GN"/.test(fleet()),'Pas de GN en ville');assert.match(police.request(state,call,'GN').error,/zone police/);
 state.calls.splice(state.calls.indexOf(call),1);
+// Sur la voie rapide, hors ville, la gendarmerie se mobilise depuis sa brigade et la BAC n'est plus proposée.
+const rural={id:78,type:'AVP',name:'Collision sur la voie rapide',requires:'VSR',target:[200,-220],at:state.minute,status:'waiting',progress:0,radio:[]};state.calls.push(rural);onCall(rural);selectIncident(rural.id);$('viewPolice').onclick();
+assert(!/data-police-force="BAC"/.test(fleet()),'Pas de BAC hors ville');assert.match(police.request(state,rural,'PN').error,/zone gendarmerie/);
+assert.match(fleet(),/data-police-force="GN"/);$('fleet').onclick({target:{closest:selector=>selector==='[data-police-force]'?{dataset:{policeForce:'GN'}}:null}});
+const gn=police.units.find(v=>v.force==='GN');assert.equal(gn?.id,'GN 1');assert.equal(gn.call,rural.id);assert.match(fleet(),/data-police-unit="GN 1"/);assert.match(police.request(state,rural,'GN').error,/déjà engagée/);
+state.calls.splice(state.calls.indexOf(rural),1);
 assert.equal(roleRefusal({role:'caserne'},{closest:selector=>selector.includes('[data-police-force]')?{}:null}),'La salle coordonne la police et les équipes spécialisées.');
 
 $('garageSouth').onclick();

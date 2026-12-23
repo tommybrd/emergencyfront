@@ -3,7 +3,7 @@ import {applyServiceSignals} from './service-signals.js';
 import * as T from 'three';
 import {vehicle,person,box,sign} from './models.js';
 import {scenicLivery} from './scenic.js';
-import {roads,streetRoute,block} from './roads.js';
+import {roads,streetRoute,block,nearestRoad} from './roads.js';
 import {smoothRoute} from './route3d.js';
 import {reserveParking} from './parking.js';
 import {clearMove,clearPlacement} from './vehicle-spacing.js';
@@ -13,9 +13,20 @@ export const FORCES={
  PM:{label:'Police municipale',role:'Circulation, stationnement, périmètre simple',color:'#f1f3f4',ink:'#1f3f7a',text:'POLICE MUNICIPALE',mark:'POLICE',band:'#1f4f9c',bandInk:'#ffffff',stripe:'#e2c12d',uniform:'#1f3a66'},
  PN:{label:'Police nationale',role:'Sécurisation, réquisitions, constatations',color:'#aab1b8',ink:'#27313b',text:'POLICE',mark:'POLICE',band:'#1d3f8f',bandInk:'#ffffff',stripe:'#c8283a',swoosh:true,uniform:'#263d54'},
  BAC:{label:'Brigade anti-criminalité',role:'Violences urbaines, protection des secours',color:'#30353a',unmarked:true,uniform:'#2b2f33'},
- GN:{label:'Gendarmerie nationale',role:'Renfort extérieur, venu de sa brigade hors de la ville',color:'#23407a',ink:'#f2f4f6',text:'GENDARMERIE',mark:'GENDARMERIE',band:'#f2f4f6',bandInk:'#23407a',stripe:'#c8283a',uniform:'#22304a',base:'de la brigade'}
+ GN:{label:'Gendarmerie nationale',role:'Hors de la ville : forêt, lac et voie rapide',color:'#23407a',ink:'#f2f4f6',text:'GENDARMERIE',mark:'GENDARMERIE',band:'#f2f4f6',bandInk:'#23407a',stripe:'#c8283a',uniform:'#22304a',base:'de la brigade'}
 };
 // Police municipale en journée seulement ; la BAC tourne surtout la nuit ; chaque unité déjà engagée allonge le délai.
+// Compétence territoriale : la police (PM, PN, BAC) en ville, la gendarmerie seule en forêt et sur la voie rapide.
+export const CITY_FORCES=['PM','PN','BAC'],RURAL_FORCES=['GN'];
+export function policeArea(c){
+ if(!c)return 'city';
+ if(c.forestFire||c.scene==='forest'||['forest','express'].includes(c.setting))return 'rural';
+ // Bâtiments, plage, stade : toujours dans la ville. Sur la route, la voie rapide et les pistes sont hors ville.
+ if(c.site&&c.site.kind!=='road'&&!c.waterRescue)return 'city';
+ const t=c.target;if(!t)return 'city';
+ const n=nearestRoad(t);return n&&(n.road.trail||n.road.express)?'rural':'city';
+}
+export const areaForces=c=>policeArea(c)==='rural'?RURAL_FORCES:CITY_FORCES;
 export function concoursDelay(force,minute,busy=0){
  const h=((minute/60)%24+24)%24,night=h<7||h>=21;
  if(force==='PM'&&night)return null;
@@ -63,10 +74,13 @@ export function createPolice(world,{advance,actors,release}){
  function update(s,dt){
   // Pas de patrouille sur les feux de forêt : la piste unique doit rester libre pour les CCF (noria, relève).
    const needsPolice=c=>['AVP','INC'].includes(c.type)&&c.status!=='closed'&&c.siteCompletedAt==null&&c.scene!=='forest'&&!c.forestFire;
+  // Hors de la ville, la patrouille PN ne sort pas : la brigade de gendarmerie est engagée à la place.
+  const rural=c=>policeArea(c)==='rural';
   // Reinforcements cover simultaneous incidents; reuse the pool on later calls.
   // Chef de salle : aucune patrouille ne s'engage seule, le joueur demande chaque force depuis la fiche.
   const manual=s.role==='salle';
-  const uncovered=manual?[]:s.calls.filter(c=>needsPolice(c)&&!units.some(v=>v.call===c.id));
+  if(!manual)for(const c of s.calls)if(needsPolice(c)&&rural(c)&&!units.some(v=>v.call===c.id))request(s,c,'GN');
+  const uncovered=manual?[]:s.calls.filter(c=>needsPolice(c)&&!rural(c)&&!units.some(v=>v.call===c.id));
   const available=units.filter(v=>v.force==='PN'&&!v.retired).filter(v=>!v.call||!s.calls.some(c=>c.id===v.call&&needsPolice(c))).length;
   for(let i=available;i<uncovered.length;i++){addPatrol();const v=units.at(-1);v.model.visible=false;v.respawnAt=s.minute;}
 
@@ -76,7 +90,7 @@ export function createPolice(world,{advance,actors,release}){
    const current=s.calls.find(c=>c.id===v.call);
    for(const p of v.officers)setHighVisibility(p,current?.type==='AVP'&&v.status==='scene');if(v.status==='scene'&&v.model.visible!==false){const blocked=actors().some(e=>e!==v&&e.path?.length&&e.model.position.distanceTo(v.model.position)<14&&!clearMove(e.model,e.path[Math.min(e.segment,e.path.length-1)][0],e.path[Math.min(e.segment,e.path.length-1)][1],e.model.rotation.y,[v.model]));v.blockingTime=blocked?(v.blockingTime||0)+dt:0;if(v.blockingTime>3){release(v);v.model.visible=false;v.officers.forEach(p=>p.visible=false);v.path=null;v.respawnAt=s.minute+10;v.blockingTime=0;if(current)current.policeStatus='Repositionnement';}}
    if(v.call&&(!current||current.status==='closed'||current.siteCompletedAt!=null)){release(v);if(v.requested){v.call=null;v.officers.forEach(p=>p.visible=false);if(v.model.visible===false){v.retired=true;v.path=null;continue;}v.status='returning';v.parking=null;route(v,station.spawn);continue;}v.call=null;v.parking=null;v.status='patrol';v.path=null;v.officers.forEach(p=>p.visible=false);}
-   const c=!manual&&v.force==='PN'&&!v.requested&&!v.call&&s.calls.find(c=>needsPolice(c)&&!units.some(o=>o.call===c.id));
+   const c=!manual&&v.force==='PN'&&!v.requested&&!v.call&&s.calls.find(c=>needsPolice(c)&&!rural(c)&&!units.some(o=>o.call===c.id));
    if(c){v.call=c.id;v.status='enroute';v.stall=0;const parking=reserveParking(v,c,actors());route(v,parking.target,parking);c.policeStatus='En route';}
    // Chef de salle : rien ne part seul, les deux unités nationales restent garées sur le parvis du commissariat.
    if(manual&&v.force==='PN'&&!v.requested&&!v.call&&(v.status==='patrol'||v.parked)){
@@ -96,7 +110,9 @@ export function createPolice(world,{advance,actors,release}){
  function setForceStatus(c,v,status){c.policeForces={...(c.policeForces||{}),[v.force]:status};}
  // Demande de concours depuis la fiche : une unité dédiée part d'un point de patrouille après le délai annoncé.
  function request(s,c,force,{opj=false}={}){
-  const info=FORCES[force];if(!info||!c||c.status==='closed'||c.siteCompletedAt!=null)return {error:'Intervention terminée.'};
+  if(!FORCES[force]||!c||c.status==='closed'||c.siteCompletedAt!=null)return {error:'Intervention terminée.'};
+  if(!areaForces(c).includes(force)){if(opj&&policeArea(c)==='rural')force='GN';else return {error:policeArea(c)==='rural'?'Hors de la ville : zone gendarmerie · demandez la GN.':'En ville : zone police · demandez PM, PN ou BAC.'};}
+  const info=FORCES[force];
   if(!opj&&units.some(v=>!v.retired&&!v.opj&&v.call===c.id&&v.force===force))return {error:`${info.label} déjà engagée sur l’intervention n°${c.id}.`};
   const delay=concoursDelay(force,s.minute,units.filter(v=>!v.retired&&v.force===force&&v.call).length);
   if(delay==null)return {error:'Police municipale indisponible la nuit · demandez la Police nationale.'};

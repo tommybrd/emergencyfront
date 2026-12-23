@@ -38,7 +38,7 @@ import {takeResume,restoreGuard,saveGuard,readGuard,requestResume} from './guard
 import {beginStationRefill,tickStationRefill,stationRefillStatus,updateStationRefillVisual} from './station-refill.js';
 import {createNoria,noriaStatus} from './noria.js';
 import {fireResistance,smallFireProgress} from './fire-status.js';
-import {createPolice,FORCES as POLICE_FORCES,concoursDelay,policeBeacons} from './police.js';
+import {createPolice,FORCES as POLICE_FORCES,concoursDelay,policeBeacons,areaForces,policeArea} from './police.js';
 import {tickMaintenance} from './fleet-maintenance.js';
 import {daySummary} from './day-summary.js';
 import {configureCrew} from './crew-config.js';
@@ -677,11 +677,11 @@ function openCodis(){
  clearInterval(codisTimer);codisTimer=setInterval(body,1000);codisTimer.unref?.();
  $('modal').addEventListener('close',()=>{clearInterval(codisTimer);codisTimer=null;$('modalContent').classList.remove('codisModal');},{once:true});
 }
-// Forces de l'ordre : patrouille PN automatique sur accidents et feux, concours PM, PN ou BAC à la demande.
+// Forces de l'ordre : patrouille PN automatique en ville, brigade de gendarmerie hors ville ; concours selon la zone (PM, PN, BAC en ville, GN hors ville).
 function policePanel(c){
  if(c.prevention||c.siteCompletedAt!=null||c.status==='closed'||state.ended)return '';
  const forces=c.policeForces||{};
- return `<div class="policePanel"><div class="meansLabel">FORCES DE L’ORDRE${c.policeStatus?` <span>Patrouille PN · ${escapeHtml(c.policeStatus)}</span>`:''}</div>${accidentPoliceStatus(c)?`<p class="securityStatus" role="status">${escapeHtml(accidentPoliceStatus(c))}</p>`:''}${c.security?`<p class="securityStatus ${c.security.secured?'secured':''}" role="status">${escapeHtml(securityStatus(c))}</p>`:''}<div class="policeButtons">${Object.entries(POLICE_FORCES).map(([key,f])=>{const delay=concoursDelay(key,state.minute);return `<button data-police="${key}" title="${escapeHtml(f.label)} · ${escapeHtml(f.role)}"${forces[key]||delay==null?' disabled':''}><b>${key}</b><span>${escapeHtml(forces[key]||(delay==null?'Indisponible la nuit':`Demander · ~${delay} min`))}</span></button>`;}).join('')}</div></div>`;
+ return `<div class="policePanel"><div class="meansLabel">FORCES DE L’ORDRE${policeArea(c)==='rural'?' <span>Zone gendarmerie · hors ville</span>':''}${c.policeStatus?` <span>Patrouille PN · ${escapeHtml(c.policeStatus)}</span>`:''}</div>${accidentPoliceStatus(c)?`<p class="securityStatus" role="status">${escapeHtml(accidentPoliceStatus(c))}</p>`:''}${c.security?`<p class="securityStatus ${c.security.secured?'secured':''}" role="status">${escapeHtml(securityStatus(c))}</p>`:''}<div class="policeButtons">${Object.entries(POLICE_FORCES).filter(([key])=>areaForces(c).includes(key)).map(([key,f])=>{const delay=concoursDelay(key,state.minute);return `<button data-police="${key}" title="${escapeHtml(f.label)} · ${escapeHtml(f.role)}"${forces[key]||delay==null?' disabled':''}><b>${key}</b><span>${escapeHtml(forces[key]||(delay==null?'Indisponible la nuit':`Demander · ~${delay} min`))}</span></button>`;}).join('')}</div></div>`;
 }
 // Choix du centre : grouper deux victimes légères pour économiser un VSAV.
 function groupTransportPanel(c){return canGroupTransport(c)?`<div class="policePanel"><button data-group-transport aria-pressed="${!!c.groupTransport}">${c.groupTransport?'✓ Transport groupé décidé':'Grouper deux victimes légères dans un VSAV'}</button></div>`:'';}
@@ -733,7 +733,7 @@ function applyRoleView(starting=false){
 function playerDeparture(c){return planDeparture(c,engines,state,missingKinds(c,engines));}
 function policeReserve(){
  const c=callNow(),open=c&&c.status!=='closed'&&c.siteCompletedAt==null;
- return ['BAC','GN'].map(force=>({force,delay:concoursDelay(force,state.minute,police.units.filter(v=>!v.retired&&v.force===force&&v.call).length),target:open?c.id:null,engaged:open&&police.units.some(v=>!v.retired&&!v.opj&&v.call===c.id&&v.force===force),locked:!handles(state,'police')}));
+ return ['BAC','GN'].filter(force=>!open||areaForces(c).includes(force)).map(force=>({force,delay:concoursDelay(force,state.minute,police.units.filter(v=>!v.retired&&v.force===force&&v.call).length),target:open?c.id:null,engaged:open&&police.units.some(v=>!v.retired&&!v.opj&&v.call===c.id&&v.force===force),locked:!handles(state,'police')}));
 }
 function myEngine(){return engines.find(e=>e.id===state.playerEngine)||null;}
 function agresAction(action){

@@ -650,3 +650,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Tournée de contrôle des poteaux et autres missions non urgentes (prévention, dispositif de surveillance) : l’engin part et roule sans gyrophares ni 2 tons jusqu’au secteur. Un engin rappelé sur un départ urgent rallume toujours ses bleus.
 - Point de situation : dès qu’un VLCG (ou le PC, le VLCS) est sur les lieux, c’est le chef de groupe qui annonce « Moyens suffisants » ou « Renfort nécessaire », plus le FPTSR. Seul sur place, le chef d’agrès du premier engin garde la parole.
+
+## Police en ville, gendarmerie hors ville v228 — 23 décembre 2026
+
+- Forces de l’ordre selon la zone : en ville, la fiche ne propose que la police (PM, PN, BAC) ; en forêt, au lac et sur la voie rapide, seule la gendarmerie (GN) est proposée, avec la mention « Zone gendarmerie · hors ville ».
+- Hors ville, la patrouille PN ne part plus d’elle-même : la brigade de gendarmerie est engagée à la place. La réserve du commissariat suit la même règle.

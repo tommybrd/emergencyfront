@@ -30,4 +30,10 @@ assert(game.police.units.filter(v=>v.force==='PN'&&!v.retired).length>=2);
 // Night: municipal police cannot be requested.
 const n={id:61,type:'AVP',name:'Collision entre deux voitures',setting:'road',at:game.state.minute,status:'waiting',duration:10000,progress:0,allowComplications:false};game.state.minute=23*60;game.state.calls.push(n);game.onCall(n);
 assert.match(game.police.request(game.state,n,'PM').error,/indisponible la nuit/);
+// Compétence territoriale : police en ville, gendarmerie seule sur la voie rapide et en forêt.
+{const {policeArea,areaForces}=await import('../dist/police.js');
+assert.equal(policeArea({type:'SUAP',site:{kind:'building'},target:[70,-25]}),'city');assert.deepEqual(areaForces({forestFire:true}),['GN']);assert.equal(policeArea({type:'AVP',target:[200,-220]}),'rural');assert.equal(policeArea({type:'AVP',target:[140,0]}),'city');
+const r={id:62,type:'AVP',name:'Collision sur la voie rapide',target:[200,-220],at:game.state.minute,status:'waiting',duration:10000,progress:0,allowComplications:false};game.state.minute=14*60;game.state.calls.push(r);game.onCall(r);game.tickEngines(.25);
+const onR=game.police.units.filter(v=>!v.retired&&v.call===r.id);assert(onR.length&&onR.every(v=>v.force==='GN'),'Hors ville : la brigade de gendarmerie part, pas la patrouille PN');
+assert.match(game.police.request(game.state,r,'BAC').error,/zone gendarmerie/);r.status='closed';game.tickEngines(.25);}
 console.log('PASS forces de l’ordre : PM, PN et BAC distinctes, concours depuis la fiche, délais selon l’heure et la charge, retrait après l’intervention');
