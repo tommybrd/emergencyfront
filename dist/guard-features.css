@@ -150,7 +150,7 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 #driverView .cabCommands{grid-template-columns:repeat(3,minmax(0,1fr))}
 #driverView .cabCommands .cabEyebrow{grid-column:1/-1}
 #driverView .driverDash button{padding:5px 6px;font-size:11px}
-/* Boîtier de commande embarqué (v232) : tout noir, boutons ronds rétroéclairés, écran destination en tête, bandeau LED rouge. */
+/* Boîtier de commande embarqué (v232) : tout noir, boutons ronds rétroéclairés. */
 .vehicleConsole .signalController{background:linear-gradient(160deg,#30363a 0%,#14181b 38%,#0b0e10 100%);border:1px solid #050607;border-radius:22px;padding:9px;box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 4px #000a,0 6px 14px #0007}
 .vehicleConsole .signalController .caseScrew{display:none}
 .vehicleConsole .signalScreen{display:flex;flex-direction:column;background:linear-gradient(#262c30,#1a1f22);border:1px solid #06080a;border-radius:14px;padding:9px;box-shadow:inset 0 1px 0 #ffffff14}
@@ -173,10 +173,6 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 .vehicleConsole .signalController .consoleButtons .blueKey[aria-pressed=true]{--glow:#1668f5;--core:#5fa8ff;--deep:#0a3aa8;--rim:#7db8ff}
 .vehicleConsole .signalController .consoleButtons .hornKey[aria-pressed=true]{--glow:#f59a1b;--core:#ffc761;--deep:#b56206;--rim:#ffd88f;color:#1d1204}
 .vehicleConsole .signalController .consoleButtons .momentaryKey[aria-pressed=true]{--glow:#d92525;--core:#ff6d63;--deep:#8d0f12;--rim:#ff9c95}
-/* Bandeau LED rouge en bas de façade : l'état de la signalisation. */
-.vehicleConsole .signalScreen .controllerStatus{order:9;margin-top:9px;padding:5px 10px;border-radius:5px;background:linear-gradient(#5a0d12,#300609);border:1px solid #1a0204;box-shadow:inset 0 1px 3px #000c;color:#ffc4c4;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.04em}
-.vehicleConsole .signalScreen .controllerStatus b{color:#ff8080}
-.vehicleConsole .signalScreen .controllerLed{background:#5c1015}.vehicleConsole .signalScreen .controllerLed.lit{background:#ff3b3b;box-shadow:0 0 6px #ff2a2a}
 .vehicleConsole .signalScreen .controllerLabel{color:#a9b8b4;font-weight:700}
 /* Balisage et volume du deux-tons : petites touches noires à liseré lumineux. */
 .vehicleConsole .signalController .amberModes .signalKey,.vehicleConsole .signalController .amberModes button{width:auto;height:auto;min-height:30px;padding:4px;border-radius:14px;font-size:10px}

@@ -712,3 +712,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Marchepied de cabine des camions : il ne rentre plus dans la roue avant ni dans son garde-boue.
 - « Prochain départ » ne fige plus le jeu : l’appel suivant qui convient à l’engin du joueur est avancé et arrive tout de suite, au lieu de calculer des heures de garde d’un bloc.
 - Ouverture de porte : plus de message radio (« Ouverture engagée », « Accès ouvert ») ; l’information reste dans la main courante.
+
+## Boîtier sans bandeau v237 — 23 décembre 2026
+
+- Bandeau « SIGNALISATION · BLEUS ACTIFS » retiré : les touches allumées donnent déjà l’état.
