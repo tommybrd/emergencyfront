@@ -750,3 +750,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Onglet Radio : tous les messages en attente sont empilés, chacun avec son bouton « Transmettre ».
 - Renfort « FPT ou FPTL » : accepté sur toute intervention, y compris un secours à personne ; il était refusé avant.
 - Radio du chef d’agrès : les gestes courants (établissement de lance, nacelle, placement, mousse, ventilation, escorte) vont dans la main courante ; restent à transmettre les bilans, victimes, renforts et fins d’intervention.
+
+## Tablette v239 — 23 décembre 2026
+
+- Onglets de la tablette (Intervention, Ticket, Bilan, Moyens) placés en haut, sous la barre bleue.

@@ -90,10 +90,10 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 #rolePanel .tabletTag{padding:1px 6px;border-radius:4px;background:#4fa3e0;color:#08213d}
 #rolePanel .tabletScreen{flex:1;min-height:0;overflow:auto}
 #rolePanel .tabletScreen>*{padding:10px 14px}#rolePanel .tabletScreen>*+*{border-top:1px solid #ffffff14}
-#rolePanel .tabletTabs{display:grid;grid-template-columns:repeat(4,1fr);background:#0b1418;border-top:1px solid #ffffff1a}
+#rolePanel .tabletTabs{display:grid;grid-template-columns:repeat(4,1fr);flex:none;background:#0b1418;border-bottom:1px solid #ffffff1a}
 #rolePanel .tabletTabs button{display:grid;justify-items:center;gap:1px;padding:6px 2px;border:0;border-radius:0;background:none;color:#9eafb0;font-size:11px}
 #rolePanel .tabletTabs button i{font-style:normal;font-size:15px;line-height:1}
-#rolePanel .tabletTabs button[aria-pressed="true"]{color:#fff;background:#1d4f91}
+#rolePanel .tabletTabs button[aria-pressed="true"]{color:#fff;background:#16324f;box-shadow:inset 0 -2px #6fa8ee}
 .tabletSheet h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#8fc2ff}
 .tabletRow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #ffffff14;font-size:13px}
 .tabletRow span{color:#9eafb0}.tabletRow b{text-align:right}

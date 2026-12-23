@@ -101,7 +101,7 @@ export function agresPanel(s,e,c,engines,options={}){
  if(tab!=='actions')screen=head+options.tabs[tab];
  const bar=`<div class="tabletBar"><span>TABLETTE CA · SDIS 41</span><span>${e?`<b class="tabletTag">${escapeHtml(e.id)}</b>`:''}${options.clock?` ${escapeHtml(options.clock)}`:''}</span></div>`;
  const nav=c?`<nav class="tabletTabs" aria-label="Onglets de la tablette">${TABS.map(([id,icon,label])=>`<button data-agres-tab="${id}" aria-pressed="${id===tab}"><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>`:'';
- return bar+`<div class="tabletScreen">${screen}</div>`+nav;
+ return bar+nav+`<div class="tabletScreen">${screen}</div>`;
 }
 
 // Gestes courants de l'engin : notés dans la main courante, jamais proposés à la radio.
