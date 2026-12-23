@@ -26,6 +26,11 @@ state.calls.push(c);game.onCall(c);state.freeStaff=14;game.dispatchUnits([own.id
 for(let i=0;i<400;i++)game.advanceSimulation(.25);
 assert.equal(own.status,'departing','Pas de départ sans le chef d’agrès');assert.match(own.controlWaiting||'',/chef d’agrès/);
 renderRolePanel();assert.match(document.getElementById('rolePanel').innerHTML,/data-agres="board"/,'Bouton « Monter dans l’engin »');
+// L'équipage compte trois personnes, joueur compris : jamais un quatrième équipier ni un double du chef.
+const world=own.model.parent,drawn=()=>{const found=[];const walk=o=>{if(!o.visible)return;if(own.crewIds.includes(o.userData.personId)){found.push(o.userData.personId);return;}o.children.forEach(walk);};walk(world);return found;};
+const crewCheck=when=>{const ids=drawn();assert.equal(new Set(ids).size,ids.length,when+' : aucun équipier en double ('+ids+')');assert(ids.length<=own.size,when+' : '+ids.length+' équipiers affichés pour '+own.size);return ids.length;};
+assert.equal(own.crewIds.length,3);
+{const alertAt=own.alertAt,longest=Math.max(...own.boarding.map(b=>b.duration)),paused=state.paused,minute=state.minute;state.paused=true;for(const f of[.1,.4,.7,.95]){state.minute=alertAt+longest*f;frames(2);crewCheck('Embarquement '+f);}state.minute=minute;state.paused=paused;}
 agresAction('board');frames(400,()=>!!agresBody().aboard);
 assert.equal(agresBody().aboard,own.id,'Le personnage rejoint la portière et monte');assert.equal(agresBody().visible,false,'Dans la cabine, il disparaît');
 for(let i=0;i<4000&&own.status!=='scene';i++)game.advanceSimulation(.25);
@@ -33,6 +38,11 @@ assert.equal(own.status,'scene','L’engin part puis arrive sur les lieux');asse
 renderRolePanel();assert.match(document.getElementById('rolePanel').innerHTML,/data-agres="alight"/,'Bouton « Descendre de l’engin »');
 agresAction('alight');frames(1);
 assert.equal(agresBody().aboard,null);assert.equal(agresBody().visible,true);const door=cabDoor(own);assert(Math.hypot(agresBody().position[0]-door[0],agresBody().position[1]-door[1])<.3,'Il descend par la portière');
+// Brancardage puis accueil à l'hôpital, joueur à pied : trois personnes au total.
+{const saved={patientAssigned:own.patientAssigned,patientProgress:own.patientProgress,status:own.status,transportAt:own.transportAt,hospitalArrivedAt:own.hospitalArrivedAt},paused=state.paused;state.paused=true;own.patientAssigned=true;
+ for(const p of[.55,.7,.85]){own.patientProgress=p;frames(2);assert.equal(crewCheck('Brancardage '+p),3);}
+ own.status='hospital';own.hospitalArrivedAt=state.minute-5;own.transportAt=state.minute+10;frames(2);assert.equal(crewCheck('Hôpital'),3);
+ Object.assign(own,saved);state.paused=paused;frames(2);}
 // Retour : l'engin ne repart pas sans lui.
 const at=own.model.position.clone();game.returnEngine(own);for(let i=0;i<200;i++)game.advanceSimulation(.25);
 // Un appel spontané peut réengager l'engin pendant le retour : dans les deux cas il attend son chef.

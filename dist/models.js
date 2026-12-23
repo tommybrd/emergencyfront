@@ -271,7 +271,7 @@ function cellAmbulance(parent,options={}){
   const x=side*1.042;
   panel(g,[[x,1.57,2.27],[side*.947,2.45,1.51],[side*.947,2.45,.81],[x,1.57,.81]],glass).name='Vitre cabine';
   box(g,.03,.94,.025,'#8b2429',x,1.31,.72);box(g,.055,.06,.27,black,x+side*.02,1.48,.73).name='Poignée cabine';
-  box(g,.15,.25,.3,black,side*1.16,1.86,2.08);box(g,.11,.07,.3,black,side*1.08,1.68,1.95);
+  vanMirror(g,side,1.045,1.64,2.02);
   // Encadrement de cellule continu et protections qui suivent la carrosserie.
   box(g,.03,.055,3.57,yellow,side*1.115,2.7,-1.18);
   for(const [z,span] of [[-2.88,.37],[-.44,2.02]])box(g,.03,.055,span,yellow,side*1.115,.9,z);
@@ -373,6 +373,21 @@ function fptsrSignals(g,front,back,round=false){
  const rearAmber=Array.from({length:8},(_,i)=>box(g,.215,.15,.05,new T.MeshStandardMaterial({color:'#ce8b20',emissive:'#ff9b12',emissiveIntensity:.03,roughness:.22}),-.91+i*.26,2.83,back-.25));
  for(const part of g.children.slice(amberStart))part.userData.amberPart=true;
  return{frontBlue,rearBlue,rearAmber,blueParts};
+}
+// Rétroviseur de fourgon (Renault Master) : pied fixé à la portière, coque haute aux angles arrondis,
+// clignotant sur la tranche, grande glace et miroir grand angle tournés vers l'arrière.
+export function vanMirror(g,side,x,y,z){
+ const rig=new T.Group();rig.name='Rétroviseur fourgon';rig.position.set(side*x,y,z);g.add(rig);
+ box(rig,.05,.15,.22,'#14181b',side*.015,0,0).name='Embase de rétroviseur';
+ const arm=box(rig,.22,.075,.11,'#1a1f22',side*.1,.045,-.01);arm.rotation.z=side*.32;
+ const head=new T.Group();head.position.set(side*.25,.25,-.03);head.rotation.y=side*.14;rig.add(head);
+ const w=.085,h=.17,r=.06,shape=new T.Shape();
+ shape.moveTo(-w+r,-h);shape.lineTo(w-r,-h);shape.quadraticCurveTo(w,-h,w,-h+r);shape.lineTo(w,h-r);shape.quadraticCurveTo(w,h,w-r,h);shape.lineTo(-w+r,h);shape.quadraticCurveTo(-w,h,-w,h-r);shape.lineTo(-w,-h+r);shape.quadraticCurveTo(-w,-h,-w+r,-h);
+ const geometry=new T.ExtrudeGeometry(shape,{depth:.05,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.035,bevelThickness:.05,curveSegments:5});geometry.translate(0,0,-.025);
+ const housing=new T.Mesh(geometry,mat('#1d2326',.45,.15));housing.castShadow=true;housing.name='Coque rétroviseur';head.add(housing);
+ box(head,.018,.13,.05,mat('#e08a1e',.3,.1),side*.116,.03,.01).name='Répétiteur de clignotant';
+ box(head,.175,.215,.012,mat('#b1c4c9',.12,.85),0,.055,-.078).name='Glace orientée vers l’arrière';
+ box(head,.175,.1,.012,mat('#9aafb5',.18,.75),0,-.12,-.078).name='Miroir grand angle';
 }
 function truckMirror(g,side,front,raise){
  const rig=new T.Group();rig.name='Rétroviseur poids lourd';rig.position.set(side*1.4,2.61+raise,front-.22);g.add(rig);

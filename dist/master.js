@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {box,cylinder,sign,mat,reflectiveBands,utilityRear} from './models.js';
+import {box,cylinder,sign,mat,reflectiveBands,utilityRear,vanMirror} from './models.js';
 // VTU sur Renault Master III restylé (L2H2), d'après la photo fournie par le joueur.
 // Repère du véhicule : avant vers +z, sol à y=0, flanc gauche en x>0.
 const L=5.55,front=L/2,back=-L/2,w=1.0,axleY=.36,tyreR=.36,opening=.47,sill=.45,axles=[1.83,-1.85];
@@ -59,8 +59,7 @@ export function masterModel(parent,color=red){
   strip(g,x+side*.004,[[[.9,2.27],[.9,2.35]],[[.94,2.27],[.94,2.35]]],yellow,'Liseré jaune haut');
   const title=sign(g,'SAPEURS-POMPIERS DE VALMONT',2.3,.2,x+side*.006,2.12,-.95,null,'#f2e63a');title.rotation.y=side*Math.PI/2;title.name='Inscription SAPEURS-POMPIERS';
   const num=sign(g,'18 · 112',.6,.15,x+side*.006,1.78,-2.25,null,'#f2e63a');num.rotation.y=side*Math.PI/2;
-  // Rétroviseurs à bras, coques noires.
-  box(g,.22,.05,.05,black,side*(w+.1),1.72,1.86);box(g,.09,.36,.2,black,side*(w+.23),1.72,1.84);box(g,.012,.3,.15,'#7d8c92',side*(w+.23),1.73,1.73);
+  vanMirror(g,side,w+.03,1.63,1.62);
  }
  hoodChevrons(g,hood);
  // Face avant : calandre noire, logo, optiques effilées à feux de jour en C, bouclier gris.

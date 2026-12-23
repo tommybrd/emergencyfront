@@ -673,3 +673,11 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Chef d’agrès : les flèches du clavier font marcher le personnage (relatif à la caméra, qui le suit) ; ZQSD reste réservé au déplacement de la carte. Le clic sur la carte fonctionne toujours.
 - Vue cabine : le tableau de bord (écran de mission, GPS, commandes) devient un bloc compact en bas à droite, la route reste dégagée.
+
+## Boîtier de commande embarqué v232 — 23 décembre 2026
+
+- Pupitre de signalisation redessiné comme un boîtier de commande de véhicule, design choisi par le joueur : tout noir, gros boutons ronds rétroéclairés (couronne bleue pour les bleus, orange pour la sirène, rouge pour l’appel), bandeau LED rouge pour l’état.
+- Destination intégrée au boîtier : écran en haut de la façade avec la distance et les icônes de suivi, de placement et de retour, à la place du grand encadré.
+- Vue cabine : les commandes reprennent la même façade.
+- VSAV et VTU : vrais rétroviseurs de fourgon (coque arrondie, pied sur la portière, clignotant, glace et miroir grand angle vers l’arrière).
+- Équipage : en chef d’agrès, le personnage du joueur compte dans l’équipage. Plus de quatrième équipier au VSAV à l’embarquement, au brancardage ou à l’hôpital, ni de second chef dehors sur incendie.
