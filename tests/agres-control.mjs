@@ -20,7 +20,7 @@ agresAction('walk');assert.equal(agresBody().walking,false);
 {const from=agresBody().position;game.agresKey('ArrowUp');frames(20);game.agresKey('ArrowUp',false);const to=agresBody().position,moved=Math.hypot(to[0]-from[0],to[1]-from[1]);
  assert(moved>3&&moved<6,'Flèche haut : le personnage marche (~5 m/s) : '+moved.toFixed(2));frames(5);const still=agresBody().position;assert(Math.hypot(still[0]-to[0],still[1]-to[1])<.01,'Touche relâchée : il s’arrête');}
 renderRolePanel();assert.doesNotMatch(document.getElementById('rolePanel').innerHTML,/Flèches|Déplacer mon personnage/,'Ni aide clavier ni bouton de déplacement');
-assert.match(agresBodyBar(null,{aboard:false}),/^<div class="agresBody agresTouch">/,'Sans engin, bloc réservé aux écrans tactiles');
+assert.doesNotMatch(agresBodyBar(null,{aboard:false}),/data-agres="board"/,'Sans engin, rien à rejoindre');
 // Tenue : caserne en attendant, puis choix libre sans bouger le personnage.
 const {agresKitAction,agresKitState}=game;
 assert.equal(agresKitState().worn,'station');assert.equal(agresKitState().vest,false);
@@ -35,21 +35,27 @@ agresKitAction('tab','pager');assert.match(document.getElementById('agresKit').i
  agresKitAction('send','status');assert.equal(own.pendingStatus,null);assert.match(document.getElementById('agresKit').innerHTML,/Message d’essai/);agresKitAction('send','radio');assert.equal(own.pendingRadio.length,0);assert.match(document.getElementById('agresKit').innerHTML,/Aucun message/);agresKitAction('tab','radio');own.pendingStatus=waiting;}
 for(let i=0;i<400;i++)game.advanceSimulation(.25);
 assert.equal(own.status,'departing','Pas de départ sans le chef d’agrès');assert.match(own.controlWaiting||'',/chef d’agrès/);
-renderRolePanel();assert.match(document.getElementById('rolePanel').innerHTML,/data-agres="board"/,'Bouton « Monter dans l’engin »');
+renderRolePanel();assert.doesNotMatch(document.getElementById('rolePanel').innerHTML,/data-agres="(board|alight|console)"/,'La tablette ne répète pas les actions du personnage');
+assert.match(document.getElementById('agresKit').innerHTML,/votre engin vous attend/,'L’onglet Action signale que l’engin attend');
+agresKitAction('tab','action');assert.match(document.getElementById('agresKit').innerHTML,/class="agresPrimary" data-agres="board"/,'Bouton « Monter dans l’engin »');agresKitAction('tab','action');
 // L'équipage compte trois personnes, joueur compris : jamais un quatrième équipier ni un double du chef.
 const world=own.model.parent,drawn=()=>{const found=[];const walk=o=>{if(!o.visible)return;if(own.crewIds.includes(o.userData.personId)){found.push(o.userData.personId);return;}o.children.forEach(walk);};walk(world);return found;};
 const crewCheck=when=>{const ids=drawn();assert.equal(new Set(ids).size,ids.length,when+' : aucun équipier en double ('+ids+')');assert(ids.length<=own.size,when+' : '+ids.length+' équipiers affichés pour '+own.size);return ids.length;};
 assert.equal(own.crewIds.length,3);
 {const alertAt=own.alertAt,longest=Math.max(...own.boarding.map(b=>b.duration)),paused=state.paused,minute=state.minute;state.paused=true;for(const f of[.1,.4,.7,.95]){state.minute=alertAt+longest*f;frames(2);crewCheck('Embarquement '+f);}state.minute=minute;state.paused=paused;}
-// Panneau de commande : ni liste d'équipage, ni messages en double.
-agresAction('console');assert.match(document.getElementById('vehiclePanel').innerHTML,/signalController/);assert.doesNotMatch(document.getElementById('vehiclePanel').innerHTML,/crewRoster|Équipage<|agresMessages/);
 agresAction('board');frames(400,()=>!!agresBody().aboard);
 assert.equal(agresBody().aboard,own.id,'Le personnage rejoint la portière et monte');assert.equal(agresBody().visible,false,'Dans la cabine, il disparaît');
+// À bord, le panneau de commande s'ouvre seul : ni liste d'équipage, ni messages en double.
+assert.match(document.getElementById('vehiclePanel').innerHTML,/signalController/);assert.doesNotMatch(document.getElementById('vehiclePanel').innerHTML,/crewRoster|Équipage<|agresMessages|data-siren-mode/);
 for(let i=0;i<4000&&own.status!=='scene';i++)game.advanceSimulation(.25);
 assert.equal(own.status,'scene','L’engin part puis arrive sur les lieux');assert.equal(agresBody().aboard,own.id,'Le joueur reste à bord tant qu’il ne descend pas');
-renderRolePanel();assert.match(document.getElementById('rolePanel').innerHTML,/data-agres="alight"/,'Bouton « Descendre de l’engin »');
+agresKitAction('tab','action');assert.match(document.getElementById('agresKit').innerHTML,/data-agres="alight"/,'Bouton « Descendre de l’engin »');agresKitAction('tab','action');
 agresAction('alight');frames(1);
 assert.equal(agresBody().aboard,null);assert.equal(agresBody().visible,true);const door=cabDoor(own);assert(Math.hypot(agresBody().position[0]-door[0],agresBody().position[1]-door[1])<.3,'Il descend par la portière');
+// Renforts : demandés depuis l'onglet Radio, police comprise.
+{agresKitAction('tab','radio');const kitHtml=()=>document.getElementById('agresKit').innerHTML;assert.match(kitHtml(),/data-kit-reinforce/);
+ const {police}=game,before=police.units.filter(v=>v.call===c.id&&v.requested).length;game.requestReinforcement('POLICE',c);assert.equal(police.units.filter(v=>v.call===c.id&&v.requested).length,before+1,'Une patrouille est demandée');
+ assert(c.radio.some(r=>/Demande de concours : Police/.test(r.message||'')));game.requestReinforcement('POLICE',c);assert.equal(police.units.filter(v=>v.call===c.id&&v.requested).length,before+1,'Pas de double demande');agresKitAction('tab','radio');}
 // Brancardage puis accueil à l'hôpital, joueur à pied : trois personnes au total.
 {const saved={patientAssigned:own.patientAssigned,patientProgress:own.patientProgress,status:own.status,transportAt:own.transportAt,hospitalArrivedAt:own.hospitalArrivedAt},paused=state.paused;state.paused=true;own.patientAssigned=true;
  for(const p of[.55,.7,.85]){own.patientProgress=p;frames(2);assert.equal(crewCheck('Brancardage '+p),3);}

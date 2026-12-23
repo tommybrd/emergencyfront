@@ -106,8 +106,8 @@ console.log('PASS désincarcération sur ordre du joueur');
 
 {const e={id:'FPTSR',kind:'FPT',status:'scene',call:3,capacity:3000,water:3000,nozzles:{lance:2},hoses:[{index:0,flow:250},{index:1,flow:250}],crew:6,model:{position:{x:0,z:0}}},c={id:3,type:'INC',reconComplete:true,accessClosed:true,victimCount:1,reconLaunched:true,reconProgress:1,siteCompletedAt:null,target:[10,10]};
  const html=agresPanel({agresChoice:'FPTSR'},e,c,[e]);
- assert.match(html,/data-agres="access"/,'chef d’agrès : ouvrir la porte');assert.match(html,/data-agres-lance="1"/,'chef d’agrès : réglage de chaque binôme');assert.match(html,/data-agres="console"/,'chef d’agrès : commandes de l’engin');assert.match(agresPanel({agresChoice:'FPTSR'},e,c,[e],{body:{aboard:false,distance:20}}),/data-agres="walk"/,'chef d’agrès : déplacer son personnage');assert.match(agresPanel({agresChoice:'FPTSR'},e,c,[e],{body:{aboard:true}}),/data-agres="alight"/,'chef d’agrès : descendre de l’engin');assert.match(html,/data-agres="reinforce"/,'chef d’agrès : renforts à volonté');}
-console.log('PASS poste chef d’agrès : porte, binômes, déplacement, renforts');
+ assert.match(html,/data-agres="access"/,'chef d’agrès : ouvrir la porte');assert.match(html,/data-agres-lance="1"/,'chef d’agrès : réglage de chaque binôme');assert.doesNotMatch(html,/data-agres="console"/);const person=body=>agresKit({tab:'action',engine:e,person:body});assert.match(person({aboard:false,distance:20}),/À pied · 20 m[^]*data-agres="board"/,'chef d’agrès : monter dans l’engin');assert.match(person({aboard:true}),/data-agres="alight"/,'chef d’agrès : descendre de l’engin');assert.match(agresKit({person:{aboard:false,engineWaiting:true}}),/vous attend/);assert.doesNotMatch(agresKit({person:{aboard:false}}),/vous attend/);}
+console.log('PASS poste chef d’agrès : porte, binômes, montée et descente');
 
 {const mk=(id,kind,status,since)=>({id,kind,call:5,status,sceneSince:since,capacity:kind==='FPT'?3000:0,nozzles:{lance:0},hoses:[],crew:4,model:{position:{x:0,z:0}}}),c={id:5,type:'INC',reconComplete:false,siteCompletedAt:null,target:[0,0]};
  const fpt=mk('FPT 1','FPT','scene',3),vsav=mk('VSAV 1','VSAV','scene',1),vlcg=mk('VLCG','VLCG','enroute');
@@ -124,7 +124,7 @@ console.log('PASS direction de l’intervention : VLCG ou référent');
  assert.equal(agresOutfit(null),'station');assert.equal(agresOutfit({...e,status:'ready'}),'station');assert.equal(agresOutfit(e),'sap');assert.equal(agresOutfit({kind:'FPT',status:'departing'}),'fire');assert.equal(agresOutfit({kind:'CCF',status:'scene'}),'forest');assert.equal(agresOutfit({...e,firstAid:true}),'fire');
  const closed=agresKit({status:{label:'Départ'},radio:[{message:'Bilan'}]});assert.doesNotMatch(closed,/kitBody/,'fermé par défaut');assert.match(closed,/kitCount[^>]*>2</,'pastille des messages en attente');
  assert.match(agresKit({tab:'radio',status:{label:'Départ'},radio:[{message:'<b>'}]}),/Statut · Départ[^]*data-kit-send="status"[^]*Encore 1/);
- assert.match(agresKit({tab:'radio',radio:[{message:'<b>'}]}),/&lt;b&gt;[^]*data-kit-send="radio"/);assert.doesNotMatch(agresKit({tab:'radio'}),/data-kit-send|kitCount/);
+ assert.match(agresKit({tab:'radio',radio:[{message:'<b>'}]}),/&lt;b&gt;[^]*data-kit-send="radio"/);assert.doesNotMatch(agresKit({tab:'radio'}),/data-kit-send|kitCount|data-kit-reinforce/);assert.match(agresKit({tab:'radio',reinforce:true}),/data-kit-reinforce/);assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{}),/data-agres="reinforce"/,'renforts : dans l’onglet Radio seulement');
  assert.match(agresKit({tab:'outfit',outfit:'forest',vest:true}),/data-kit-outfit="forest" aria-pressed="true"[^]*data-kit-vest aria-pressed="true"/);
  assert.match(agresKit({tab:'pager',pages:[{at:2,engine:'VSAV 1',detail:'Malaise'},{at:1,engine:'VSAV 1',detail:'Chute'}]}),/Malaise[^]*Avant : 1 · Chute/);}
 console.log('PASS statuts radio transmis par le chef d’agrès');

@@ -16,18 +16,18 @@ export function cabDoor(e){
 }
 // L'engin ne roule pas : on peut y monter ou en descendre.
 export const engineStopped=e=>!!e&&(!e.path||!!e.controlWaiting?.includes('chef d’agrès'));
-// Bandeau du personnage : à pied ou à bord, avec les commandes disponibles.
+// Onglet Action du personnage : monter dans l'engin ou en descendre, selon où il se trouve.
 export function agresBodyBar(e,body){
  if(!body)return '';
  if(body.aboard){
   const stopped=engineStopped(e);
-  return `<div class="agresBody"><span>🚒 À bord${e?' de '+escapeHtml(e.id):''}</span>${act('alight','Descendre de l’engin',{primary:stopped&&body.callWaiting,disabled:!stopped,title:stopped?'Descendre par la portière du chef d’agrès':'L’engin roule : attendez l’arrêt'})}</div>`;
+  return `<p>À bord${e?' de '+escapeHtml(e.id):''}</p>${act('alight','Descendre de l’engin',{primary:stopped&&body.callWaiting,disabled:!stopped,title:stopped?'Descendre par la portière du chef d’agrès':'L’engin roule : attendez l’arrêt'})}`;
  }
  const near=body.distance!=null&&body.distance<=BOARD_RANGE,where=body.distance==null?'À pied':`À pied · ${near?'à la portière':Math.round(body.distance)+' m de l’engin'}`;
  const board=e?act('board',body.boarding?'Je rejoins l’engin…':'Monter dans l’engin',{primary:!!body.engineWaiting,disabled:!engineStopped(e)&&!body.boarding,title:engineStopped(e)?'Rejoindre la portière et monter':'L’engin roule'}):'';
  // Au clavier, les flèches suffisent : le déplacement au doigt n'est proposé que sur écran tactile (CSS).
  const walk=act('walk',body.walking?'✓ Touchez la carte':'Marcher au doigt',{title:'Touchez la carte pour marcher'}).replace('class=""','class="agresTouch"');
- return `<div class="agresBody${e?'':' agresTouch'}">${e?`<span>🧍 ${where}</span>`:''}${walk}${board}</div>`;
+ return `<p>${where}</p>${board}${walk}${e?'':'<small>Aucun engin pour le moment.</small>'}`;
 }
 export function agresPhase(e,c){
  if(!e)return 'attente';
@@ -64,8 +64,7 @@ function agresScreen(s,e,c,engines,options={}){
  const phase=agresPhase(e,c),name=e?.id||(s.agresChoice===ANY_ENGINE?'Prochain engin déclenché':s.agresChoice);
  const head=`<div class="agresHead"><div class="agresHeadTop"><span class="agresEyebrow">Chef d’agrès</span><span class="agresPhase phase-${phase}">${PHASE_LABELS[phase]}</span></div><b class="agresEngine">${escapeHtml(name)}</b></div>`;
  const card=c?(options.callCard||`<section class="agresCall"><div class="agresCallTitle"><span class="incidentIdentifier">I${String(c.id).padStart(2,'0')}</span><b>${escapeHtml(c.name||'')}</b>${c.playerReinforced?'<span class="reinforceBadge" title="Renfort demandé">R</span>':''}</div></section>`):'';
- const open=c&&c.siteCompletedAt==null;
- const tools=e&&c?`<div class="agresTools">${['route','retour'].includes(phase)?act('driver','🚒 Vue cabine (V)',{primary:true,title:'Siège du chef d’agrès : écran, GPS et commandes ; volant au choix'}):''}${act('console',`Commandes de l’engin`)}${open?act('reinforce','R · Renforts',{title:'Demander des renforts au CODIS'}):''}</div>`:'';
+ const tools=e&&c&&['route','retour'].includes(phase)?`<div class="agresTools">${act('driver','🚒 Vue cabine (V)',{primary:true,title:'Siège du chef d’agrès : écran, GPS et commandes ; volant au choix'})}</div>`:'';
  if(phase==='attente'||!c){
   const n=options.next||{};
   return head+`<section class="agresWait"><p>Le CODIS déclenche votre engin : le bipeur sonne au départ.</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'Avancer jusqu’au prochain déclenchement de votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
@@ -90,13 +89,12 @@ export function agresPanel(s,e,c,engines,options={}){
  let screen=agresScreen(s,e,c,engines,options);
  const cut=screen.indexOf('</b></div>')+10,head=screen.slice(0,cut);
  if(tab!=='actions')screen=head+options.tabs[tab];
- if(tab==='actions'&&options.body)screen=head+agresBodyBar(e,options.body)+screen.slice(cut);
  const bar=`<div class="tabletBar"><span>TABLETTE CA · SDIS 41</span><span>${e?`<b class="tabletTag">${escapeHtml(e.id)}</b>`:''}${options.clock?` ${escapeHtml(options.clock)}`:''}</span></div>`;
  const nav=c?`<nav class="tabletTabs" aria-label="Onglets de la tablette">${TABS.map(([id,icon,label])=>`<button data-agres-tab="${id}" aria-pressed="${id===tab}"><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>`:'';
  return bar+`<div class="tabletScreen">${screen}</div>`+nav;
 }
 
-// Mon personnage : trois onglets repliables (tenue, bip, radio), à gauche du panneau de commande.
+// Mon personnage : quatre onglets repliables (action, tenue, bip, radio), à gauche du panneau de commande.
 export const AGRES_OUTFITS={sap:'Secours',fire:'Feu',forest:'Forêt',station:'Caserne'};
 // Tenue mise d'office : celle de l'engin au départ, la tenue de caserne en attendant.
 export function agresOutfit(e){
@@ -104,12 +102,16 @@ export function agresOutfit(e){
  if(!e.firstAid&&['VSAV','VLI'].includes(e.kind))return 'sap';
  return e.kind==='CCF'?'forest':'fire';
 }
-export function agresKit({tab='',outfit='station',vest=false,pages=[],status=null,radio=[],clock=String}={}){
+export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,clock=String}={}){
  const waiting=(status?1:0)+radio.length;
  const button=(id,label)=>`<button type="button" data-kit-tab="${id}" aria-expanded="${id===tab}">${label}</button>`;
+ // L'engin attend son chef pour partir, ou il est arrivé : l'onglet Action le signale.
+ const called=!!(person?.engineWaiting||person?.aboard&&person.callWaiting);
  let body='';
+ if(tab==='action')body=`<div class="kitAction">${agresBodyBar(engine,person)}</div>`;
  if(tab==='outfit')body=`<div class="kitGrid">${Object.entries(AGRES_OUTFITS).map(([id,label])=>`<button type="button" data-kit-outfit="${id}" aria-pressed="${id===outfit}">${label}</button>`).join('')}<button type="button" class="kitWide" data-kit-vest aria-pressed="${!!vest}">Gilet haute visibilité</button></div>`;
  if(tab==='pager'){const [last,before]=pages;body=last?`<div class="kitPager"><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>${before?`<small>Avant : ${clock(before.at)} · ${escapeHtml(before.detail)}</small>`:''}`:'<small>Aucun déclenchement depuis votre prise de poste.</small>';}
  if(tab==='radio')body=waiting?`<p>${status?`Statut · ${escapeHtml(status.label)}`:escapeHtml(radio[0].message)}</p><button type="button" class="kitSend" data-kit-send="${status?'status':'radio'}">Transmettre</button>${waiting>1?`<small>Encore ${waiting-1} ensuite</small>`:''}`:'<small>Aucun message à transmettre.</small>';
- return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
+ if(tab==='radio'&&reinforce)body+='<button type="button" class="kitAsk" data-kit-reinforce title="Engins, SMUR ou police, par radio au CODIS">Demander un renfort</button>';
+ return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('action',`Action${called?'<i class="kitCount" aria-label="votre engin vous attend">!</i>':''}`)}${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
 }

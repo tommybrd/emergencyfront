@@ -695,3 +695,11 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Chef d’agrès : bouton « Déplacer mon personnage » et aide clavier retirés de la tablette ; les flèches suffisent. Sur écran tactile seulement, « Marcher au doigt » reste proposé.
 - Panneau de commande : déblocage, fermeture, placement et retour ont le même format de bouton (police et SMUR compris).
+
+## Renforts par radio et LED v235 — 23 décembre 2026
+
+- Chef d’agrès : la demande de renforts se fait dans l’onglet Radio, et seulement là (retirée de la tablette, de l’onglet Moyens, de la fiche bilan et de la fiche d’intervention).
+- La police peut être demandée en renfort ; hors de la ville, c’est la gendarmerie.
+- Boîtier : Bleus, Sirène et Appel allumés deviennent des touches pleines, comme de grosses LED. Même rendu en vue cabine.
+- Bouton « Commandes de l’engin » retiré de la tablette : le panneau de commande s’ouvre à la montée dans l’engin, et depuis la fiche du joueur en haut de l’écran.
+- Onglet Action : monter dans l’engin et en descendre, à la place du bandeau de la tablette. Un « ! » signale que l’engin attend son chef d’agrès, ou qu’il est arrivé sur les lieux.
