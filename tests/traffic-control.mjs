@@ -26,4 +26,8 @@ priorityControl.update([normal,urgent],1);assert.equal(priorityControl.records.g
  assert.equal(convoy.reason(follow,2.1,-10),null);assert(convoy.reason(cross,-12,-2.1));
  const turning={...follow,id:'VSAV 2',path:[[2.1,-26],[2.1,-2],[60,-2.1]]};convoy.release(follow);convoy.update([lead,turning,cross],1);assert(!record.shared.has(turning),'Different exit does not join');
  convoy.release(lead);assert(!record.shared.has(follow)&&record.owner!==lead);}
+// Passage caserne : le suiveur, même enregistré le premier, laisse la réservation à l'engin juste devant lui.
+{const gate=createTrafficControl([]),path=[[-111,150],[-111,40]],back={id:'VSAV',status:'transport',beacons:true,segment:1,path,model:model(-111,132,Math.PI,6.25,'VSAV')},front={id:'SMUR',status:'transport',beacons:true,segment:1,path,model:model(-111,146,Math.PI,4.45,'SAMU')};
+ gate.update([back,front],0);assert.equal(gate.records.get('station').owner,back);front.model.position.z=124;back.model.position.z=133;gate.update([back,front],1);assert.equal(gate.records.get('station').owner,front,'the leader passes first');
+ front.path=null;gate.update([back,front],2);assert.equal(gate.records.get('station').owner,back,'then the follower');}
 console.log('PASS four conflicting approaches, no overlap, early emergency junction priority, FIFO station queue and cancellation, convoy crossing with distinct exits kept apart');

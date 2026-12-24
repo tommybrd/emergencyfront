@@ -871,3 +871,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Action « Déplacer l'engin » une fois sur les lieux et à bord : flèches pour avancer, reculer et tourner, « Se garer ici » pour garder la place. Bâtiments, véhicules, jardinières et eau arrêtent l'engin ; il repart de sa nouvelle place. Impossible lance établie, alimentation branchée ou victime prise en charge.
 - Une patrouille garée à la main qui gêne un engin est signalée avant d'être déplacée.
 - Action, tenue, bip et radio sont posés juste au-dessus du panneau de commande ; les casernes se rangent à côté sur une fenêtre basse.
+
+## Convoi SMUR devant la caserne v262 — 24 décembre 2026
+
+- Un engin qui en suit un autre ne réserve plus le passage devant la caserne à sa place : le SMUR et le VSAV qu'il escorte ne se bloquent plus l'un l'autre avant le CHU.

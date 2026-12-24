@@ -45,11 +45,14 @@ export function createTrafficControl(crossings,roads=[]){
    for(const v of record.shared)if(!wanted.has(v)||v===record.owner)record.shared.delete(v);
    if(record.owner&&(!wanted.has(record.owner)||(zone.id!=='station'&&!canStep(record.owner,active,obstacles)))){record.owner=null;const next=[...record.shared].find(v=>canStep(v,active,obstacles));if(next){record.owner=next;record.shared.delete(next);}}
    if((zone.id.startsWith('junction-')||zone.id==='forest')&&record.owner&&priority(record.owner)>0&&[...record.queue.keys()].some(v=>priority(v)===0)){record.owner=null;record.shared.clear();}
+   // Un suiveur ne garde pas le passage caserne quand l'engin juste devant lui l'attend aussi : ils se bloqueraient l'un l'autre.
+   const behindQueued=v=>zone.id==='station'&&!inside.includes(v)&&!approachClear(v,[...record.queue.keys()]);
+   if(record.owner&&behindQueued(record.owner))record.owner=null;
    if(!record.owner){
     const candidates=[...new Set([...inside,...record.queue.keys()])].sort((a,b)=>(inside.includes(a)?0:1)-(inside.includes(b)?0:1)||priority(a)-priority(b)||record.queue.get(a)-record.queue.get(b));
     // A queued follower must not reserve the intersection against the vehicle
     // directly in front of it, even when both already touch the safety area.
-    record.owner=candidates.find(v=>zone.id==='station'||approachClear(v,active)&&canStep(v,active,obstacles)&&(priority(v)===0||(v.blockedSeconds||0)>=12||minute-(record.since.get(v)??minute)>=ZONE_PATIENCE||passageClear(v,zone,obstacles)))||null;
+    record.owner=candidates.find(v=>zone.id==='station'?!behindQueued(v):approachClear(v,active)&&canStep(v,active,obstacles)&&(priority(v)===0||(v.blockedSeconds||0)>=12||minute-(record.since.get(v)??minute)>=ZONE_PATIENCE||passageClear(v,zone,obstacles)))||null;
    }
    if(record.owner&&(zone.id.startsWith('junction-')||zone.id==='forest'))for(const v of [...record.queue.keys()].sort((a,b)=>record.queue.get(a)-record.queue.get(b))){
     const holders=[record.owner,...record.shared];
