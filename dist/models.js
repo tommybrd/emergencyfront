@@ -52,6 +52,7 @@ export function configureBlueZones(g,kind,options){
   else if(g.userData.bodyStyle==='renault-scenic'){mount=1.68;z=zone==='Front'?.05:-1.5;}
   else if(car){mount=1.54;z=zone==='Front'?.3:-.5;}
   else if(kind==='VLI'||kind==='SAMU'){mount=2.065;z=zone==='Front'?.25:-length/2+.45;}
+  else if(g.userData.bodyStyle==='renault-master'){mount=2.5;z=zone==='Front'?.84:-length/2+.17;}
   else if(g.userData.bodyStyle==='dacia-duster'){mount=1.85;z=zone==='Front'?.21:-1.25;}
   else if(kind==='VLCG'){mount=2.205;z=zone==='Front'?.1:-1.45;}
   if(kind==='FPT'&&zone==='Rear'){mount=3.19;z=-length/2+.08;}if(kind==='EPA'&&zone==='Rear'){mount=2.12;z=-length/2+.1;}

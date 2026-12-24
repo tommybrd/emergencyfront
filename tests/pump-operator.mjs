@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {pumpInUse,pumpOperatorPose} from '../dist/response-visuals.js';
+const pump={id:'FPT 1',kind:'FPT',status:'scene',capacity:3000,crew:6,nozzles:{lance:0},hoses:[],supplyProgress:0,model:{userData:{length:8},position:{x:10,z:20},rotation:{y:0}}};
+assert.equal(pumpInUse(pump),false,'sans lance ni alimentation, personne à la pompe');
+assert(pumpInUse({...pump,nozzles:{lance:1}}));assert(pumpInUse({...pump,supplyProgress:.3}));assert(pumpInUse({...pump,kind:'CCF',nozzles:{lance:1}}));
+assert(!pumpInUse({...pump,nozzles:{lance:1},status:'returning'}));assert(!pumpInUse({...pump,kind:'EPA',nozzles:{lance:1}}));
+assert(pumpInUse(pump,[{aerial:{sourceId:'FPT 1',connection:.5}}]),'la nacelle alimentée compte aussi');
+const start=pumpOperatorPose(pump,0),end=pumpOperatorPose(pump,1);
+assert(start.walking&&start.z>20,'il part de la cabine');assert(!end.walking);assert(end.z<20-4&&Math.abs(end.x-10)<1.2,'il se poste derrière l’engin');assert.equal(end.yaw,0,'face au tableau de pompe');
+console.log('PASS le conducteur rejoint la pompe arrière dès que l’engin fournit de l’eau');

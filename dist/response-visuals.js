@@ -1,3 +1,4 @@
+import {aerialLinked} from './aerial-operations.js';
 import {diverResponder} from './diver-model.js';
 import {inRiver} from './river-layout.js';
 import {suspendHiddenTransforms} from './batching.js';
@@ -16,6 +17,15 @@ const styles={ldt:{hose:'#c9302c',radius:.055,jet:.07,nozzle:.75},small:{hose:'#
 const styleFor=h=>{const f=h.flow||250;return f<=150?styles.ldt:f<=250?styles.small:f<=350?styles.mid:styles.large;};
 const JET_SHAPES={droit:{width:1,reach:1,arc:2,opacity:.65},diffuse:{width:2.4,reach:.6,arc:1,opacity:.38},protection:{width:4,reach:.22,arc:.4,opacity:.28}};
 const from=new T.Vector3();
+// Conducteur : descend côté cabine, longe l'engin et se poste au tableau de la pompe arrière, à côté des refoulements.
+const PUMP_WALK=1.5;
+export function pumpOperatorPose(e,progress){
+ const half=(e.model.userData.length||7)/2,stops=[[1.75,half-1.7],[1.75,-half-1.15],[.95,-half-1.15]],long=stops[0][1]-stops[1][1],total=long+.8,at=Math.max(0,Math.min(1,progress))*total;
+ const [x,z,turn]=at<long?[1.75,stops[0][1]-at,Math.PI]:at<total?[1.75-(at-long),stops[1][1],-Math.PI/2]:[...stops[2],0],yaw=e.model.rotation.y,p=e.model.position;
+ return {x:p.x+Math.cos(yaw)*x+Math.sin(yaw)*z,z:p.z-Math.sin(yaw)*x+Math.cos(yaw)*z,yaw:yaw+turn,walking:at<total};
+}
+// La pompe tourne dès qu'une lance, une alimentation, une noria ou la nacelle dépend de l'engin.
+export const pumpInUse=(e,engines=[])=>!!e.capacity&&(e.firstAid||['FPT','CCF'].includes(e.kind))&&e.status==='scene'&&(e.crew??e.size??0)>=2&&(!!e.hoses?.some(h=>h.progress>0)||nozzleCount(e)>0||!!e.hydrant||e.supplyProgress>0||!!e.noria||aerialLinked(e,engines));
 const up=new T.Vector3(0,1,0);
 export function operatorPoint(x,z,trees=[]){
  const clear=(x,z)=>!inRiver([x,z],.5)&&!trees.some(t=>Math.hypot(x-t.x,z-t.z)<t.radius)&&!block.buildings.some(b=>Math.abs(x-b.x)<b.w/2+.65&&Math.abs(z-b.z)<b.d/2+.65);
@@ -36,6 +46,7 @@ export function responseVisuals(world,engines){
    const partner=e.kind==='CCF'?forestResponder(g):person(g,0,0,'',true);
    return{p,partner,hose,jet,reel,nozzle,hoseTube,jetTube,lastHose:'',lastJet:-Infinity};
   });
+  const driver=e.capacity?(e.kind==='CCF'?forestResponder(g):person(g,0,0,'',true)):null;if(driver){driver.name='Conducteur à la pompe';driver.visible=false;}
   const stretcher=new T.Group();g.add(stretcher);
   if(e.kind==='VSAV'||e.medicalTransport){
    box(stretcher,.8,.18,2,'#efb35b',0,.7,0);box(stretcher,.45,.3,1.5,'#7c9d9f',0,.94,0);
@@ -47,14 +58,14 @@ export function responseVisuals(world,engines){
   const kit=box(team[0]||g,.44,.56,.25,'#c92f35',0,1.08,-.29);kit.name='Sac de secours dorsal';
   box(kit,.34,.23,.07,'#a9232d',0,-.09,-.155);box(kit,.36,.045,.015,'#dce2d9',0,.08,-.135);
   for(const x of[-.14,.14])box(kit,.045,.5,.025,'#29343a',x,.03,.14);box(kit,.19,.055,.08,'#29343a',0,.31,0);e.hoseVisuals=lines;
-  const carry=team[1]&&createCarryTool(team[1],e.kind);records.set(e,{g,lines,stretcher,team,kit,carry});
+  const carry=team[1]&&createCarryTool(team[1],e.kind);records.set(e,{g,lines,stretcher,team,kit,carry,driver,pumpSince:null});
  }
  engines.forEach(add);
  const start=new T.Vector3(),end=new T.Vector3(),a=new T.Vector3(),goal=new T.Vector3(),tip=new T.Vector3(),aim=new T.Vector3(),coupling=new T.Vector3(),direction=new T.Vector3();
  return{add,remove(e){const r=records.get(e);if(r)disposeObject(r.g);records.delete(e);},update(t,state){
   const calls=new Map(state.calls.map(c=>[c.id,c]));
   for(const e of engines){
-   const {g,lines,stretcher,team,kit,carry}=records.get(e),c=calls.get(e.call);const preparation=updateEquipmentLockers(e,c,t,state.minute);if(carry)carry.visible=false;
+   const record=records.get(e),{g,lines,stretcher,team,kit,carry,driver}=record,c=calls.get(e.call);const preparation=updateEquipmentLockers(e,c,t,state.minute);if(carry)carry.visible=false;
    g.visible=['scene','reconditioning','hospital'].includes(e.status)&&!e.hospitalAway;if(!g.visible){updateLoading(e,stretcher,team,end,state.minute);continue;}
    if(c?.fireTarget||c?.scene==='fuel'||protectsAccident(e,c))e.hoseTarget=(e.protectNeighbor&&c.neighborTarget||c.fireTarget||c.actionPoint||c.target).slice();
    const visibleHoses=(e.hoses||[]).filter(h=>h.progress>0),count=e.status==='hospital'?0:visibleHoses.length;
@@ -97,6 +108,17 @@ export function responseVisuals(world,engines){
    if(avatar)team.forEach((p,i)=>{if(i>=shown)p.visible=false;});
    if(e.kind==='VSAV'&&updateWalkingPatient(e,g,team,end,c,t))stretcher.visible=false;
    for(let i=0;i<(e.perimeterCrew||0)+(e.buildingCrew||0)+(e.ventilationCrew||0);i++)if(team[i])team[i].visible=false;
+   // Le conducteur est le deuxième de l'équipage : jamais dessiné deux fois.
+   if(driver){
+    const pumping=pumpInUse(e,engines);if(!pumping)record.pumpSince=null;else record.pumpSince??=state.minute;
+    driver.visible=pumping&&!team[1]?.visible;
+    if(driver.visible){
+     applyEngineInsignia(driver,e,1);setInterventionHelmet(driver,true);if(driver.userData.breathingApparatus)driver.userData.breathingApparatus.visible=false;
+     const pose=pumpOperatorPose(e,(state.minute-record.pumpSince)/PUMP_WALK),step=pose.walking?Math.sin(t*7)*.45:0;
+     driver.position.set(pose.x,0,pose.z);driver.rotation.set(0,pose.yaw,0);driver.children[1].rotation.x=step;driver.children[2].rotation.x=-step;
+     driver.children[3].rotation.x=pose.walking?-step:-1.15+Math.sin(t*1.3)*.12;driver.children[4].rotation.x=pose.walking?step:-1.3+Math.sin(t*.9+1)*.1;
+    }
+   }
   }
  }};
 }

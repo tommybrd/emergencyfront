@@ -24,12 +24,15 @@ function wheel(g,side,z){
 // Bandes alternées jaune et rouge sur le capot : chevrons pointés vers le pare-brise.
 function hoodChevrons(g,path){
  const seg=[];let total=0;for(let i=1;i<path.length;i++){const [z0,y0]=path[i-1],[z1,y1]=path[i],len=Math.hypot(z1-z0,y1-y0);seg.push({z0,y0,z1,y1,len,start:total});total+=len;}
- const at=v=>{const s=seg.find(s=>v<=s.start+s.len)||seg.at(-1),t=Math.max(0,Math.min(1,(v-s.start)/s.len)),nz=-(s.y1-s.y0)/s.len,ny=(s.z1-s.z0)/s.len;return[s.z0+(s.z1-s.z0)*t+nz*.05,s.y0+(s.y1-s.y0)*t+ny*.05];};
+ const at=(s,v)=>{const t=Math.max(0,Math.min(1,(v-s.start)/s.len)),nz=-(s.y1-s.y0)/s.len,ny=(s.z1-s.z0)/s.len;return[s.z0+(s.z1-s.z0)*t+nz*.05,s.y0+(s.y1-s.y0)*t+ny*.05];};
  for(const side of[-1,1]){
-  const band=box(g,1,1,1,yellow);band.name='Chevrons capot';
-  reflectiveBands(band,side<0?-w+.07:0,side<0?0:w-.07,0,total,side*.62,Array.from({length:12},(_,i)=>-1+i*.3),.15,0);
-  const a=band.geometry.attributes.position;for(let j=0;j<a.count;j++){const [z,y]=at(a.getY(j));a.setXYZ(j,a.getX(j),y,z);}
-  band.geometry.computeVertexNormals();band.geometry.computeBoundingSphere();
+  // Une pièce par pan du capot : une bande d'un seul tenant couperait l'arête et passerait sous la tôle.
+  for(const s of seg){
+   const band=box(g,1,1,1,yellow);band.name='Chevrons capot';
+   reflectiveBands(band,side<0?-w+.07:0,side<0?0:w-.07,s.start,s.start+s.len,side*.62,Array.from({length:12},(_,i)=>-1+i*.3),.15,0);
+   const a=band.geometry.attributes.position;for(let j=0;j<a.count;j++){const [z,y]=at(s,a.getY(j));a.setXYZ(j,a.getX(j),y,z);}
+   band.geometry.computeVertexNormals();band.geometry.computeBoundingSphere();
+  }
  }
 }
 export function masterModel(parent,color=red){
@@ -71,29 +74,29 @@ export function masterModel(parent,color=red){
   box(g,.4,.17,.04,'#151a1d',side*.68,1.0,front+.015).rotation.z=side*-.12;
   const drl=box(g,.05,.16,.03,'#f6f7ef',side*.88,.98,front+.06);drl.name='Feu de jour en C';box(g,.2,.03,.03,'#f6f7ef',side*.78,.905,front+.06);
   // Feux bleus de pénétration dans la calandre.
-  const lamp=box(g,.12,.06,.03,blue(),side*.45,.86,front+.04);penetrationLights.push(lamp);beacons.push(lamp);
+  const lamp=box(g,.12,.06,.03,blue(),side*.45,.86,front+.04);penetrationLights.push(lamp);
  }
  box(g,2.02,.32,.22,grey,0,.6,front-.02);box(g,1.1,.12,.04,black,0,.6,front+.1);
  for(const side of[-1,1])box(g,.16,.08,.04,'#e7e9e1',side*.72,.58,front+.1);
  // Galerie de toit et échelles en aluminium.
  const rack=new T.Group();rack.name='Galerie et échelles';g.add(rack);
- for(const side of[-1,1]){box(rack,.05,.05,3.5,alu,side*.8,2.66,-.95);for(const z of[-2.55,-1.75,-.95,-.15,.62])box(rack,.04,.18,.04,alu,side*.8,2.56,z);}
- for(const z of[-2.55,-1.75,-.95,-.15,.62])box(rack,1.64,.04,.05,alu,0,2.66,z);
- for(const x of[-.42,.42]){for(const dx of[-.19,.19])box(rack,.05,.06,3.3,'#d7dcdd',x+dx,2.72,-1.0);for(let i=0;i<11;i++)box(rack,.38,.03,.035,'#d7dcdd',x,2.72,-2.55+i*.31);}
- box(rack,1.5,.08,.1,black,0,2.68,-2.72);
+ for(const side of[-1,1]){box(rack,.05,.05,3.24,alu,side*.8,2.66,-.82);for(const z of[-2.4,-1.75,-.95,-.15,.62])box(rack,.04,.18,.04,alu,side*.8,2.56,z);}
+ for(const z of[-2.4,-1.75,-.95,-.15,.62])box(rack,1.64,.04,.05,alu,0,2.66,z);
+ for(const x of[-.42,.42]){for(const dx of[-.19,.19])box(rack,.05,.06,3.04,'#d7dcdd',x+dx,2.72,-.87);for(let i=0;i<11;i++)box(rack,.38,.03,.035,'#d7dcdd',x,2.72,-2.3+i*.285);}
+ box(rack,1.5,.08,.1,black,0,2.68,-2.44);
  // Feux bleus aux coins du pavillon, à l'avant et à l'arrière.
- const frontBlue=[],rearBlue=[];
+ const frontBlue=[],rearBlue=[],bases=[];
  for(const side of[-1,1]){
-  box(g,.26,.06,.22,black,side*.72,2.51,.86);const f=box(g,.22,.12,.18,blue(),side*.72,2.6,.86);frontBlue.push(f);beacons.push(f);
-  box(g,.22,.06,.2,black,side*.8,2.51,back+.16);const r=box(g,.18,.12,.16,blue(),side*.8,2.6,back+.16);rearBlue.push(r);beacons.push(r);
+  bases.push(box(g,.26,.06,.22,black,side*.72,2.51,.86));const f=box(g,.22,.12,.18,blue(),side*.72,2.6,.86);frontBlue.push(f);beacons.push(f);
+  bases.push(box(g,.22,.06,.2,black,side*.8,2.51,back+.16));const r=box(g,.18,.12,.16,blue(),side*.8,2.6,back+.16);rearBlue.push(r);beacons.push(r);
  }
- cylinder(g,.012,.012,.42,black,.3,2.68,1.0,6);
+ cylinder(g,.012,.012,.42,black,0,2.68,.35,6);
  utilityRear(g,back,color,yellow);
  const rearAmber=[-1,1].map(side=>box(g,.36,.1,.06,new T.MeshStandardMaterial({color:'#d78316',emissive:'#ff9d16',emissiveIntensity:.03}),side*.58,2.37,back-.07));
  for(const side of[-1,1])for(const z of axles)wheels.push(wheel(g,side,z));
  const light=new T.PointLight('#0754ff',0,15,2);light.visible=false;light.position.set(0,3,1);g.add(light);
  const ring=new T.Mesh(new T.RingGeometry(L*.65,L*.65+.09,48),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=false;g.add(ring);
- const blueParts=[...beacons];
+ const blueParts=[...beacons,...bases];
  g.userData={kind:'VTU',bodyStyle:'renault-master',length:L,wheels,rollingWheels:true,headlights,beacons,blueParts,frontBlue,rearBlue,rearAmber,penetrationLights,light,ring,platePositions:[[0,.6,front+.13],[0,.69,back-.22]]};
  return g;
 }

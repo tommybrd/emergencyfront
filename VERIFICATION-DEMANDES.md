@@ -767,3 +767,11 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Chef d’agrès : le ticket de départ de la v246 est retiré ; au déclenchement, l’onglet Bip s’ouvre tout seul en bas à droite avec le message et « J’y vais ».
 - Chef d’agrès : « Établir une lance » et « Replier une lance » passent du panneau de l’engin à l’onglet Action, à la place du compteur − / +.
+
+## Radio et conducteur v248 — 24 décembre 2026
+
+- Radio du chef d’agrès : chaque message en attente porte un titre court (« Départ », « Sur les lieux », « Secours suffisants »…) ; le texte complet s’affiche au survol et pendant l’émission.
+- FPT et CCF en action : le conducteur descend et se tient au tableau de la pompe arrière tant qu’une lance ou une alimentation est en place.
+- Bip du chef d’agrès : quand l’engin redevient disponible, le départ terminé disparaît et l’écran affiche « Aucun message ».
+- Engin bloqué deux fois par un véhicule garé dans la rue de l’intervention : il s’arrête au plus près au lieu de repartir sans fin de la caserne.
+- VTU : rampes bleues reposées sur le toit (l’avant flottait devant le pare-brise), chevrons du capot complets, galerie dégagée de la rampe arrière.

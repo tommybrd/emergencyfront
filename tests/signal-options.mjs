@@ -82,3 +82,6 @@ console.log('PASS FPT rear bar migration, corner mounting, front bar retained, r
 }
 
 const epaRear=vehicle(new T.Group(),'EPA',undefined,{signalFront:'standard',signalRear:'standard'});assert.equal(epaRear.userData.rearBlue.length,2,'un gyrophare à chaque angle arrière');assert.equal(epaRear.userData.rearBlue[0].geometry.type,'CylinderGeometry');assert(epaRear.userData.rearBlue[0].position.x<-.9&&epaRear.userData.rearBlue[1].position.x>.9);assert(epaRear.userData.rearBlue[0].position.z< -epaRear.userData.length/2+.2);assert(!signalZoneChoices('EPA','Rear').includes('wide'));console.log('PASS EPA rear corner rotator on the platform, independent front signals');
+
+// VTU Master : les rampes reposent sur le toit, jamais devant le pare-brise.
+for(const choice of ['standard','short','wide','round']){const m=vehicle(new T.Scene(),'VTU',undefined,{signalFront:choice,signalRear:choice});assert(m.userData.frontBlue.length);for(const l of m.userData.frontBlue)assert(l.position.z<1&&l.position.z>.6&&l.position.y>2.5&&l.position.y<2.8,choice+' : rampe avant sur le toit');for(const l of m.userData.rearBlue)assert(l.position.z<-2.4&&l.position.y>2.5&&l.position.y<2.8,choice+' : rampe arrière sur le toit');}
