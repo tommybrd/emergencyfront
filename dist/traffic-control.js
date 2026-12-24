@@ -21,7 +21,8 @@ export function createTrafficControl(crossings,roads=[]){
  // Issue de secours : l'attente à un passage réservé remet à zéro le compteur de blocage de l'engin,
  // qui ne pouvait donc jamais servir. Un engin seul qui peut avancer passe après ZONE_PATIENCE minutes.
  const ZONE_PATIENCE=1.5;
- const priority=v=>v.beacons&&['enroute','transport','moving'].includes(v.status)?0:1;
+ // Une patrouille appelée roule gyrophares allumés sans réglage explicite : elle est prioritaire comme les secours.
+ const priority=v=>(v.kind==='POLICE'?v.beacons??!!v.call:v.beacons)&&['enroute','transport','moving'].includes(v.status)?0:1;
  const holds=(record,v)=>record.owner===v||record.shared.has(v);
  // Where the vehicle leaves the zone along its route; null when it has no way out ahead.
  function exitPoint(v,zone){let entered=false;for(const p of routeAhead(v,80)){const inside=zone.contains(...p,2);if(entered&&!inside)return p;entered||=inside;}return null;}
@@ -39,21 +40,21 @@ export function createTrafficControl(crossings,roads=[]){
     if(occupies)inside.push(v);
     const departing=zone.id==='station'&&v.status==='departing'&&(v.wasAtStation||inStation(...point(v)))&&minute>=v.departAt;
     const lookahead=priority(v)===0?55:25;
-    if(departing||occupies||[...routeAhead(v,lookahead)].some(p=>zone.contains(...p,pad))){wanted.add(v);if(!record.queue.has(v)){record.queue.set(v,++serial);record.since.set(v,minute);}}
+    // La route est lue tous les 2 m : un mètre de marge pour ne pas manquer un coin de zone, sinon l'engin attendrait sans être inscrit.
+    if(departing||occupies||[...routeAhead(v,lookahead)].some(p=>zone.contains(...p,pad+1))){wanted.add(v);if(!record.queue.has(v)){record.queue.set(v,++serial);record.since.set(v,minute);}}
    }
    for(const v of record.queue.keys())if(!wanted.has(v)){record.queue.delete(v);record.since.delete(v);}
    for(const v of record.shared)if(!wanted.has(v)||v===record.owner)record.shared.delete(v);
    if(record.owner&&(!wanted.has(record.owner)||(zone.id!=='station'&&!canStep(record.owner,active,obstacles)))){record.owner=null;const next=[...record.shared].find(v=>canStep(v,active,obstacles));if(next){record.owner=next;record.shared.delete(next);}}
    if((zone.id.startsWith('junction-')||zone.id==='forest')&&record.owner&&priority(record.owner)>0&&[...record.queue.keys()].some(v=>priority(v)===0)){record.owner=null;record.shared.clear();}
-   // Un suiveur ne garde pas le passage caserne quand l'engin juste devant lui l'attend aussi : ils se bloqueraient l'un l'autre.
-   const behindQueued=v=>zone.id==='station'&&!inside.includes(v)&&!approachClear(v,[...record.queue.keys()]);
-   if(record.owner&&behindQueued(record.owner))record.owner=null;
    if(!record.owner){
     const candidates=[...new Set([...inside,...record.queue.keys()])].sort((a,b)=>(inside.includes(a)?0:1)-(inside.includes(b)?0:1)||priority(a)-priority(b)||record.queue.get(a)-record.queue.get(b));
     // A queued follower must not reserve the intersection against the vehicle
     // directly in front of it, even when both already touch the safety area.
-    record.owner=candidates.find(v=>zone.id==='station'?!behindQueued(v):approachClear(v,active)&&canStep(v,active,obstacles)&&(priority(v)===0||(v.blockedSeconds||0)>=12||minute-(record.since.get(v)??minute)>=ZONE_PATIENCE||passageClear(v,zone,obstacles)))||null;
+    record.owner=candidates.find(v=>zone.id==='station'||approachClear(v,active)&&canStep(v,active,obstacles)&&(priority(v)===0||(v.blockedSeconds||0)>=12||minute-(record.since.get(v)??minute)>=ZONE_PATIENCE||passageClear(v,zone,obstacles)))||null;
    }
+   // Passage caserne : l'engin juste devant celui qui le tient passe avec lui, sinon ils s'attendraient l'un l'autre.
+   if(zone.id==='station'&&record.owner)for(const holders=[record.owner],i={at:0};i.at<holders.length;i.at++)for(const v of record.queue.keys())if(!holders.includes(v)&&directlyAhead(v,holders[i.at])){holders.push(v);record.shared.add(v);}
    if(record.owner&&(zone.id.startsWith('junction-')||zone.id==='forest'))for(const v of [...record.queue.keys()].sort((a,b)=>record.queue.get(a)-record.queue.get(b))){
     const holders=[record.owner,...record.shared];
     if(!holds(record,v)&&priority(v)<=Math.max(...holders.map(priority))&&holders.some(o=>follows(v,o,zone)))record.shared.add(v);
@@ -61,7 +62,9 @@ export function createTrafficControl(crossings,roads=[]){
   }
  }
  function canStep(v,active,obstacles){const p=v.model.position,target=v.path?.[v.segment||1];if(!target)return true;const dx=target[0]-p.x,dz=target[1]-p.z,d=Math.hypot(dx,dz);if(d<.07)return true;const step=Math.min(.5,d),yaw=Math.atan2(dx,dz)+(target.gear===-1?Math.PI:0);return !(target.gear!==-1&&queueLeader(v,active,dx,dz,yaw))&&clearMove(v.model,p.x+dx/d*step,p.z+dz/d*step,yaw,obstacles);}
- function approachClear(v,active){const a=point(v),b=v.path?.[v.segment||1];if(!b)return true;const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<.001)return true;return !active.some(o=>{if(o===v||!o.path)return false;const x=o.model.position.x-a[0],z=o.model.position.z-a[1],ahead=(x*dx+z*dz)/len,side=Math.abs(x*dz-z*dx)/len;return ahead>0&&ahead<25&&side<3&&Math.cos(o.model.rotation.y-v.model.rotation.y)>.6;});}
+ // o roule juste devant v, dans le même sens et dans la même file.
+ function directlyAhead(o,v){if(o===v||!o.path)return false;const a=point(v),b=v.path?.[v.segment||1];if(!b)return false;const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<.001)return false;const x=o.model.position.x-a[0],z=o.model.position.z-a[1],ahead=(x*dx+z*dz)/len,side=Math.abs(x*dz-z*dx)/len;return ahead>0&&ahead<25&&side<3&&Math.cos(o.model.rotation.y-v.model.rotation.y)>.6;}
+ function approachClear(v,active){return !active.some(o=>directlyAhead(o,v));}
  // Check the whole turn before admitting a new vehicle. Free space at the
  // exit alone is not enough: a long chassis can still be trapped mid-turn.
  function passageClear(v,zone,obstacles){

@@ -26,8 +26,13 @@ priorityControl.update([normal,urgent],1);assert.equal(priorityControl.records.g
  assert.equal(convoy.reason(follow,2.1,-10),null);assert(convoy.reason(cross,-12,-2.1));
  const turning={...follow,id:'VSAV 2',path:[[2.1,-26],[2.1,-2],[60,-2.1]]};convoy.release(follow);convoy.update([lead,turning,cross],1);assert(!record.shared.has(turning),'Different exit does not join');
  convoy.release(lead);assert(!record.shared.has(follow)&&record.owner!==lead);}
-// Passage caserne : le suiveur, même enregistré le premier, laisse la réservation à l'engin juste devant lui.
-{const gate=createTrafficControl([]),path=[[-111,150],[-111,40]],back={id:'VSAV',status:'transport',beacons:true,segment:1,path,model:model(-111,132,Math.PI,6.25,'VSAV')},front={id:'SMUR',status:'transport',beacons:true,segment:1,path,model:model(-111,146,Math.PI,4.45,'SAMU')};
- gate.update([back,front],0);assert.equal(gate.records.get('station').owner,back);front.model.position.z=124;back.model.position.z=133;gate.update([back,front],1);assert.equal(gate.records.get('station').owner,front,'the leader passes first');
- front.path=null;gate.update([back,front],2);assert.equal(gate.records.get('station').owner,back,'then the follower');}
+// Passage caserne : l'engin juste devant celui qui le tient passe avec lui ; un engin venu d'ailleurs attend.
+{const gate=createTrafficControl([]),path=[[-111,150],[-111,40]],back={id:'VSAV',status:'transport',beacons:true,segment:1,path,model:model(-111,132,Math.PI,6.25,'VSAV')},front={id:'SMUR',status:'transport',beacons:true,segment:1,path,model:model(-111,190,Math.PI,4.45,'SAMU')},other={id:'EPA',status:'returning',segment:1,path:[[-60,140],[-60,80]],model:model(-60,125,Math.PI,8.4,'EPA')};
+ gate.update([back,front,other],0);assert.equal(gate.records.get('station').owner,back);front.model.position.z=124;back.model.position.z=133;gate.update([back,front,other],1);
+ assert.equal(gate.reason(front,-111,119),null,'the leader is never held up by its own follower');assert.equal(gate.reason(back,-111,119),null);assert(gate.reason(other,-60,119),'others wait their turn');
+ front.path=null;front.model.position.z=20;back.path=null;gate.update([back,front,other],2);assert.equal(gate.reason(other,-60,119),null);}
+// Patrouille appelée : prioritaire au carrefour sans que ses gyrophares soient réglés à la main ; éteints, elle attend son tour.
+{const cross=createTrafficControl([[0,0]]),car={id:'civil',status:'traffic',segment:1,path:[[-40,2.1],[40,2.1]],model:model(-40,2.1,Math.PI/2,4.45,'car')},patrol={id:'Police 1',kind:'POLICE',call:4,status:'enroute',segment:1,path:[[2.1,-40],[2.1,40]],model:model(2.1,-40,0,4.45,'VLCG')};
+ cross.update([car],0);cross.update([car,patrol],1);assert.equal(cross.records.get('junction-0').owner,patrol);
+ const calm=createTrafficControl([[0,0]]);patrol.beacons=false;calm.update([car],0);calm.update([car,patrol],1);assert.equal(calm.records.get('junction-0').owner,car);}
 console.log('PASS four conflicting approaches, no overlap, early emergency junction priority, FIFO station queue and cancellation, convoy crossing with distinct exits kept apart');

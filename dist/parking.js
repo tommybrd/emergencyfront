@@ -26,8 +26,10 @@ export function parkingManeuversClear(model,parking,obstacles,asDriven=false,par
  }
  return true;
 }
+// Mise à l'eau des plongeurs : personne d'autre ne s'y gare pendant un sauvetage nautique.
+const SLIPWAY=[120,-161.1];
 export function reserveParking(engine,incident,engines,obstacles=engines.map(e=>e.model)){
- if(engine.kind==='VPL'&&incident.waterRescue)return{target:[120,-161.1],entry:[128,-157.1],approach:[123,-161.1],exit:[112,-157.1],yaw:-Math.PI/2};
+ if(engine.kind==='VPL'&&incident.waterRescue)return{target:SLIPWAY.slice(),entry:[128,-157.1],approach:[123,-161.1],exit:[112,-157.1],yaw:-Math.PI/2};
  const reserved=engines.filter(e=>e!==engine&&e.parking),access=incident.accessTarget||incident.target,action=incident.actionPoint||incident.target;
  if(incident.waterRescue||incident.setting==='beach'){
   const slot=BEACH.parking.find(p=>!reserved.some(e=>distance(e.parking.target,p.target)<9));
@@ -50,6 +52,7 @@ export function reserveParking(engine,incident,engines,obstacles=engines.map(e=>
    if(incident.narrowAccess&&(engine.model.userData.length||0)>7.5&&distance(target,action)<18)continue;
    if((target[0]-RIVER.x)*(action[0]-RIVER.x)<0||Math.abs(target[0]-RIVER.x)<RIVER.halfWidth+RIVER.bankWidth+body.width/2)continue;
    if(inLake(target)||inRiver(target,body.width/2)||block.buildings.some(b=>overlaps(body,{x:b.x,z:b.z,width:b.w+1,length:b.d+1,yaw:0})))continue;
+   if(incident.waterRescue&&distance(target,SLIPWAY)<16)continue;
    if(incident.type==='INC'&&distance(target,action)<(['VSAV','SAMU','POLICE'].includes(engine.kind)?18:9))continue;
    if(reserved.some(e=>overlaps(body,footprint(e.model,...e.parking.target,e.parking.yaw))))continue;
    if(!clearPlacement(engine.model,...target,yaw,[...obstacles,...streetFurniture]))continue;

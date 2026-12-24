@@ -875,3 +875,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Convoi SMUR devant la caserne v262 — 24 décembre 2026
 
 - Un engin qui en suit un autre ne réserve plus le passage devant la caserne à sa place : le SMUR et le VSAV qu'il escorte ne se bloquent plus l'un l'autre avant le CHU.
+
+## Circulation et stationnement v263 — 24 décembre 2026
+
+- Plage : personne ne se gare sur la mise à l'eau pendant un sauvetage nautique, le bateau des plongeurs reste accessible.
+- Police : une patrouille appelée est prioritaire aux carrefours, comme les secours.
+- Caserne : deux engins qui se suivent passent ensemble, la VLI ou le SMUR en escorte ne reste plus coincé.
+- Calcul des places de stationnement environ dix fois plus rapide au départ.
+- Fausse alerte levée par la police : aucune victime décédée comptée à tort.
