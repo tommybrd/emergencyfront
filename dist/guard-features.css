@@ -74,12 +74,6 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 .agresSteps li.current>b i{border-color:#ecb866;box-shadow:0 0 0 3px #ecb86626}
 .agresSteps li.done>b{color:#9ad5b2}.agresSteps li.done>b i{background:#9ad5b2;border-color:#9ad5b2;color:#14262b}
 .agresSteps li>:not(b){margin-left:26px}
-.agresActions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.agresCounter span{min-width:84px;text-align:center;font-size:12px;color:#cfdad6}
-.agresCounter button{width:32px;padding:5px 0!important}
-.agresLanes{display:grid;gap:4px}
-#rolePanel .agresLane{display:flex;justify-content:space-between;width:100%;text-align:left;background:#ffffff0a}
-.agresLane span{color:var(--muted,#9eafb0)}
 .agresTools{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0f1d22}
 .agresTools button:first-child{grid-column:1/-1}
 .agresCall .incidentIdentifier{font-size:12px;padding:2px 6px;min-width:0}
@@ -97,8 +91,7 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 .tabletSheet h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#8fc2ff}
 .tabletRow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #ffffff14;font-size:13px}
 .tabletRow span{color:#9eafb0}.tabletRow b{text-align:right}
-.tabletSheet .agresActions{margin-top:10px}
-.tabletOk{color:#9ad5b2!important;font-weight:700}
+.tabletSheet .tabletOk{color:#9ad5b2!important;font-weight:700}
 .tabletSheet .patientHealth{margin:0}
 #rolePanel .agresStatus{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#ecb8661f}
 .agresStatus span{font-size:12px;color:#f1dcb4}
@@ -120,7 +113,7 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 #driverView canvas{width:300px;height:190px;border-radius:6px}
 #driverView button{padding:8px 12px;border-radius:6px;border:1px solid #62787a;background:#20383d;color:#dbe8e3;font:inherit;font-size:12px;cursor:pointer}
 #driverView .cabCommands button[aria-pressed="true"]{background:#1d4f91;border-color:#4fa3e0;color:#fff}
-#driverView .cabCommands [data-cab-siren][aria-pressed="true"]{background:#a3242c;border-color:#e8543a}
+
 @media(max-width:1100px){#driverView canvas{width:220px;height:140px}#driverView .cabScreen{min-width:150px}}
 body.driverMode #rolePanel{opacity:.92}
 body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){display:none!important}
@@ -166,14 +159,11 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 .vehicleConsole .signalController .amberKey[aria-pressed=true]{--glow:#ff9d16;color:#ffd79a}
 .vehicleConsole .signalController .waterKey[aria-pressed=true]{--glow:#45d7ff}
 .vehicleConsole .signalController .workKey[aria-pressed=true]{--glow:#fff3c4}
-.vehicleConsole .signalController .momentaryKey[aria-pressed=true]{--glow:#ff4d4d}
 .vehicleConsole .signalController .signalKey:disabled{opacity:.38}
-/* Touches principales allumées (v235) : bouton plein comme une grosse LED, bleu, orange ou rouge. */
-.vehicleConsole .signalController .consoleButtons :is(.blueKey,.hornKey,.momentaryKey)[aria-pressed=true]{color:#fff;border-color:var(--rim);background:radial-gradient(circle at 50% 34%,var(--core) 0%,var(--glow) 52%,var(--deep) 100%);box-shadow:0 0 0 1px var(--rim),0 0 18px var(--glow),0 0 5px var(--core),inset 0 2px 3px #ffffff73}
+/* Touches principales allumées (v235) : bouton plein comme une grosse LED, bleu ou orange. */
+.vehicleConsole .signalController .consoleButtons :is(.blueKey,.hornKey)[aria-pressed=true]{color:#fff;border-color:var(--rim);background:radial-gradient(circle at 50% 34%,var(--core) 0%,var(--glow) 52%,var(--deep) 100%);box-shadow:0 0 0 1px var(--rim),0 0 18px var(--glow),0 0 5px var(--core),inset 0 2px 3px #ffffff73}
 .vehicleConsole .signalController .consoleButtons .blueKey[aria-pressed=true]{--glow:#1668f5;--core:#5fa8ff;--deep:#0a3aa8;--rim:#7db8ff}
 .vehicleConsole .signalController .consoleButtons .hornKey[aria-pressed=true]{--glow:#f59a1b;--core:#ffc761;--deep:#b56206;--rim:#ffd88f;color:#1d1204}
-.vehicleConsole .signalController .consoleButtons .momentaryKey[aria-pressed=true]{--glow:#d92525;--core:#ff6d63;--deep:#8d0f12;--rim:#ff9c95}
-.vehicleConsole .signalScreen .controllerLabel{color:#a9b8b4;font-weight:700}
 /* Balisage et volume du deux-tons : petites touches noires à liseré lumineux. */
 .vehicleConsole .signalController .amberModes .signalKey,.vehicleConsole .signalController .amberModes button{width:auto;height:auto;min-height:30px;padding:4px;border-radius:14px;font-size:10px}
 .vehicleConsole .signalController .amberModes .signalKey svg{width:18px;height:18px}
@@ -191,7 +181,7 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 #driverView .cabCommands{background:linear-gradient(#262c30,#1a1f22);border:1px solid #06080a;border-radius:14px;color:#a9b8b4}
 #driverView .cabCommands button{border:1px solid #49525a;border-radius:16px;background:radial-gradient(circle at 36% 30%,#3d454a,#0b0d0f);color:#e9eeec}
 #driverView .cabCommands button[aria-pressed="true"]{background:radial-gradient(circle at 50% 34%,#5fa8ff,#1668f5 52%,#0a3aa8);border-color:#7db8ff;box-shadow:0 0 14px #1668f5;color:#fff}
-#driverView .cabCommands [data-cab-siren][aria-pressed="true"]{background:radial-gradient(circle at 50% 34%,#ffc761,#f59a1b 52%,#b56206);border-color:#ffd88f;box-shadow:0 0 14px #f59a1b;color:#1d1204}
+#driverView .cabCommands :is([data-cab-siren],[data-cab-horn])[aria-pressed="true"]{background:radial-gradient(circle at 50% 34%,#ffc761,#f59a1b 52%,#b56206);border-color:#ffd88f;box-shadow:0 0 14px #f59a1b;color:#1d1204}
 /* Mon personnage (v233) : onglets Tenue, Bip et Radio, à gauche du panneau de commande. */
 #agresKit{position:fixed;right:calc(var(--hud-edge,16px) + 300px);bottom:calc(var(--dock-height,48px) + 18px);width:264px;z-index:21;background:#1a1f22;border:1px solid #3a4348;border-radius:10px;color:#e9eeec;font-size:13px;overflow:hidden;box-shadow:0 6px 18px #0004}
 #agresKit[hidden]{display:none}
@@ -224,3 +214,8 @@ body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 
 #agresKit .kitAsk{width:100%;margin-top:8px;padding:8px;background:#0f1315;border:1px solid #4b565b;border-radius:7px}#agresKit .kitAsk:hover{border-color:#ffb13b}
 #agresKit .kitAction button{width:100%;padding:8px;background:#0f1315;border:1px solid #4b565b;border-radius:7px}#agresKit .kitAction button+button{margin-top:6px}#agresKit .kitAction button:hover:not(:disabled){border-color:#ffb13b}#agresKit .kitAction button:disabled{opacity:.45;cursor:default}#agresKit .kitAction .agresPrimary{background:#ecb866;border-color:#ecb866;color:#1b2326;font-weight:700}
 #agresKit .kitStack{list-style:none;margin:0;padding:0;max-height:210px;overflow-y:auto}#agresKit .kitStack li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;line-height:1.35}#agresKit .kitStack li+li{border-top:1px solid #3a4549}#agresKit .kitStack li:first-child{padding-top:0}#agresKit .kitStack .kitSend{width:auto;margin:0;padding:6px 8px;font-size:12px}
+/* Ordres sur les lieux (v243) : réunis dans l'onglet Action, au-dessus de la montée dans l'engin. */
+#agresKit .kitOrders{display:grid;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #3a4549}
+#agresKit .kitOrders button+button{margin-top:0}
+#agresKit .agresCounter{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;text-align:center}
+#agresKit .agresLane{display:flex;justify-content:space-between;text-align:left}#agresKit .agresLane span{color:#a9bdb9}

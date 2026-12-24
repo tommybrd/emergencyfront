@@ -59,14 +59,41 @@ export function agresPose(e,c,minute){
 export function agresLabel(s,e){const chief=e&&crewLeader(e,s);return chief?`${chief.grade} ${chief.name}`:'Chef d’agrès';}
 const step=(done,label,body='',current=false)=>`<li class="${done?'done':current?'current':''}"><b><i aria-hidden="true">${done?'✓':''}</i>${label}</b>${body}</li>`;
 const act=(action,label,{primary=false,disabled=false,title=''}={})=>`<button class="${primary?'agresPrimary':''}" data-agres="${action}" ${disabled?'disabled':''} ${title?`title="${escapeHtml(title)}"`:''}>${label}</button>`;
-function roadSteps(e,c,lanes){
- const on=nozzleCount(e)>0,short=!on&&nozzleLimit(e)<1,r=c.extrication,ready=on&&e.hoses?.[0]?.progress>=1;
- const protect=step(on,'Protection incendie',`${on?`<small>${ready?'Lance en attente près des véhicules':'Lance en cours d’établissement'}</small>${lanes?`<div class="agresLanes">${lanes}</div>`:''}`:''}<div class="agresActions">${act('protect',on?'Replier la lance':'Établir une lance',{primary:!on,disabled:short,title:short?'Pas de binôme disponible pour le moment':on?'':'Une lance prête en cas de départ de feu'})}</div>`,!on);
+// Déroulé d'un accident : la tablette montre l'avancement, les ordres se donnent dans l'onglet Action.
+function roadSteps(e,c){
+ const on=nozzleCount(e)>0,r=c.extrication,ready=on&&e.hoses?.[0]?.progress>=1;
+ const protect=step(on,'Protection incendie',on?`<small>${ready?'Lance en attente près des véhicules':'Lance en cours d’établissement'}</small>`:'',!on);
  if(!r||!rescueTruck(e))return protect;
- const wait=!r.done&&!r.ordered;
- return protect+step(r.done,'Désincarcération',wait?`<small>Une victime est coincée</small><div class="agresActions">${act('extricate','Lancer la désincarcération',{primary:true})}</div>`:`<small>${escapeHtml(extricationStatus(c))}</small>`,!r.done);
+ return protect+step(r.done,'Désincarcération',`<small>${!r.done&&!r.ordered?'Une victime est coincée':escapeHtml(extricationStatus(c))}</small>`,!r.done);
 }
-// Panneau unique du chef d'agrès : en-tête (engin et phase), fiche de l'intervention, étapes, puis actions.
+const leadsCall=(e,c,engines)=>{const lead=callLead(c,engines);return !lead||lead.id===e.id;};
+const fightsFire=(e,c)=>!!(e.capacity&&fireCapable(e,c)&&!c.fireContained&&c.reconComplete);
+const roadWork=(e,c)=>protectsAccident(e,c)&&c.reconComplete&&c.siteCompletedAt==null;
+// Ordres du chef d'agrès sur les lieux, tous réunis dans l'onglet Action de son personnage.
+// due : un ordre attend sa décision, l'onglet le signale.
+export function sceneOrders(e,c,engines,vsav=null){
+ const orders=[];let due=false;
+ if(agresPhase(e,c)!=='scene')return {html:'',due};
+ const order=(action,label,options={})=>{orders.push(act(action,label,options));if(options.primary&&!options.disabled)due=true;};
+ const count=nozzleCount(e),limit=nozzleLimit(e);
+ if(leadsCall(e,c,engines)){
+  if(!c.reconComplete&&!c.reconLaunched&&!(c.reconProgress>0))order('recon','Partir en reconnaissance',{primary:true});
+  if(c.reconComplete&&!c.bilanSent&&!c.prevention)order('bilan','Transmettre le bilan',{primary:true});
+ }
+ if(c.accessClosed&&c.reconComplete&&!c.accessTask)order('access','Ouvrir la porte',{primary:true});
+ const next=vsav?.find(x=>x.await);if(next)order(`vsav:${next.key}`,escapeHtml(next.button),{primary:true});
+ const road=!vsav&&roadWork(e,c),fire=!vsav&&!road&&fightsFire(e,c);
+ if(road){
+  const r=c.extrication,short=!count&&limit<1;
+  if(r&&rescueTruck(e)&&!r.done&&!r.ordered)order('extricate','Lancer la désincarcération',{primary:true});
+  order('protect',count?'Replier la lance':'Établir une lance',{primary:!count,disabled:short,title:short?'Pas de binôme disponible pour le moment':count?'':'Une lance prête en cas de départ de feu'});
+ }
+ if(fire)orders.push(`<div class="agresCounter"><button data-agres="lance-" ${count?'':'disabled'} aria-label="Retirer un binôme">−</button><span>${count} / ${limit} binômes</span><button data-agres="lance+" ${count<limit?'':'disabled'} aria-label="Engager un binôme">+</button></div>`);
+ if(road||fire)for(const x of e.hoses||[])if(x.index<count)orders.push(`<button class="agresLane" data-agres-lance="${x.index}" title="Régler le binôme ${x.index+1} : débit, jet, position, ouverture">Binôme ${x.index+1}<span>${x.flow} L/min ›</span></button>`);
+ if(fire){order('hydrant',e.hydrant?'Replier l’alimentation':'Alimenter sur poteau');if(!count&&limit>0)due=true;}
+ return {html:orders.length?`<div class="kitOrders">${orders.join('')}</div>`:'',due};
+}
+// Panneau unique du chef d'agrès : en-tête (engin et phase), fiche de l'intervention, puis étapes.
 // options.next : état du bouton « Prochain départ » ; options.callCard : fiche détaillée préparée par la scène.
 function agresScreen(s,e,c,engines,options={}){
  const phase=agresPhase(e,c),name=e?.id||(s.agresChoice===ANY_ENGINE?'Prochain engin déclenché':s.agresChoice);
@@ -80,16 +107,15 @@ function agresScreen(s,e,c,engines,options={}){
  if(phase!=='scene')return head+card+tools;
  const lead=callLead(c,engines),leads=!lead||lead.id===e.id;
  const orders=!leads?`<p class="agresLead">${lead.kind==='VLCG'?'Le VLCG dirige l’intervention : vous exécutez ses ordres.':`${escapeHtml(lead.id)} est référent de l’intervention : vous exécutez ses ordres.`}</p>`:(lead?'<p class="agresLead">Vous êtes le référent : vous dirigez l’intervention.</p>':'');
- const fire=e.capacity&&fireCapable(e,c)&&!c.fireContained&&c.reconComplete,started=c.reconLaunched||c.reconComplete||c.reconProgress>0;
- const lanes=(e.hoses||[]).filter(x=>x.index<nozzleCount(e)).map(x=>`<button class="agresLane" data-agres-lance="${x.index}" title="Régler le binôme ${x.index+1} : débit, jet, position, ouverture">Binôme ${x.index+1}<span>${x.flow} L/min ›</span></button>`).join('');
- const vsav=options.vsav?options.vsav.map(s=>step(s.done,s.title,s.await?`<div class="agresActions"><button class="agresPrimary" data-agres="vsav:${s.key}">${escapeHtml(s.button)}</button></div>`:'',s.await)).join(''):'';
- const lances=fire?`<div class="agresActions agresCounter"><button data-agres="lance-" ${nozzleCount(e)?'':'disabled'} aria-label="Retirer un binôme">−</button><span>${nozzleCount(e)} / ${nozzleLimit(e)} binômes</span><button data-agres="lance+" ${nozzleCount(e)<nozzleLimit(e)?'':'disabled'} aria-label="Engager un binôme">+</button></div>${lanes?`<div class="agresLanes">${lanes}</div>`:''}<div class="agresActions">${act('hydrant',e.hydrant?'Replier l’alimentation':'Alimenter sur poteau')}</div>`:`<small>${c.reconComplete?(c.victimCount?'L’équipage prend les victimes en charge.':'Aucune lance nécessaire.'):'Après la reconnaissance.'}</small>`;
- const recon=step(c.reconComplete,'Reconnaissance',started?(c.reconComplete?'':`<small>${Math.round((c.reconProgress||0)*100)} %</small>`):`<div class="agresActions">${act('recon','Partir en reconnaissance',{primary:true})}</div>`,!c.reconComplete);
- const bilan=step(c.bilanSent,'Bilan à la salle',c.reconComplete&&!c.bilanSent?`<div class="agresActions">${act('bilan','Transmettre le bilan',{primary:true})}</div>`:'',c.reconComplete&&!c.bilanSent);
- const access=c.accessClosed&&c.reconComplete?step(!c.accessClosed,'Accès fermé',c.accessTask?'<small>Ouverture en cours</small>':`<div class="agresActions">${act('access','Ouvrir la porte',{primary:true})}</div>`,true):'';
+ const fire=fightsFire(e,c),count=nozzleCount(e),started=c.reconLaunched||c.reconComplete||c.reconProgress>0;
+ const vsav=options.vsav?options.vsav.map(x=>step(x.done,x.title,'',x.await)).join(''):'';
+ const crews=`<small>${fire?`${count} / ${nozzleLimit(e)} binômes engagés`:c.reconComplete?(c.victimCount?'L’équipage prend les victimes en charge.':'Aucune lance nécessaire.'):'Après la reconnaissance.'}</small>`;
+ const recon=step(c.reconComplete,'Reconnaissance',started&&!c.reconComplete?`<small>${Math.round((c.reconProgress||0)*100)} %</small>`:'',!c.reconComplete);
+ const bilan=step(c.bilanSent,'Bilan à la salle','',c.reconComplete&&!c.bilanSent);
+ const access=c.accessClosed&&c.reconComplete?step(false,'Accès fermé',c.accessTask?'<small>Ouverture en cours</small>':'',true):'';
  // FPT sur accident : protection incendie, puis désincarcération si une victime est coincée.
- const road=protectsAccident(e,c)&&c.reconComplete&&c.siteCompletedAt==null?roadSteps(e,c,lanes):'';
- return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${vsav||road||step(nozzleCount(e)>0||!fire&&c.reconComplete,'Binômes',lances,fire&&!nozzleCount(e))}</ol>`+tools;
+ const road=roadWork(e,c)?roadSteps(e,c):'';
+ return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${vsav||road||step(count>0||!fire&&c.reconComplete,'Binômes',crews,fire&&!count)}</ol>`+tools;
 }
 
 // Tablette du chef d'agrès : barre d'application, écran, onglets (intervention, ticket, bilan, moyens).
@@ -116,13 +142,13 @@ export function agresOutfit(e){
  if(!e.firstAid&&['VSAV','VLI'].includes(e.kind))return 'sap';
  return e.kind==='CCF'?'forest':e.kind==='VPL'?'water':'fire';
 }
-export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,clock=String}={}){
+export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,orders=null,clock=String}={}){
  const waiting=(status?1:0)+radio.length;
  const button=(id,label)=>`<button type="button" data-kit-tab="${id}" aria-expanded="${id===tab}">${label}</button>`;
- // L'engin attend son chef pour partir, ou il est arrivé : l'onglet Action le signale.
+ // L'engin attend son chef, il est arrivé, ou un ordre est à donner : l'onglet Action le signale.
  const called=!!(person?.engineWaiting||person?.aboard&&person.callWaiting);
  let body='';
- if(tab==='action')body=`<div class="kitAction">${agresBodyBar(engine,person)}</div>`;
+ if(tab==='action')body=`<div class="kitAction">${orders?.html||''}${agresBodyBar(engine,person)}</div>`;
  if(tab==='outfit')body=`<div class="kitGrid">${Object.entries(AGRES_OUTFITS).map(([id,label])=>`<button type="button" data-kit-outfit="${id}" aria-pressed="${id===outfit}">${label}</button>`).join('')}<button type="button" class="kitWide" data-kit-vest aria-pressed="${!!vest}">Gilet haute visibilité</button></div>`;
  if(tab==='pager'){const [last]=pages;body=last?`<div class="kitPager"><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>`:'<small>Aucun déclenchement depuis votre prise de poste.</small>';}
  // Tous les messages en attente, empilés du plus ancien au plus récent, chacun avec son bouton.
@@ -131,5 +157,5 @@ export function agresKit({tab='',engine=null,person=null,outfit='station',vest=f
   body=waiting?`<ul class="kitStack">${status?row(`Statut · ${escapeHtml(status.label)}`,'status'):''}${radio.map((m,i)=>row(escapeHtml(m.message),`radio:${i}`)).join('')}</ul>`:'<small>Aucun message à transmettre.</small>';
  }
  if(tab==='radio'&&reinforce)body+='<button type="button" class="kitAsk" data-kit-reinforce title="Engins, SMUR ou police, par radio au CODIS">Demander un renfort</button>';
- return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('action',`Action${called?'<i class="kitCount" aria-label="votre engin vous attend">!</i>':''}`)}${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
+ return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('action',`Action${called||orders?.due?`<i class="kitCount" aria-label="${called?'votre engin vous attend':'un ordre à donner'}">!</i>`:''}`)}${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
 }

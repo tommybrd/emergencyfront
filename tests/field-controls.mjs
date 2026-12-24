@@ -3,7 +3,7 @@ import './game-environment.mjs';
 import * as T from 'three';
 import {vehicle,medicalResponder} from '../dist/models.js';
 import {signalPanel,vehicleConsole as consoleFor} from '../dist/vehicle-console.js';
-import {agresPanel,agresKit,agresOutfit} from '../dist/agres-view.js';
+import {agresPanel,agresKit,agresOutfit,sceneOrders} from '../dist/agres-view.js';
 import {callLead,playerLeads,playerRuns} from '../dist/player-role.js';
 import {capability} from '../dist/operations.js';
 import {departureOrder} from '../dist/guard-campaign.js';
@@ -95,7 +95,7 @@ for(const options of [{lightForest:true,tankCapacity:2000},{tankCapacity:4000},{
 }
 console.log('PASS CCFL, CCFM and CCFS consoles expose only LDT and small hoses with two-line capacity');
 
-for(const kind of ['SAMU','POLICE']){const panel=signalPanel({kind,beacons:true,siren:false},{prefix:'data-unit-'});assert.match(panel,/data-unit-blue/);assert.match(panel,/data-unit-siren-once/);assert.doesNotMatch(panel,/data-siren-mode/);}
+for(const kind of ['SAMU','POLICE']){const panel=signalPanel({kind,beacons:true,siren:false},{prefix:'data-unit-'});assert.match(panel,/data-unit-blue/);assert.match(panel,/data-unit-siren-once/);assert.equal(panel.match(/hornKey/g).length,2,'sirène et coup bref : même couleur');assert.match(panel,/COUP BREF/);assert.doesNotMatch(panel,/APPEL/);assert.doesNotMatch(panel,/data-siren-mode/);}
 console.log('PASS pupitre SAMU et police : bleus, sirène et appel');
 
 {const vsr={id:'VSR',kind:'VSR',call:7,status:'scene',crew:3},call={id:7,status:'open',reconComplete:true,extrication:{patient:0,progress:0,approach:0,packing:0,unitId:null,done:false},patients:[{trapped:true}]},said=[];
@@ -105,7 +105,8 @@ console.log('PASS pupitre SAMU et police : bleus, sirène et appel');
 console.log('PASS désincarcération sur ordre du joueur');
 
 {const e={id:'FPTSR',kind:'FPT',status:'scene',call:3,capacity:3000,water:3000,nozzles:{lance:2},hoses:[{index:0,flow:250},{index:1,flow:250}],crew:6,model:{position:{x:0,z:0}}},c={id:3,type:'INC',reconComplete:true,accessClosed:true,victimCount:1,reconLaunched:true,reconProgress:1,siteCompletedAt:null,target:[10,10]};
- const html=agresPanel({agresChoice:'FPTSR'},e,c,[e]);
+ const html=sceneOrders(e,c,[e]).html,tablet=agresPanel({agresChoice:'FPTSR'},e,c,[e]);assert.doesNotMatch(tablet,/data-agres(-lance)?=/,'la tablette suit, elle ne commande pas');assert.match(tablet,/2 \/ \d binômes engagés/);assert.match(html,/data-agres="lance\+"[^]*data-agres="hydrant"/);
+ assert.match(agresKit({tab:'action',engine:e,person:{aboard:false,distance:2},orders:{html,due:true}}),/kitOrders[^]*data-agres="access"[^]*data-agres="board"/,'ordres puis montée dans l’engin');assert.match(agresKit({orders:{html,due:true}}),/un ordre à donner/);assert.equal(sceneOrders({...e,status:'enroute'},c,[e]).html,'','en route : aucun ordre');
  assert.match(html,/data-agres="access"/,'chef d’agrès : ouvrir la porte');assert.match(html,/data-agres-lance="1"/,'chef d’agrès : réglage de chaque binôme');assert.doesNotMatch(html,/data-agres="console"/);const person=body=>agresKit({tab:'action',engine:e,person:body});assert.match(person({aboard:false,distance:20}),/À pied · 20 m[^]*data-agres="board"/,'chef d’agrès : monter dans l’engin');assert.match(person({aboard:true}),/data-agres="alight"/,'chef d’agrès : descendre de l’engin');assert.match(agresKit({person:{aboard:false,engineWaiting:true}}),/vous attend/);assert.doesNotMatch(agresKit({person:{aboard:false}}),/vous attend/);}
 console.log('PASS poste chef d’agrès : porte, binômes, montée et descente');
 
@@ -114,8 +115,8 @@ console.log('PASS poste chef d’agrès : porte, binômes, montée et descente')
  assert.equal(callLead(c,[fpt,vsav]).id,'VSAV 1','le premier arrivé est référent');
  for(const status of['departing','enroute'])assert.equal(callLead(c,[fpt,vsav,{...vlcg,status}]).id,'VSAV 1','le VLCG en route ne commande pas encore');assert.equal(callLead(c,[fpt,vsav,{...vlcg,status:'scene'}]).id,'VLCG','le VLCG dirige une fois sur les lieux');
  const s={role:'agres',playerEngine:'FPT 1'};assert.equal(playerLeads(s,c,[fpt,vsav]),false);assert.equal(playerLeads(s,c,[fpt]),true,'référent : prend la direction');
- assert.doesNotMatch(agresPanel(s,fpt,c,[fpt,vsav,vlcg]),/data-agres="recon"/,'sous les ordres du VLCG : pas de reconnaissance à lancer');
- assert.match(agresPanel(s,fpt,c,[fpt]),/data-agres="recon"/,'référent : reconnaissance à lancer');}
+ assert.doesNotMatch(sceneOrders(fpt,c,[fpt,vsav,{...vlcg,status:'scene'}]).html,/data-agres="recon"/,'sous les ordres du VLCG : pas de reconnaissance à lancer');
+ assert.match(sceneOrders(fpt,c,[fpt]).html,/data-agres="recon"/,'référent : reconnaissance à lancer');}
 console.log('PASS direction de l’intervention : VLCG ou référent');
 
 {const e={id:'VSAV 1',kind:'VSAV',status:'scene',call:9,nozzles:{lance:0},hoses:[],crew:3,model:{position:{x:0,z:0}}},c={id:9,type:'SAP',name:'Malaise',reconComplete:true,victimCount:1,siteCompletedAt:null,target:[0,0]};
@@ -145,7 +146,7 @@ console.log('PASS VL CODIS : voiture du chef de salle, distincte du VLCG, condui
 console.log('PASS ordre de départ : VSAV 1, 2, 3 depuis la remise, le plus proche depuis la route');
 
 {const e={id:'VSAV 1',kind:'VSAV',status:'scene',call:9,nozzles:{lance:0},hoses:[],crew:3,model:{position:{x:0,z:0}}},c={id:9,type:'SUAP',name:'Malaise',reconComplete:true,bilanSent:true,victimCount:1,siteCompletedAt:null,target:[0,0]};
- const html=agresPanel({agresChoice:'VSAV 1'},e,c,[e],{vsav:[{key:'stretcher',title:'Brancard',button:'Prendre le brancard',done:true},{key:'load',title:'Chargement',button:'Charger la victime dans le VSAV',await:true},{key:'depart',title:'Départ vers le CH',button:'Partir vers le CH'}]});
+ const vsav=[{key:'stretcher',title:'Brancard',button:'Prendre le brancard',done:true},{key:'load',title:'Chargement',button:'Charger la victime dans le VSAV',await:true},{key:'depart',title:'Départ vers le CH',button:'Partir vers le CH'}],html=sceneOrders(e,c,[e],vsav).html;assert.match(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{vsav}),/Brancard[^]*Chargement[^]*Départ vers le CH/);
  assert.match(html,/data-agres="vsav:load"/,'le chef d’agrès décide du chargement');assert.doesNotMatch(html,/data-agres="vsav:depart"/,'une étape à la fois');
  const route=agresPanel({agresChoice:'VSAV 1'},{...e,status:'enroute'},c,[e],{});assert.match(route,/data-agres="driver"/,'vue conducteur proposée en route');}
 console.log('PASS VSAV du chef d’agrès : brancard, chargement et départ à la main ; vue conducteur en route');
@@ -153,9 +154,9 @@ console.log('PASS VSAV du chef d’agrès : brancard, chargement et départ à l
 {const {setFireProtection,nozzleCount}=await import('../dist/hydraulics.js');
  const e={id:'FPTSR',kind:'FPT',status:'scene',call:4,capacity:3000,water:3000,nozzles:{lance:0},hoses:[0,1].map(index=>({key:'lance',index,flow:250,progress:0,open:true,jet:'droit'})),crew:6,model:{position:{x:0,z:0}}};
  const c={id:4,type:'AVP',reconComplete:false,victimCount:1,patients:[{trapped:true}],siteCompletedAt:null,target:[10,10],extrication:{patient:0,progress:0,approach:0,packing:0,unitId:null,done:false,waiting:true}};
- const panel=()=>agresPanel({agresChoice:'FPTSR'},e,c,[e]);
+ const panel=()=>sceneOrders(e,c,[e]).html;
  assert.equal(setFireProtection(e,c,true),false,'pas de lance avant la reconnaissance');assert.doesNotMatch(panel(),/data-agres="(protect|extricate)"/);
- c.reconComplete=true;assert.match(panel(),/data-agres="protect"[^]*data-agres="extricate"/,'accident : protection incendie et désincarcération proposées');
+ c.reconComplete=true;assert.match(panel(),/data-agres="extricate"[^]*data-agres="protect"/,'accident : protection incendie et désincarcération proposées');
  assert.equal(setFireProtection(e,c,true),true);assert.equal(nozzleCount(e),1);assert.equal(e.hoses[0].open,false,'lance en attente : pas d’eau');assert.match(panel(),/Replier la lance/);
  c.extrication.ordered=true;assert.doesNotMatch(panel(),/data-agres="extricate"/);
  assert.equal(setFireProtection(e,c,false),true);assert.equal(nozzleCount(e),0);

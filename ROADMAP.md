@@ -768,3 +768,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Tenue de secours v242 — 23 décembre 2026
 
 - Tenue « Secours » du chef d’agrès : plus de valise rouge à la main.
+
+## Ordres centralisés v243 — 24 décembre 2026
+
+- Chef d’agrès : tous les ordres sur les lieux (reconnaissance, bilan, porte, lances, poteau, désincarcération, étapes du VSAV) sont dans l’onglet Action, avec une pastille quand un ordre attend. La tablette ne montre plus que l’avancement.
+- Panneau de commande : le titre « Balisage arrière » disparaît ; la touche « Appel » devient « Coup bref », de la même couleur que la sirène, aussi en vue cabine.

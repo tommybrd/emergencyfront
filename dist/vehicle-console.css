@@ -9,7 +9,7 @@
 .vehicleConsole .signalKey svg{width:33px;height:31px;flex:none;pointer-events:none}
 .vehicleConsole .blueKey{background:#719cad}.vehicleConsole .blueKey[aria-pressed=true]{background:#26c4ef;color:#062f43;box-shadow:inset 0 1px 0 #b9f5ff,0 0 8px #2abde646}
 .vehicleConsole .hornKey{background:#899d5e}.vehicleConsole .hornKey[aria-pressed=true]{background:#a4df32;color:#263700}
-.vehicleConsole .momentaryKey{background:#e3e8d9}.vehicleConsole .momentaryKey[aria-pressed=true]{background:#b3e957;color:#263b0e}
+
 .vehicleConsole .amberKey{background:#b4a36d}.vehicleConsole .amberKey[aria-pressed=true]{background:#ffbd37;color:#452d06}
 .vehicleConsole .workKey{background:#b9c8cb}.vehicleConsole .workKey[aria-pressed=true]{background:#ecf9f2;color:#173e4d;box-shadow:0 0 8px #d5ffed77}
 .vehicleConsole .waterKey{background:#588c95}.vehicleConsole .waterKey[aria-pressed=true]{background:#68ddda;color:#0c3847}
@@ -89,8 +89,8 @@
 .vehicleConsole .signalScreen{background:#1c2529;border:1px solid #0d171c;border-radius:6px;padding:8px}
 .vehicleConsole .signalKey{flex-direction:column;gap:4px;background:linear-gradient(#414e53,#263237);color:#e2ece8;border:1px solid #5b6b70;border-bottom:3px solid #131f23;border-radius:7px;min-height:62px}
 .vehicleConsole .signalKey small{font:700 9px Arial,sans-serif;letter-spacing:.05em}
-.vehicleConsole .blueKey{color:#87d0ed}.vehicleConsole .hornKey{color:#badd8d}.vehicleConsole .momentaryKey{color:#e5ebd7}.vehicleConsole .amberKey{color:#edbd6d}.vehicleConsole .workKey{color:#ecf5f1}
-.controllerStatus{display:flex;align-items:center;gap:5px;font:9px monospace;color:#a5beb8;padding:3px 0 9px;flex-wrap:wrap}.controllerStatus b{margin-right:auto;letter-spacing:.06em}.controllerLed{width:6px;height:6px;border-radius:50%;background:#4d615e}.controllerLed.lit{background:#4fdaff;box-shadow:0 0 5px #1bceff}.controllerLabel{font:9px monospace;letter-spacing:.08em;color:#c9ae7c;margin-top:9px}
+.vehicleConsole .blueKey{color:#87d0ed}.vehicleConsole .hornKey{color:#badd8d}.vehicleConsole .amberKey{color:#edbd6d}.vehicleConsole .workKey{color:#ecf5f1}
+.controllerStatus{display:flex;align-items:center;gap:5px;font:9px monospace;color:#a5beb8;padding:3px 0 9px;flex-wrap:wrap}.controllerStatus b{margin-right:auto;letter-spacing:.06em}.controllerLed{width:6px;height:6px;border-radius:50%;background:#4d615e}.controllerLed.lit{background:#4fdaff;box-shadow:0 0 5px #1bceff}
 .vehicleConsole .signalController .amberModes{grid-template-columns:repeat(6,minmax(0,1fr));border-top:0;padding-top:2px;margin-top:0}
 .vehicleConsole .vehicleNav{display:inline-flex;gap:4px;margin-left:auto}.vehicleConsole .vehicleNav .signalKey,.vehicleConsole .vehicleHeadingActions .signalKey{min-height:32px;width:36px;padding:4px;background:#283d43;border:1px solid #66817f;border-radius:4px;color:#d7e8df}.vehicleConsole .vehicleNav svg,.vehicleConsole .vehicleHeadingActions svg{width:22px;height:22px}.vehicleHeadingActions{display:flex;align-items:center;gap:4px}.vehicleConsole .vehicleHeadingActions .signalKey:disabled{opacity:.35}.vehicleConsole .vehicleNav [aria-pressed=true]{background:#44756e}
 

@@ -45,7 +45,7 @@ import {configureCrew} from './crew-config.js';
 import {shiftBriefHtml} from './shift-briefing.js';
 import {ownEngine,handles,engageRefusal,roleRefusal,playerRuns,playerAtCall,hasRole,roleLabel,rolePicker,loadRole,saveRole,chooseRole,ANY_ENGINE,agresChoices,playerLeads} from './player-role.js';
 import {dressedResponder} from './outfits.js';
-import {agresPanel,agresKit,agresOutfit,agresPose,agresPhase,agresLabel,cabDoor,engineStopped,BOARD_RANGE,routineRadio} from './agres-view.js';
+import {agresPanel,agresKit,sceneOrders,agresOutfit,agresPose,agresPhase,agresLabel,cabDoor,engineStopped,BOARD_RANGE,routineRadio} from './agres-view.js';
 import {createRoleAI,PLAYER_SCENE_SECONDS} from './role-ai.js';
 import {simulationClock,adaptSimulationSpeed,vehicleTimeScale} from './simulation-clock.js';
 import {nonPlayerStuck} from './nonplayer-recovery.js';
@@ -289,7 +289,7 @@ export function requestReinforcement(kind,c){
 }
 // Chef d'agrès : tout message radio de son engin attend qu'il le transmette depuis la tablette.
 function playerRadio(c,sender,text,urgent=false){state.statusSending=true;try{return radio(c,state.minute,sender,text,log,urgent);}finally{state.statusSending=false;}}
-// Chef d'agrès référent : le premier bilan est le sien, transmis depuis l'étape « Bilan à la salle ».
+// Chef d'agrès référent : le premier bilan est le sien, transmis depuis l'onglet Action.
 radioGate.playerBilan=c=>state.role==='agres'&&!!state.playerEngine&&engines.some(e=>e.id===state.playerEngine&&e.call===c.id)&&playerLeads(state,c,engines);
 radioGate.hold=(c,sender,message,urgent)=>{if(state.role!=='agres'||state.statusSending||!state.playerEngine||!(sender===state.playerEngine||sender==='Chef d’agrès'&&playerLeads(state,c,engines)))return false;const own=engines.find(x=>x.id===state.playerEngine);if(!own)return false;if(routineRadio(message)){log(`${own.id} — ${message}`);return true;}(own.pendingRadio??=[]).push({callId:c.id,message,urgent});if(own.pendingRadio.length>6)own.pendingRadio.shift();return true;};
 // Chef d'agrès d'un VSAV : brancard, chargement et départ vers le CH attendent sa décision.
@@ -803,7 +803,7 @@ function agresTabs(c,e){
  const row=(k,v)=>`<div class="tabletRow"><span>${k}</span><b>${v}</b></div>`;
  const ticket=`<section class="tabletSheet"><h3>Ticket de départ</h3>${row('Intervention',`I${String(c.id).padStart(2,'0')}`)}${row('Motif',escapeHtml(displayName(c)))}${row('Appel',t(c.at))}${row('Départ',t(e?.alertAt))}${row('Arrivée',e?.sceneSince!=null?t(e.sceneSince):'En route')}${row('Piquet',e?.size?`${e.size} sapeurs`:'—')}${row('Victimes',c.victimsKnown?String(c.victimCount||0):c.victimCount?'À confirmer':'Aucune signalée')}</section>`;
  const lead=c.bilanSent?'<p class="tabletOk">✓ Bilan transmis à la salle</p>':'';
- const bilan=`<section class="tabletSheet"><h3>Fiche bilan</h3>${c.victimCount?(patientHealthPanel(c)||'<p>Victimes en cours de reconnaissance.</p>'):'<p>Aucune victime signalée.</p>'}${lead}<div class="agresActions">${c.reconComplete&&!c.bilanSent&&!c.prevention?'<button class="agresPrimary" data-agres="bilan">Transmettre le bilan</button>':''}</div></section>`;
+ const bilan=`<section class="tabletSheet"><h3>Fiche bilan</h3>${c.victimCount?(patientHealthPanel(c)||'<p>Victimes en cours de reconnaissance.</p>'):'<p>Aucune victime signalée.</p>'}${lead}</section>`;
  const moyens=`<section class="tabletSheet"><h3>Moyens engagés</h3>${engaged.map(x=>row(escapeHtml(x.id)+(x.id===state.playerEngine?' · vous':''),escapeHtml(statusText(x)))).join('')||'<p>Aucun moyen.</p>'}${c.playerRequests?.length?row('Renfort en attente',escapeHtml(c.playerRequests.join(', '))):''}</section>`;
  return {ticket,bilan,moyens};
 }
@@ -812,9 +812,10 @@ const kit={tab:'',outfit:null,vest:null,pages:[]};
 const kitOutfit=e=>kit.outfit||agresOutfit(e),kitVest=e=>kit.vest??(kitOutfit(e)==='road'||agresOutfit(e)!=='station'&&state.calls.some(c=>c.id===e.call&&c.type==='AVP'));
 export const agresKitState=()=>{const e=myEngine();return {tab:kit.tab,outfit:kitOutfit(e),vest:kitVest(e),worn:agresAvatar?.userData.look??null,pages:kit.pages};};
 const agresPerson=e=>({aboard:agresAboard(e),distance:e&&agresAvatar?agresDoorDistance(e):null,walking:agresWalkMode,boarding:agresBoarding,engineWaiting:!!e&&agresHolds(e)&&(e.status==='departing'||!!e.controlWaiting?.includes('chef d’agrès')),callWaiting:agresAboard(e)&&e.status==='scene'});
+const vsavOrders=e=>e?.kind==='VSAV'&&e.patientAssigned&&e.patientTransportRequired!==false&&!e.patientWalking?VSAV_GATES.map(([,key,title,button])=>({key,title,button,done:!!e.vsavSteps?.[key],await:e.vsavAwait===key})):null;
 function renderAgresKit(){
  const panel=$('agresKit');panel.hidden=state.role!=='agres';if(panel.hidden)return;
- const e=myEngine();setMarkup(panel,agresKit({tab:kit.tab,engine:e,person:agresPerson(e),outfit:kitOutfit(e),vest:kitVest(e),pages:kit.pages,status:e?.pendingStatus,radio:e?.pendingRadio,reinforce:state.calls.some(c=>c.id===e?.call&&c.status!=='closed'&&c.siteCompletedAt==null),clock:time}));
+ const e=myEngine(),c=state.calls.find(c=>c.id===e?.call&&c.status!=='closed');setMarkup(panel,agresKit({orders:c?sceneOrders(e,c,engines,vsavOrders(e)):null,tab:kit.tab,engine:e,person:agresPerson(e),outfit:kitOutfit(e),vest:kitVest(e),pages:kit.pages,status:e?.pendingStatus,radio:e?.pendingRadio,reinforce:!!c&&c.siteCompletedAt==null,clock:time}));
 }
 // Au départ : la tenue de l'engin revient d'office et le bip garde les cinq derniers déclenchements.
 function agresPaged(e,c){kit.outfit=null;kit.vest=null;kit.pages.unshift({at:state.minute,engine:e.id,detail:displayName(c)+(c.address?', '+c.address:'')});kit.pages.length=Math.min(kit.pages.length,5);}
@@ -825,12 +826,12 @@ export function agresKitAction(name,value){
  if(name==='send')agresAction(value);
  renderAgresKit();
 }
-$('agresKit').onclick=ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;if(d.kitTab)agresKitAction('tab',d.kitTab);else if(d.agres)agresAction(d.agres);else if(d.kitOutfit)agresKitAction('outfit',d.kitOutfit);else if(d.kitSend)agresKitAction('send',d.kitSend);else if('kitVest' in d)agresKitAction('vest');else if('kitReinforce' in d)agresAction('reinforce');};
+$('agresKit').onclick=ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;if(d.kitTab)agresKitAction('tab',d.kitTab);else if(d.agresLance!=null){const e=myEngine();if(e)openLancePopup(e,Number(d.agresLance));}else if(d.agres)agresAction(d.agres);else if(d.kitOutfit)agresKitAction('outfit',d.kitOutfit);else if(d.kitSend)agresKitAction('send',d.kitSend);else if('kitVest' in d)agresKitAction('vest');else if('kitReinforce' in d)agresAction('reinforce');};
 const dressAgres=look=>dressedResponder(world,look,state.playerProfile);
 function renderRolePanel(){
  renderAgresKit();
  const panel=$('rolePanel');panel.hidden=state.role!=='agres';if(panel.hidden)return;
- const e=myEngine(),c=state.calls.find(c=>c.id===e?.call&&c.status!=='closed')||null;panel.classList.add('tablet');setMarkup(panel,agresPanel(state,e,c,engines,{next:{blocked:agresSkipBlocked()},callCard:c?agresCallCard(c):'',tab:agresTab,tabs:c?agresTabs(c,e):null,clock:time(state.minute),vsav:e?.kind==='VSAV'&&e.patientAssigned&&e.patientTransportRequired!==false&&!e.patientWalking?VSAV_GATES.map(([,key,title,button])=>({key,title,button,done:!!e.vsavSteps?.[key],await:e.vsavAwait===key})):null}));
+ const e=myEngine(),c=state.calls.find(c=>c.id===e?.call&&c.status!=='closed')||null;panel.classList.add('tablet');setMarkup(panel,agresPanel(state,e,c,engines,{next:{blocked:agresSkipBlocked()},callCard:c?agresCallCard(c):'',tab:agresTab,tabs:c?agresTabs(c,e):null,clock:time(state.minute),vsav:vsavOrders(e)}));
 }
 // Le personnage est visible à pied et disparaît dans la cabine ; la caméra le suit, puis suit l'engin.
 function updateAgresAvatar(dt){
@@ -863,7 +864,7 @@ function updateAgresAvatar(dt){
 const roleGate=unit=>ev=>{const refused=roleRefusal(state,ev.target,unit());if(refused){ev.stopPropagation();ev.preventDefault();log(refused,true);}};
 for(const id of['move','extinguish','return'])$(id).addEventListener('click',roleGate(()=>selected()),true);
 $('vehiclePanel').addEventListener('click',roleGate(()=>selected()),true);$('incidentPanel').addEventListener('click',roleGate(()=>state.role==='salle'?{call:callNow()?.id}:myEngine()),true);$('callList').addEventListener('click',roleGate(()=>null),true);$('fleet').addEventListener('click',roleGate(()=>null),true);
-$('rolePanel').onclick=ev=>{const tabButton=ev.target.closest('[data-agres-tab]');if(tabButton){agresTab=tabButton.dataset.agresTab;renderRolePanel();return;}const lanceRow=ev.target.closest('[data-agres-lance]');if(lanceRow){const e=myEngine();if(e)openLancePopup(e,Number(lanceRow.dataset.agresLance));return;}const action=ev.target.closest('[data-agres]')?.dataset.agres;if(action)agresAction(action);};
+$('rolePanel').onclick=ev=>{const tabButton=ev.target.closest('[data-agres-tab]');if(tabButton){agresTab=tabButton.dataset.agresTab;renderRolePanel();return;}const action=ev.target.closest('[data-agres]')?.dataset.agres;if(action)agresAction(action);};
 function updateAudioButton(){const on=isSoundOn(),button=$('audio');button.classList.toggle('muted',!on);button.setAttribute('aria-pressed',String(!on));button.setAttribute('aria-label',on?'Mettre en sourdine':'Réactiver le son');button.title=button.getAttribute('aria-label');button.querySelector('span').textContent=on?'🔊':'🔇';}
 $('audio').onclick=async()=>{await toggleSound();updateAudioButton();};
 function showSoundSettings(){modal(`<span class="eyebrow">CONFIGURATION</span><h2>Sons et radio</h2><p>Réglez ici le volume et les essais sonores.</p><label for="volume">Volume sonore</label><input id="volume" type="range" min="0" max="1" step=".05" value="${getVolume()}"><div class="soundTests"><button id="testPager">Tester le rappel SPV</button><button id="testCaptainPager">Tester le bipeur commandant</button><button id="testTwoTone">Tester le deux-tons</button><button id="radioVoice" ${radioVoice.supported?'':'disabled'}>${radioVoice.supported?(radioVoice.isMuted()?'Radio parlée coupée':'Radio parlée active'):'Radio parlée indisponible'}</button><button id="testRadio" ${radioVoice.supported?'':'disabled'}>Tester la radio</button></div><div class="actions"><button data-close>Fermer</button></div>`);$('volume').oninput=e=>setVolume(Number(e.target.value));$('testPager').onclick=async()=>{await testPager();updateAudioButton();};$('testCaptainPager').onclick=async()=>{await testCaptainPager();updateAudioButton();};$('testTwoTone').onclick=async()=>{await testTwoTone();updateAudioButton();};$('radioVoice').onclick=()=>{radioVoice.setMuted(!radioVoice.isMuted());radioVoice.activate();$('radioVoice').textContent=radioVoice.isMuted()?'Radio parlée coupée':'Radio parlée active';};$('testRadio').onclick=async()=>{if(!isSoundOn())await toggleSound();radioVoice.setMuted(false);radioVoice.activate();radioVoice.enqueue('Radio · CIS : Essai radio. Centre de secours de Valmont, reçu cinq sur cinq.',true,true);$('radioVoice').textContent='Radio parlée active';updateAudioButton();};};

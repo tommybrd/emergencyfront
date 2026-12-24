@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import './game-environment.mjs';
 import {ROLES,handles,ownEngine,engageRefusal,roleRefusal,chooseRole,loadRole,saveRole,playerRuns,agresChoices,rolePicker,ANY_ENGINE} from '../dist/player-role.js';
 import {reinforcementKinds,AI_DISPATCH_SECONDS,PLAYER_SCENE_SECONDS} from '../dist/role-ai.js';
-import {agresPhase,agresPose,agresPanel} from '../dist/agres-view.js';
+import {agresPhase,agresPose,agresPanel,sceneOrders} from '../dist/agres-view.js';
 import {shiftBriefHtml} from '../dist/shift-briefing.js';
 import {crewLeader} from '../dist/crew-identity.js';
 
@@ -51,10 +51,10 @@ import {crewLeader} from '../dist/crew-identity.js';
  assert.deepEqual(agresPose(e,c,2).point,[5,0]);assert.equal(agresPose(e,c,3.5).visible,false,'Inside the cab');
  e.status='enroute';assert.equal(agresPhase(e,c),'route');assert.equal(agresPose(e,c,4).visible,false);
  e.status='scene';assert.equal(agresPhase(e,c),'scene');const halfway=agresPose(e,c,5).point;assert.equal(halfway[1],27,'Walks toward the fire during reconnaissance');
- c.reconProgress=0;assert.match(agresPanel({agresChoice:'FPT 1'},e,c,[e]),/Partir en reconnaissance/);
+ c.reconProgress=0;assert.match(sceneOrders(e,c,[e]).html,/Partir en reconnaissance/);
  c.reconProgress=.4;assert.match(agresPanel({agresChoice:'FPT 1'},e,c,[e]),/40 %/,'Crew already started without me');
- c.reconLaunched=true;c.reconComplete=true;assert.match(agresPanel({agresChoice:'FPT 1'},e,c,[e]),/Transmettre le bilan/);
- c.bilanSent=true;assert(!agresPanel({agresChoice:'FPT 1'},e,c,[e]).includes('Transmettre'));
+ c.reconLaunched=true;c.reconComplete=true;assert.match(sceneOrders(e,c,[e]).html,/Transmettre le bilan/);
+ c.bilanSent=true;assert(!sceneOrders(e,c,[e]).html.includes('Transmettre'));
 }
 console.log('PASS postes de jeu : périmètres, refus, mémoire du choix, délais de la salle, étapes du chef d’agrès');
 
