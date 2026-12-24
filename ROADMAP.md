@@ -818,3 +818,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Vitesses du jeu v251 — 24 décembre 2026
 
 - Trois vitesses seulement : Normal (par défaut), ×2 et ×5. Elles accélèrent l’horloge, les engins et les actions du même pas ; la vitesse choisie s’affiche sur le bouton.
+
+## Équipes spécialisées hors des carrefours v252 — 24 décembre 2026
+
+- Chimique, radiologique, déblaiement et GRIMP entrent en ville en milieu de rue, sur leur voie. Leur véhicule pouvait apparaître au centre d’un carrefour et y bloquer définitivement les engins, surtout à l’entrée de la piste forestière.

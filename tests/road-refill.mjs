@@ -6,7 +6,8 @@ import {refillOrder,agresHandset,sceneOrders} from '../dist/agres-view.js';
 import {createRadioVoice} from '../dist/radio-voice.js';
 const {engines,state,onCall,dispatchUnits,advanceSimulation,returnEngine,agresAction}=await import('../dist/scene.js');
 const own=engines.filter(e=>!e.external&&!e.mutualAid&&!e.localVolunteer),fpt=own.find(e=>e.kind==='FPT'),ccf=own.find(e=>e.kind==='CCF');
-state.schedule=[];state.next=0;state.paused=false;state.role=null;
+// Journée calme : ni panne, ni mission de fond tirée au sort pendant le test.
+state.schedule=[];state.next=0;state.paused=false;state.role=null;state.nextMaintenanceAt=Infinity;state.policePlan=[];state.surveillancePlan=[];state.specialistPlan={at:Infinity,key:'x'};
 const call=extra=>{const c={id:++state.received,type:'OD',status:'waiting',progress:0,at:state.minute,radio:[],requires:'VTU',name:'Fuite',...extra};state.calls.push(c);onCall(c);return c;};
 const until=(test,limit=9000)=>{for(let i=0;i<limit&&!test();i++)advanceSimulation(.25);return test();};
 // Engin placé sur la route du retour, citerne entamée.

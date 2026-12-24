@@ -55,7 +55,9 @@ export function createSpecialists(world,{advance,actors,release}){
   return {id:`${info.short} ${units.filter(u=>u.team===team).length+1}`,team,kind:'SPECIALIST',service:true,model,crew,status:'called',segment:1,path:null,call:null};
  }
  function route(v,target,parking=null){const p=v.model.position;v.parking=parking;v.path=smoothRoute(parking?[...streetRoute([p.x,p.z],parking.entry,{startYaw:v.model.rotation.y,endYaw:parking.yaw}),parking.approach,parking.target]:streetRoute([p.x,p.z],target,{startYaw:v.model.rotation.y}));v.segment=1;}
- const entryFor=c=>entries.slice().sort((a,b)=>Math.abs(Math.hypot(a.a[0]-c.target[0],a.a[1]-c.target[1])-ENTRY_DISTANCE)-Math.abs(Math.hypot(b.a[0]-c.target[0],b.a[1]-c.target[1])-ENTRY_DISTANCE))[0];
+ // Entrée en milieu de rue, sur la voie de droite : apparaître dans un carrefour y bloquait tout le monde.
+ const lanes=entries.map(r=>{const dx=r.b[0]-r.a[0],dz=r.b[1]-r.a[1],n=Math.hypot(dx,dz);return {x:(r.a[0]+r.b[0])/2-dz/n*2.1,z:(r.a[1]+r.b[1])/2+dx/n*2.1,yaw:Math.atan2(dx,dz)};});
+ const entryFor=(v,c,others)=>{const gap=p=>Math.abs(Math.hypot(p.x-c.target[0],p.z-c.target[1])-ENTRY_DISTANCE);return lanes.filter(p=>others.every(o=>Math.hypot(o.position.x-p.x,o.position.z-p.z)>9)&&clearPlacement(v.model,p.x,p.z,p.yaw,others)).sort((a,b)=>gap(a)-gap(b))[0];};
  const farthest=c=>entries.slice().sort((a,b)=>Math.hypot(b.a[0]-c.target[0],b.a[1]-c.target[1])-Math.hypot(a.a[0]-c.target[0],a.a[1]-c.target[1]))[0];
  function request(s,c){
   const spec=c?.specialty;if(!spec||c.status==='closed')return {error:'Intervention terminée.'};
@@ -69,9 +71,8 @@ export function createSpecialists(world,{advance,actors,release}){
    const c=s.calls.find(c=>c.id===v.call);
    if(v.status==='called'){
     if(s.minute<v.arriveAt||!c)continue;
-    const r=entryFor(c),yaw=Math.atan2(r.b[0]-r.a[0],r.b[1]-r.a[1]);
-    if(!clearPlacement(v.model,r.a[0],r.a[1],yaw,actors().map(a=>a.model)))continue;
-    v.model.position.set(r.a[0],.2,r.a[1]);v.model.rotation.y=yaw;v.model.visible=true;v.status='enroute';const parking=reserveParking(v,c,actors());route(v,parking.target,parking);continue;
+    const at=entryFor(v,c,actors().filter(a=>a!==v).map(a=>a.model));if(!at)continue;
+    v.model.position.set(at.x,.2,at.z);v.model.rotation.y=at.yaw;v.model.visible=true;v.status='enroute';const parking=reserveParking(v,c,actors());route(v,parking.target,parking);continue;
    }
    if(v.path&&advance(v,dt)){release(v);v.path=null;
     if(v.status==='returning'){v.retired=true;v.model.visible=false;continue;}
@@ -93,5 +94,5 @@ export function createSpecialists(world,{advance,actors,release}){
  }
  // Gyrophares en route vers l'intervention, éteints sur place et au retour.
  function lights(t,night){for(const v of units){if(v.retired||v.model.visible===false)continue;const blue=v.status==='enroute';v.beacons=blue;updateBlueLedEffects(v.model,blue,t*1000,night);updateRotaryBeacons(v.model,blue,t,v.model.position);v.model.userData.headlights?.forEach(l=>l.material.emissiveIntensity=night||blue?3:0);if(v.model.userData.light){v.model.userData.light.visible=blue;v.model.userData.light.intensity=blue?(night?3:1):0;}}}
- return {units,request,update,tick,lights};
+ return {units,entries:lanes,request,update,tick,lights};
 }
