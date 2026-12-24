@@ -212,3 +212,7 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 #agresKit .kitGo{width:100%;margin-top:8px;padding:10px;border:0;border-radius:8px;background:#c4472f;color:#fff;font-weight:700}#agresKit .kitGo:hover{background:#d95339}
 @keyframes kitRing{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){#agresKit .kitPager.ringing{animation:none}}
+/* Vitesse choisie (v251) : « ×2 » ou « ×5 » remplace l'icône du compteur. */
+.speedControl .speedBadge{position:absolute;inset:0;display:grid;place-items:center;font:700 16px Inter,Arial,sans-serif;pointer-events:none}
+.speedControl:has(.speedBadge:not(:empty)){color:#142124;background:var(--accent)}
+.speedControl:has(.speedBadge:not(:empty)) svg{visibility:hidden}

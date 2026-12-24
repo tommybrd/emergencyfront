@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import './game-environment.mjs';
-import {adaptSimulationSpeed,vehicleTimeScale} from '../dist/simulation-clock.js';
+import {adaptSimulationSpeed,vehicleTimeScale,simulationClock,paceOf} from '../dist/simulation-clock.js';
 import {DEFENSE_SECTORS,defenseSector,sectorPolygon} from '../dist/defense-sectors.js';
 import {dispatchDistance,distanceLabel} from '../dist/dispatch-distance.js';
 const s={speed:60,speedMode:'auto',incoming:[],calls:[]};assert.equal(adaptSimulationSpeed(s,1),68);adaptSimulationSpeed(s,10);assert.equal(s.speed,90);s.incoming.push({});assert.equal(adaptSimulationSpeed(s,.25),13);s.incoming=[];s.calls=[{status:'transport'}];assert.equal(adaptSimulationSpeed(s,10),13);s.calls[0].status='closed';assert.equal(adaptSimulationSpeed(s,1),21);s.speedMode='manual';s.speed=30;assert.equal(adaptSimulationSpeed(s,1),30);
@@ -28,3 +28,6 @@ const {canEngage}=await import('../dist/operations.js');
 const recalled={...volunteerFleet[0],status:'departing'};mobilizeLocalCrew(recalled,540);tickLocalCrew(recalled,Math.max(...recalled.localCrew.map(p=>p.arrivalAt)));recalled.status='returning';assert(canEngage(recalled));const crewIds=[...recalled.crewIds];mobilizeLocalCrew(recalled,600);assert.equal(recalled.mobilization,0);assert.deepEqual(recalled.crewIds,crewIds);
 recalled.status='ready';recalled.localReturning=true;recalled.localReleaseAt=600;assert(canEngage(recalled));mobilizeLocalCrew(recalled,603);assert(!recalled.localReturning);assert(recalled.localCrew.every(p=>p.activity==='Rappel pendant le retour'&&p.departAt===603));assert(recalled.mobilization>0);assert.equal(recalled.crew,0);recalled.status='departing';tickLocalCrew(recalled,Math.max(...recalled.localCrew.map(p=>p.arrivalAt)));assert.equal(recalled.crew,recalled.size);
 console.log('PASS South units can retask during vehicle return or recall the same crew from their homeward walk');
+// Vitesses du joueur : Normal, ×2 et ×5 font avancer tout le jeu du même pas ; une valeur inconnue revient à Normal.
+for(const [pace,expected]of [[undefined,1],[1,1],[2,2],[5,5],[30,1]]){let at=0,done=0;const clock=simulationClock({now:()=>at,paused:()=>false,advance:s=>{done+=s;},pace:()=>paceOf({pace})});at=1000;clock.tick();assert.equal(done,expected);}
+console.log('PASS vitesses Normal, ×2 et ×5');

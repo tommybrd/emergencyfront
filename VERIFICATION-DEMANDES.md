@@ -788,3 +788,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Engin incendie sur le retour avec une citerne entamée : « Remplir la citerne » dans l’onglet Action (et touche poteau du panneau) l’envoie au poteau libre le plus proche. Il reste engageable en route, pendant le plein et ensuite.
 - Radio : « Parler » et « Transmettre le bilan » attendent que personne ne parle ; l’écran affiche « Ondes occupées ». Une courte pause entre deux messages laisse passer le joueur.
 - Sons fournis par le joueur (LaSonotheque.fr, 1443, 1298 et 1449) : moteur des camions selon la distance, bip de recul pendant les marches arrière, manœuvre pendant l’attaque d’un feu, accélération au départ de la caserne.
+
+## Vitesses du jeu v251 — 24 décembre 2026
+
+- Trois vitesses seulement : Normal (par défaut), ×2 et ×5. Elles accélèrent l’horloge, les engins et les actions du même pas ; la vitesse choisie s’affiche sur le bouton.

@@ -1,12 +1,15 @@
 // Both the background timer and animation frame share one clock, so time is
 // never counted twice. Small batches also keep long-tab resumes responsive.
-export function simulationClock({now=()=>performance.now(),paused,advance}){
+// pace : vitesse choisie par le joueur (1 normal, 2, 5) ; elle accélère tout le jeu d'un même pas.
+export const PACES=[1,2,5];
+export const paceOf=state=>PACES.includes(state.pace)?state.pace:1;
+export function simulationClock({now=()=>performance.now(),paused,advance,pace=()=>1}){
  let last=now(),debt=0;
- return {tick(at=now()){const seconds=Math.max(0,(at-last)/1000);last=Math.max(last,at);if(paused()){debt=0;return;}debt+=seconds;const step=Math.min(60,debt);debt-=step;if(step>0)advance(step);},pending:()=>debt};
+ return {tick(at=now()){const seconds=Math.max(0,(at-last)/1000);last=Math.max(last,at);if(paused()){debt=0;return;}debt+=seconds*pace();const step=Math.min(60,debt);debt-=step;if(step>0)advance(step);},pending:()=>debt};
 }
 
 // The automatic clock slows during calls; road motion keeps the 24-minute pace.
-// Manual speed selections still scale both clock and vehicles.
+// Un rythme fixe (speedMode « manual ») reste possible pour les tests, plus dans l'interface.
 export function adaptSimulationSpeed(state,seconds){
  if(state.speedMode!=='auto')return state.speed;
  const active=state.incoming?.length||state.calls.some(c=>c.status!=='closed'&&!c.noDispatch);
