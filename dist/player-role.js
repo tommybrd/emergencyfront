@@ -1,3 +1,4 @@
+import {SERVICES,serviceOfId} from './services.js';
 // Trois postes de jeu : ce que le rôle ne gère pas reste confié à l'IA. Sans rôle, le joueur garde toutes les commandes.
 export const ROLES={
  salle:{label:'Chef de salle',short:'Salle',detail:'J’engage tous les moyens.',hands:['qualify','dispatch','police','smur']},
@@ -13,6 +14,8 @@ export const hasRole=s=>isRole(s?.role);
 export const handles=(s,job)=>!hasRole(s)||ROLES[s.role].hands.includes(job);
 export const ownEngine=e=>!e.external&&!e.mutualAid&&!e.localVolunteer;
 export const agresChoices=engines=>engines.filter(e=>ownEngine(e)&&AGRES_KINDS.includes(e.kind));
+// Véhicules proposés par service ; les engins pompiers peuvent aussi rester au choix du CODIS.
+export const serviceEngines=(service,engines)=>service==='samu'?engines.filter(e=>e.kind==='SAMU'):agresChoices(engines);
 export function loadRole(storage=globalThis.localStorage){try{const raw=JSON.parse(storage?.getItem(ROLE_KEY)||'null');return isRole(raw?.role)?{role:raw.role,engine:raw.engine||ANY_ENGINE,...(raw.scene?{scene:true}:{})}:null;}catch{return null;}}
 export function saveRole(role,engine=ANY_ENGINE,storage=globalThis.localStorage,scene=false){try{storage?.setItem(ROLE_KEY,JSON.stringify({role,engine,...(scene?{scene:true}:{})}));}catch{}}
 export function chooseRole(s,role,engine=ANY_ENGINE){if(role!=null&&!isRole(role))return false;s.role=role;s.agresChoice=role==='agres'?engine:null;s.playerEngine=role==='agres'&&engine!==ANY_ENGINE?engine:null;return true;}
@@ -31,7 +34,7 @@ export const playerRuns=(s,e)=>!hasRole(s)||s.role==='agres'&&e?.id===s.playerEn
 export function callLead(c,engines){
  // Un VLCG déjà arrivé garde le commandement pendant qu'il change de place.
  const vlcg=engines.find(e=>e.call===c.id&&e.kind==='VLCG'&&(e.status==='scene'||e.status==='positioning'&&e.sceneSince!=null));if(vlcg)return vlcg;
- return engines.filter(e=>e.call===c.id&&e.status==='scene').sort((a,b)=>(a.sceneSince??Infinity)-(b.sceneSince??Infinity))[0]||null;
+ return engines.filter(e=>e.call===c.id&&e.status==='scene'&&e.kind!=='SAMU').sort((a,b)=>(a.sceneSince??Infinity)-(b.sceneSince??Infinity))[0]||null;
 }
 export const playerLeads=(s,c,engines)=>s.role==='agres'&&!c.hydrantRound&&callLead(c,engines)?.id===s.playerEngine;
 export const playerAtCall=(s,c,engines)=>s.role==='agres'&&engines.some(e=>e.id===s.playerEngine&&e.call===c.id);
@@ -59,6 +62,9 @@ const ROLE_ICONS={
 export function rolePicker(selected,engines,engine=ANY_ENGINE,scene=false){
  const posts=[...Object.entries(ROLES),['',{label:'Sans poste',short:'Tout',detail:'Je gère tout moi-même.'}]],current=isRole(selected)?selected:'';
  const card=([id,r])=>`<label class="roleCard"><input type="radio" name="playerRole" value="${id}" aria-label="${r.label} : ${r.detail}" ${current===id?'checked':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ROLE_ICONS[id]}</svg>${r.short}</label>`;
- const options=agresChoices(engines).map(e=>`<option value="${e.id}" ${engine===e.id?'selected':''}>${e.id}</option>`).join('');
- return `<fieldset class="rolePicker" aria-label="Votre poste">${posts.map(card).join('')}${posts.map(([id,r])=>`<p class="roleHint" data-role-hint="${id}">${r.label} : ${r.detail[0].toLowerCase()+r.detail.slice(1)}</p>`).join('')}<div class="roleOption"><select id="roleEngine" aria-label="Votre engin"><option value="${ANY_ENGINE}" ${engine===ANY_ENGINE?'selected':''}>Prochain engin déclenché</option>${options}</select><label class="roleScene"><input type="checkbox" id="roleScene" ${scene?'checked':''}> Je mène aussi les interventions</label></div></fieldset>`;
+ const service=serviceOfId(engine),name=e=>e.medicalTransport?`${e.id} · ambulance`:e.kind==='SAMU'?`${e.id} · voiture médicale`:e.id;
+ const options=id=>serviceEngines(id,engines).map(e=>`<option value="${e.id}" ${engine===e.id?'selected':''}>${name(e)}</option>`).join('');
+ const services=`<div class="roleServices" role="radiogroup" aria-label="Service">${Object.entries(SERVICES).map(([id,x])=>`<label><input type="radio" name="playerService" value="${id}" ${id===service?'checked':''}>${x.label}</label>`).join('')}</div>`;
+ const selects=Object.keys(SERVICES).map(id=>`<select id="roleEngine-${id}" data-service="${id}" aria-label="Votre engin">${id==='pompiers'?`<option value="${ANY_ENGINE}" ${engine===ANY_ENGINE?'selected':''}>Prochain engin déclenché</option>`:''}${options(id)}</select>`).join('');
+ return `<fieldset class="rolePicker" aria-label="Votre poste">${posts.map(card).join('')}${posts.map(([id,r])=>`<p class="roleHint" data-role-hint="${id}">${r.label} : ${r.detail[0].toLowerCase()+r.detail.slice(1)}</p>`).join('')}${services}<div class="roleOption">${selects}<label class="roleScene"><input type="checkbox" id="roleScene" ${scene?'checked':''}> Je mène aussi les interventions</label></div></fieldset>`;
 }

@@ -8,6 +8,8 @@ import {radioTitle} from './radio-titles.js';
 import {nozzleAllowed,nozzleCount,nozzleLimit,protectsAccident} from './hydraulics.js';
 import {rescueTruck,extricationStatus} from './extrication.js';
 import {ANY_ENGINE,callLead} from './player-role.js';
+import {SERVICES,serviceOf,serviceWords} from './services.js';
+import {smurOrders,smurSteps} from './smur-post.js';
 
 const MUSTER=[-73,82],RECON_WALK=14;
 // Le joueur commande son personnage à tout moment : marche, montée et descente de l'engin.
@@ -24,7 +26,7 @@ export function agresBodyBar(e,body){
  if(!body)return '';
  if(body.aboard){
   const stopped=engineStopped(e);
-  return `<p>À bord${e?' de '+escapeHtml(e.id):''}</p>${act('alight','Descendre de l’engin',{primary:stopped&&body.callWaiting,disabled:!stopped,title:stopped?'Descendre par la portière du chef d’agrès':'L’engin roule : attendez l’arrêt'})}`;
+  return `<p>À bord${e?' de '+escapeHtml(e.id):''}</p>${act('alight','Descendre de l’engin',{primary:stopped&&body.callWaiting,disabled:!stopped,title:stopped?'Descendre du véhicule':'L’engin roule : attendez l’arrêt'})}`;
  }
  const near=body.distance!=null&&body.distance<=BOARD_RANGE,where=body.distance==null?'À pied':`À pied · ${near?'à la portière':Math.round(body.distance)+' m de l’engin'}`;
  const board=e?act('board',body.boarding?'Je rejoins l’engin…':'Monter dans l’engin',{primary:!!body.engineWaiting,disabled:!engineStopped(e)&&!body.boarding,title:engineStopped(e)?'Rejoindre la portière et monter':'L’engin roule'}):'';
@@ -38,7 +40,7 @@ export function agresPhase(e,c){
  if(e.status==='departing')return 'montee';
  if(e.status==='enroute'||e.status==='positioning')return 'route';
  if(e.status==='scene'&&c)return 'scene';
- if(['transport','hospital','returning'].includes(e.status))return 'retour';
+ if(['transport','hospital','returning','awaitingEscortDeparture'].includes(e.status))return 'retour';
  return 'attente';
 }
 const PHASE_LABELS={attente:'En attente de déclenchement',montee:'Je monte dans l’engin',route:'En route',scene:'Sur les lieux',retour:'Retour'};
@@ -59,7 +61,7 @@ export function agresPose(e,c,minute){
  return {visible:false};
 }
 // Le joueur incarne le chef d'agrès de l'engin : son nom n'est connu qu'une fois l'équipage constitué.
-export function agresLabel(s,e){const chief=e&&crewLeader(e,s);return chief?`${chief.grade} ${chief.name}`:'Chef d’agrès';}
+export function agresLabel(s,e){const chief=e&&crewLeader(e,s);return chief?`${chief.grade} ${chief.name}`:serviceWords(e).post;}
 const step=(done,label,body='',current=false)=>`<li class="${done?'done':current?'current':''}"><b><i aria-hidden="true">${done?'✓':''}</i>${label}</b>${body}</li>`;
 const act=(action,label,{primary=false,disabled=false,title=''}={})=>`<button class="${primary?'agresPrimary':''}" data-agres="${action}" ${disabled?'disabled':''} ${title?`title="${escapeHtml(title)}"`:''}>${label}</button>`;
 // Déroulé d'un accident : la tablette montre l'avancement, les ordres se donnent dans l'onglet Action.
@@ -84,6 +86,7 @@ export function sceneOrders(e,c,engines,vsav=null,busy=false){
  const orders=[];let due=false;
  if(agresPhase(e,c)!=='scene')return {html:'',due};
  const order=(action,label,options={})=>{orders.push(act(action,label,options));if(options.primary&&!options.disabled)due=true;};
+ if(serviceOf(e)==='samu'){for(const o of smurOrders(e,c,engines,busy))order(`smur:${o.key}`,escapeHtml(o.label),o);return {html:orders.length?`<div class="kitOrders">${orders.join('')}</div>`:'',due};}
  const count=nozzleCount(e),limit=nozzleLimit(e);
  if(leadsCall(e,c,engines)){
   if(!c.reconComplete&&!c.reconLaunched&&!(c.reconProgress>0))order('recon','Partir en reconnaissance',{primary:true});
@@ -109,14 +112,15 @@ export function sceneOrders(e,c,engines,vsav=null,busy=false){
 // Panneau unique du chef d'agrès : en-tête (engin et phase), fiche de l'intervention, puis étapes.
 // options.next : état du bouton « Prochain départ » ; options.callCard : fiche détaillée préparée par la scène.
 function agresScreen(s,e,c,engines,options={}){
- const phase=agresPhase(e,c),name=e?.id||(s.agresChoice===ANY_ENGINE?'Prochain engin déclenché':s.agresChoice);
- const head=`<div class="agresHead"><div class="agresHeadTop"><span class="agresEyebrow">Chef d’agrès</span><span class="agresPhase phase-${phase}">${PHASE_LABELS[phase]}</span></div><b class="agresEngine">${escapeHtml(name)}</b></div>`;
+ const phase=agresPhase(e,c),words=serviceWords(e),name=e?.id||(s.agresChoice===ANY_ENGINE?'Prochain engin déclenché':s.agresChoice);
+ const head=`<div class="agresHead"><div class="agresHeadTop"><span class="agresEyebrow">${words.post}</span><span class="agresPhase phase-${phase}">${PHASE_LABELS[phase]}</span></div><b class="agresEngine">${escapeHtml(name)}</b></div>`;
  const card=c?(options.callCard||`<section class="agresCall"><div class="agresCallTitle"><span class="incidentIdentifier">I${String(c.id).padStart(2,'0')}</span><b>${escapeHtml(c.name||'')}</b>${c.playerReinforced?'<span class="reinforceBadge" title="Renfort demandé">R</span>':''}</div></section>`):'';
  if(phase==='attente'||!c){
   const n=options.next||{};
-  return head+`<section class="agresWait"><p>${e?.onRound&&e.call!=null?'Tournée poteaux en cours : vous restez disponible.':'Le CODIS déclenche votre engin : le bipeur sonne au départ.'}</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'L’heure défile jusqu’au prochain appel pour votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
+  return head+`<section class="agresWait"><p>${e?.onRound&&e.call!=null?'Tournée poteaux en cours : vous restez disponible.':words.wait}</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'L’heure défile jusqu’au prochain appel pour votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
  }
  if(phase!=='scene')return head+card;
+ if(serviceOf(e)==='samu')return head+card+`<ol class="agresSteps">${smurSteps(e,c,engines).map(x=>step(x.done,x.title,x.body?`<small>${x.body}</small>`:'',x.current)).join('')}</ol>`;
  const lead=callLead(c,engines),leads=!lead||lead.id===e.id;
  const orders=!leads?`<p class="agresLead">${lead.kind==='VLCG'?'Le VLCG dirige l’intervention : vous exécutez ses ordres.':`${escapeHtml(lead.id)} est référent de l’intervention : vous exécutez ses ordres.`}</p>`:(lead?'<p class="agresLead">Vous êtes le référent : vous dirigez l’intervention.</p>':'');
  const fire=fightsFire(e,c),count=nozzleCount(e),started=c.reconLaunched||c.reconComplete||c.reconProgress>0;
@@ -137,7 +141,7 @@ export function agresPanel(s,e,c,engines,options={}){
  let screen=agresScreen(s,e,c,engines,options);
  const cut=screen.indexOf('</b></div>')+10,head=screen.slice(0,cut);
  if(tab!=='actions')screen=head+options.tabs[tab];
- const bar=`<div class="tabletBar"><span>TABLETTE CA · SDIS 41</span><span>${e?`<b class="tabletTag">${escapeHtml(e.id)}</b>`:''}${options.clock?` ${escapeHtml(options.clock)}`:''}</span></div>`;
+ const bar=`<div class="tabletBar"><span>${serviceWords(e).tablet}</span><span>${e?`<b class="tabletTag">${escapeHtml(e.id)}</b>`:''}${options.clock?` ${escapeHtml(options.clock)}`:''}</span></div>`;
  const nav=c?`<nav class="tabletTabs" aria-label="Onglets de la tablette">${TABS.map(([id,icon,label])=>`<button data-agres-tab="${id}" aria-pressed="${id===tab}"><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>`:'';
  return bar+nav+`<div class="tabletScreen">${screen}</div>`;
 }
@@ -147,9 +151,10 @@ export function agresPanel(s,e,c,engines,options={}){
 const ROUTINE_RADIO=/^(Établissement |Lance sur nacelle établie|Position atteinte|Rejoignons la position|Placement demandé|Mousse coupée|Ventilation |Escortons |Protection incendie de l’accident|Lance de protection)/;
 export const routineRadio=message=>ROUTINE_RADIO.test(message);
 // Mon personnage : quatre onglets repliables (action, tenue, bip, radio), à gauche du panneau de commande.
-export const AGRES_OUTFITS={station:'Caserne',sport:'Sport',ceremony:'Cérémonie',sap:'Secours',road:'Secours routier',fire:'Feu',fireAri:'Feu + ARI',forest:'Forêt',water:'Eau',ropes:'Cordes',chemical:'Chimique',wasps:'Guêpes'};
+export const AGRES_OUTFITS=SERVICES.pompiers.outfits;
 // Tenue mise d'office : celle de l'engin au départ, la tenue de caserne en attendant.
 export function agresOutfit(e){
+ if(serviceOf(e)==='samu')return 'smur';
  if(!e||e.status==='ready')return 'station';
  if(!e.firstAid&&['VSAV','VLI'].includes(e.kind))return 'sap';
  return e.kind==='CCF'?'forest':e.kind==='VPL'?'water':'fire';
@@ -158,11 +163,11 @@ export function agresOutfit(e){
 export const radioQueue=({status=null,radio=[]}={})=>[...(status?[{key:'status',title:status.label,text:`Statut : ${status.label}`}]:[]),...radio.map((m,i)=>({key:`radio:${i}`,title:radioTitle(m.message),text:m.message}))];
 // Radio portative : l'écran empile les titres des messages (texte complet au survol et à l'émission), la touche de côté transmet celui qui est choisi, la croix l'écarte.
 // air : émission (« tx ») puis accusé de réception (« rx ») en cours.
-export function agresHandset({status=null,radio=[],pick=0,air=null,busy=false}={}){
- const queue=radioQueue({status,radio}),chosen=Math.min(pick,queue.length-1),sending=air?.phase==='tx';
+export function agresHandset({status=null,radio=[],pick=0,air=null,busy=false,engine=null}={}){
+ const words=serviceWords(engine),queue=radioQueue({status,radio}),chosen=Math.min(pick,queue.length-1),sending=air?.phase==='tx';
  const state=sending?'Émission':air?'Réception':busy?'Ondes occupées':queue.length?`${queue.length} en attente`:'Veille';
- const screen=sending?`<div class="radioAir"><span class="radioBars" aria-hidden="true">${'<i></i>'.repeat(7)}</span><p>«&nbsp;${escapeHtml(air.text)}&nbsp;»</p></div>`:air?'<div class="radioAir"><p>CODIS : bien reçu</p></div>':queue.length?queue.map((m,i)=>`<div class="radioRow"><button type="button" class="radioLine" data-kit-pick="${i}" aria-pressed="${i===chosen}" title="${escapeHtml(m.text)}"><span>${escapeHtml(m.title)}</span></button><button type="button" class="radioDrop" data-kit-drop="${i}" title="Supprimer sans transmettre" aria-label="Supprimer sans transmettre : ${escapeHtml(m.text)}">×</button></div>`).join(''):'<div class="radioAir"><p>Rien à transmettre</p></div>';
- return `<div class="radioSet${sending?' onAir':''}"><button type="button" class="radioTalk" data-kit-talk ${queue.length&&!air&&!busy?'':'disabled'} title="${busy&&!air?'Quelqu’un parle : attendez que les ondes soient libres':'Transmettre le message choisi'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></svg>${sending?'Émission':'Parler'}</button><div class="radioScreen"><div class="radioTop"><span>CODIS 41</span><span role="status">${state}</span></div><div class="radioLines">${screen}</div></div></div>`;
+ const screen=sending?`<div class="radioAir"><span class="radioBars" aria-hidden="true">${'<i></i>'.repeat(7)}</span><p>«&nbsp;${escapeHtml(air.text)}&nbsp;»</p></div>`:air?`<div class="radioAir"><p>${words.ack}</p></div>`:queue.length?queue.map((m,i)=>`<div class="radioRow"><button type="button" class="radioLine" data-kit-pick="${i}" aria-pressed="${i===chosen}" title="${escapeHtml(m.text)}"><span>${escapeHtml(m.title)}</span></button><button type="button" class="radioDrop" data-kit-drop="${i}" title="Supprimer sans transmettre" aria-label="Supprimer sans transmettre : ${escapeHtml(m.text)}">×</button></div>`).join(''):'<div class="radioAir"><p>Rien à transmettre</p></div>';
+ return `<div class="radioSet${sending?' onAir':''}"><button type="button" class="radioTalk" data-kit-talk ${queue.length&&!air&&!busy?'':'disabled'} title="${busy&&!air?'Quelqu’un parle : attendez que les ondes soient libres':'Transmettre le message choisi'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></svg>${sending?'Émission':'Parler'}</button><div class="radioScreen"><div class="radioTop"><span>${words.central}</span><span role="status">${state}</span></div><div class="radioLines">${screen}</div></div></div>`;
 }
 export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,orders=null,pick=0,air=null,busy=false,alert=null,clock=String}={}){
  const waiting=(status?1:0)+radio.length;
@@ -171,8 +176,8 @@ export function agresKit({tab='',engine=null,person=null,outfit='station',vest=f
  const called=!!(person?.engineWaiting||person?.aboard&&person.callWaiting);
  let body='';
  if(tab==='action')body=`<div class="kitAction">${orders?.html||''}${agresBodyBar(engine,person)}</div>`;
- if(tab==='outfit')body=`<div class="kitGrid">${Object.entries(AGRES_OUTFITS).map(([id,label])=>`<button type="button" data-kit-outfit="${id}" aria-pressed="${id===outfit}">${label}</button>`).join('')}<button type="button" class="kitWide" data-kit-vest aria-pressed="${!!vest}">Gilet haute visibilité</button></div>`;
+ if(tab==='outfit')body=`<div class="kitGrid">${Object.entries(serviceWords(engine).outfits).map(([id,label])=>`<button type="button" data-kit-outfit="${id}" aria-pressed="${id===outfit}">${label}</button>`).join('')}<button type="button" class="kitWide" data-kit-vest aria-pressed="${!!vest}">Gilet haute visibilité</button></div>`;
  if(tab==='pager'){const [last]=pages;body=last?`<div class="kitPager${alert?' ringing':''}"${alert?' role="alert"':''}><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>${alert?`<button type="button" class="kitGo" data-kit-go>${alert.aboard?'Reçu':'J’y vais'}</button>`:''}`:'<div class="kitPager"><span>Aucun message</span></div>';}
- if(tab==='radio')body=agresHandset({status,radio,pick,air,busy})+(reinforce?'<button type="button" class="kitAsk" data-kit-reinforce title="Engins, SMUR ou police, par radio au CODIS">Demander un renfort</button>':'');
+ if(tab==='radio')body=agresHandset({status,radio,pick,air,busy,engine})+(reinforce?'<button type="button" class="kitAsk" data-kit-reinforce title="Engins, SMUR ou police, par radio">Demander un renfort</button>':'');
  return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('action',`Action${called||orders?.due?`<i class="kitCount" aria-label="${called?'votre engin vous attend':'un ordre à donner'}">!</i>`:''}`)}${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
 }

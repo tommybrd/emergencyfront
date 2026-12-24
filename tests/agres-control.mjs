@@ -78,7 +78,7 @@ state.role=undefined;state.playerEngine=null;state.agresChoice=null;
 console.log('PASS chef d’agrès : marche libre (clic ou flèches), montée et descente à la demande, l’engin attend son chef pour partir et rentrer');
 
 {const {AGRES_OUTFITS}=await import('../dist/agres-view.js'),{dressedResponder,OUTFIT_KEYS}=await import('../dist/outfits.js'),T=await import('three');
- assert.deepEqual([...OUTFIT_KEYS].sort(),Object.keys(AGRES_OUTFITS).sort(),'chaque bouton de tenue a son modèle');assert.equal(OUTFIT_KEYS.length,12);
+ assert.deepEqual([...OUTFIT_KEYS].sort(),Object.values((await import('../dist/services.js')).SERVICES).flatMap(s=>Object.keys(s.outfits)).sort(),'chaque bouton de tenue a son modèle');assert.equal(Object.keys(AGRES_OUTFITS).length,12);
  const world=new T.Group(),profile={name:'Essai',outfit:'fire',grade:'captain'};
  for(const look of OUTFIT_KEYS){const g=dressedResponder(world,look,profile);assert.equal(g.userData.kitOutfit,look);assert(g.children.length>=6,look);const size=new T.Box3().setFromObject(g).getSize(new T.Vector3());assert(size.y>1.7&&size.y<2.4,look+' '+size.y);}
  {let bag=false;dressedResponder(world,'sap',profile).traverse(x=>{if(/Sac|Valise/.test(x.name))bag=true;});assert(!bag,'pas de valise à la main du chef d’agrès');}

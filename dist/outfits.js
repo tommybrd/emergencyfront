@@ -1,7 +1,7 @@
 // Tenues du personnage joueur : une silhouette commune, des pièces posées sur le buste, les bras et les jambes
 // (elles suivent donc la marche). Couleurs et ordre identiques à l'onglet Tenue.
 import * as T from 'three';
-import {box,cylinder,mat,person,captain,medicalResponder,dressMedicalResponder,forestResponder,breathingApparatus} from './models.js';
+import {box,cylinder,mat,person,captain,medicalResponder,smurResponder,dressMedicalResponder,forestResponder,breathingApparatus} from './models.js';
 const SKIN='#c99775',BAND='#dad474',BLACK='#1f2528',NAVY='#26364d';
 const paint=(g,ids,color)=>{for(const i of ids)g.children[i].material=mat(color);};
 const TORSO=[0,3,4],LEGS=[1,2],ARMS=[3,4];
@@ -19,6 +19,8 @@ function lightHelmet(g,color,goggles=true){
 }
 const base=(parent,name,top,pants)=>{const g=person(parent,0,0,top);g.name='Sapeur-pompier · '+name;paint(g,LEGS,pants);return g;};
 const BUILD={
+ smur(p){return smurResponder(p,0,0);},
+ ward(p){const g=base(p,'hôpital','#3f8f8a','#3f8f8a');g.name='Personnel hospitalier · tenue de bloc';bareArms(g);boots(g,'#f0f1e9');return g;},
  station(p){const g=medicalResponder(p,0,0);dressMedicalResponder(g,false);bareArms(g);return g;},
  sport(p){const g=base(p,'sport','#c32a27',NAVY);bareArms(g);
   for(const i of LEGS){box(g.children[i],.205,.36,.235,SKIN,0,-.07,0);box(g.children[i],.22,.12,.31,'#f0f1e9',0,-.265,.035);box(g.children[i],.21,.05,.24,'#e5e9df',0,-.18,0);}

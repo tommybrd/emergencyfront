@@ -815,3 +815,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Chef d’agrès : au déclenchement, le toit de la remise et des locaux s’efface jusqu’à la sortie de l’engin ; on voit les équipiers rejoindre l’ambulance, même si le joueur est déjà monté. L’alerte remettait auparavant le toit en place.
 - Les équipiers se suivent à deux mètres environ au lieu de marcher l’un sur l’autre ; la caméra du départ est un peu plus haute.
+
+## Poste SAMU v257 — 24 décembre 2026
+
+- Prise de poste, « Agrès » : choix du service (Pompiers ou SAMU), puis du véhicule (SMUR 1, voiture médicale ; SMUR 2, ambulance).
+- Médecin SMUR : il attend à l’hôpital en tenue blanche, le Centre 15 l’engage. Sur place : examiner, commencer les soins, transmettre le bilan, puis escorter le VSAV, lui laisser la victime ou la transporter avec le SMUR 2. Sans ordre, l’équipe poursuit seule après trente secondes ; les pompiers gardent le commandement.
+- Appel annulé avant le départ : le SMUR encore à l’hôpital redevient disponible aussitôt.

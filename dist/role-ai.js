@@ -56,7 +56,7 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
   const wanted=c.forAgres||state.playerEngine;
   if(state.role!=='agres'||!wanted||ids.includes(wanted))return ids;
   const mine=engines.find(e=>e.id===wanted);
-  if(!mine||!roundFree(mine)&&(mine.call!=null||mine.status!=='ready')||engagementError([mine],c,state.freeStaff,state.roster))return ids;
+  if(!mine||mine.kind==='SAMU'||!roundFree(mine)&&(mine.call!=null||mine.status!=='ready')||engagementError([mine],c,state.freeStaff,state.roster))return ids;
   const index=ids.findIndex(id=>{const other=engines.find(e=>e.id===id);return other&&other.kind===mine.kind&&!!other.firstAid===!!mine.firstAid&&(!!c.forAgres||!other.external&&!other.mutualAid&&!other.localVolunteer);});
   if(index<0)return c.forAgres?[...ids,mine.id]:ids;
   const swapped=[...ids];swapped[index]=mine.id;return swapped;

@@ -73,7 +73,9 @@ export function createSmurRegulation({state,engines,dispatch,release,emit}){
   requests.sort((a,b)=>Number(reportedMedicalEmergency(b.c))-Number(reportedMedicalEmergency(a.c))||a.c.smurRequest.at-b.c.smurRequest.at||a.c.id-b.c.id);
   for(const {c,missing} of requests){
    const r=c.smurRequest;let remaining=missing;
-   for(const unit of teams().filter(e=>e.status==='ready'&&!e.doctorAway&&e.call==null)){
+   // Médecin SMUR joué : son équipe part de préférence.
+   const mine=state.role==='agres'?state.playerEngine:null;
+   for(const unit of teams().filter(e=>e.status==='ready'&&!e.doctorAway&&e.call==null).sort((a,b)=>Number(b.id===mine)-Number(a.id===mine))){
     if(!remaining)break;
     if(!dispatch(unit,c)){remaining--;r.phase='engaged';r.unitIds=[...new Set([...(r.unitIds||[]),unit.id])];r.unitId=r.unitIds[0];say(c,`${unit.id} engagé sur décision médicale${r.unitIds.length>1?' · renfort médical':''}.`);}
    }
@@ -91,7 +93,9 @@ export function createSmurRegulation({state,engines,dispatch,release,emit}){
   if(c){for(const p of c.patients||[])if(p.medicalUnit===unit.id&&!p.medicalComplete)p.medicalUnit=null;if(!assigned(c).filter(e=>e!==unit).length)c.smurRequest={...c.smurRequest,phase:'finished',key:assessmentKey(c)};say(c,`${unit.id} désengagé par le CODIS, retour au CH.`);}
   release(unit);return null;
  }
- return {notify,engage,disengage,tick};
+ // Le médecin joué quitte les lieux : la régulation clôt la demande si aucune autre équipe n'est engagée.
+ function leave(unit){const c=state.calls.find(c=>c.id===unit.call);if(c&&!assigned(c).some(e=>e!==unit))c.smurRequest={...c.smurRequest,phase:'finished',key:assessmentKey(c)};release(unit);}
+ return {notify,engage,disengage,leave,tick};
 }
 export function smurNotificationPanel(c,direct=false,freeTeams=null){
  if(!(direct?c&&c.status!=='closed'&&c.siteCompletedAt==null:smurEligible(c)))return '';
