@@ -1,8 +1,8 @@
 // Trois postes de jeu : ce que le rôle ne gère pas reste confié à l'IA. Sans rôle, le joueur garde toutes les commandes.
 export const ROLES={
- salle:{label:'Chef de salle',scope:'Je gère l’ensemble des moyens',detail:'Vous engagez tous les moyens, police et SAMU compris. L’IA mène les interventions.',hands:['qualify','dispatch','police','smur']},
- caserne:{label:'Chef de caserne',scope:'Je gère ma caserne',detail:'Le CODIS engage vos engins ; vous gérez le personnel et les rappels.',hands:['recall']},
- agres:{label:'Chef d’agrès',scope:'Je gère mon véhicule',detail:'Vous conduisez un engin et menez la scène : reconnaissance, bilan, binômes.',hands:['scene']}
+ salle:{label:'Chef de salle',short:'Salle',detail:'J’engage tous les moyens.',hands:['qualify','dispatch','police','smur']},
+ caserne:{label:'Chef de caserne',short:'Caserne',detail:'Je gère le personnel et les rappels.',hands:['recall']},
+ agres:{label:'Chef d’agrès',short:'Agrès',detail:'Je mène mon engin et la scène.',hands:['scene']}
 };
 export const ROLE_KEY='valmont.role';
 export const ANY_ENGINE='tous';
@@ -36,7 +36,7 @@ export function callLead(c,engines){
 export const playerLeads=(s,c,engines)=>s.role==='agres'&&callLead(c,engines)?.id===s.playerEngine;
 export const playerAtCall=(s,c,engines)=>s.role==='agres'&&engines.some(e=>e.id===s.playerEngine&&e.call===c.id);
 // Commandes retirées de l'interface selon le rôle : le contrôle est refait au clic pour un bouton encore affiché.
-const SCENE='#move,#extinguish,[data-nozzle],[data-hydrant],[data-lance-select],[data-lance-open],[data-lance-move],[data-lance-jet],[data-lance-flow],[data-foam],[data-noria],[data-aerial-action],[data-ladder],[data-support-action],[data-lake-supply],[data-zone-light],[data-rescue],[data-placement],[data-placement-choice],[data-manual-place],[data-work]';
+const SCENE='#move,#extinguish,[data-nozzle],[data-hydrant],[data-lance-select],[data-lance-open],[data-lance-move],[data-lance-jet],[data-lance-flow],[data-foam],[data-noria],[data-aerial-action],[data-ladder],[data-support-action],[data-lake-supply],[data-zone-light],[data-rescue],[data-placement],[data-placement-choice],[data-work]';
 const DISPATCH='#return,[data-cis],[data-choose],[data-confirm],[data-departure-engage],[data-departure-edit],[data-recall],[data-captain-go],[data-abandon-incident]';
 const POLICE='[data-police],[data-police-force],[data-police-signal],[data-specialist]',SMUR='[data-notify-smur],[data-orientation]';
 export function roleRefusal(s,target,selected=null){
@@ -49,8 +49,16 @@ export function roleRefusal(s,target,selected=null){
  return null;
 }
 export const roleLabel=s=>hasRole(s)?ROLES[s.role].label:null;
+const ROLE_ICONS={
+ salle:'<path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM19 19c0 2-3 2-6 2"/>',
+ caserne:'<path d="M3 21V8l9-4 9 4v13M7 21v-9h10v9M7 15h10M7 18h10"/>',
+ agres:'<path d="M2 17V9h11v8M13 11h4l4 3v3h-2M9 17h6M2 17h1M3 6l12-1"/><circle cx="6" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/>',
+ '':'<path d="m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 16.500l9 5 9-5"/>'
+};
+// Choix du poste : quatre icônes, puis la phrase et l'option du seul poste retenu (affichées par la feuille de style).
 export function rolePicker(selected,engines,engine=ANY_ENGINE,scene=false){
- const card=(id,r)=>`<label class="roleCard"><input type="radio" name="playerRole" value="${id}" ${selected===id?'checked':''}><b>${r.label}</b><small>${r.scope}</small><span>${r.detail}</span></label>`;
+ const posts=[...Object.entries(ROLES),['',{label:'Sans poste',short:'Tout',detail:'Je gère tout moi-même.'}]],current=isRole(selected)?selected:'';
+ const card=([id,r])=>`<label class="roleCard"><input type="radio" name="playerRole" value="${id}" aria-label="${r.label} : ${r.detail}" ${current===id?'checked':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ROLE_ICONS[id]}</svg>${r.short}</label>`;
  const options=agresChoices(engines).map(e=>`<option value="${e.id}" ${engine===e.id?'selected':''}>${e.id}</option>`).join('');
- return `<fieldset class="rolePicker"><legend>Votre poste pour cette garde</legend>${Object.entries(ROLES).map(([id,r])=>card(id,r)).join('')}<label class="roleCard roleFull"><input type="radio" name="playerRole" value="" ${selected?'':'checked'}><b>Tout gérer moi-même</b><small>Sans poste : je fais tout</small><span>Vous engagez les secours et menez chaque intervention. Le plus chargé.</span></label><label class="roleEngine">Votre engin <select id="roleEngine">${options}<option value="${ANY_ENGINE}" ${engine===ANY_ENGINE?'selected':''}>Prochain engin déclenché</option></select></label><label class="roleScene"><input type="checkbox" id="roleScene" ${scene?'checked':''}> Je mène aussi les interventions</label></fieldset>`;
+ return `<fieldset class="rolePicker" aria-label="Votre poste">${posts.map(card).join('')}${posts.map(([id,r])=>`<p class="roleHint" data-role-hint="${id}">${r.label} : ${r.detail[0].toLowerCase()+r.detail.slice(1)}</p>`).join('')}<div class="roleOption"><select id="roleEngine" aria-label="Votre engin"><option value="${ANY_ENGINE}" ${engine===ANY_ENGINE?'selected':''}>Prochain engin déclenché</option>${options}</select><label class="roleScene"><input type="checkbox" id="roleScene" ${scene?'checked':''}> Je mène aussi les interventions</label></div></fieldset>`;
 }

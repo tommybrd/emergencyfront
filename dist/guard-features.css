@@ -1,18 +1,25 @@
 .guardChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}.guardChoices label{display:flex;flex-direction:column;gap:7px;font-size:13px}.guardChoices label:has(input[type=checkbox]){flex-direction:row;align-items:center}.guardChoices select{max-width:100%;padding:9px;background:#284247;color:#eff5e8;border:1px solid #6e8988}.guardHint{font-size:12px;color:#b8d1c6;line-height:1.5}.guardIncident{border-top:1px solid #78968c55;padding-top:8px;margin-top:8px}.guardIncident .actions{gap:5px;flex-wrap:wrap}.guardIncident button{font-size:11px;padding:7px}.guardAlbum{display:grid;grid-template-columns:1fr 1fr;gap:10px}.guardAlbum figure{margin:0}.guardAlbum img{width:100%}.guardAlbum figcaption{font-size:12px}#guardMap{position:absolute;right:285px;bottom:58px;width:330px;background:#183236ed;border:1px solid #769c94;border-radius:6px;z-index:14;padding:10px}#guardMap[hidden],#photoControls[hidden]{display:none}#guardMap svg{width:100%;height:200px}#guardMap circle{cursor:pointer}#guardMap small{display:block;font-size:10px;line-height:1.5}#guardMap>button{float:right}#photoControls{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:30}body.guardPhoto>header,body.guardPhoto>.dispatch,body.guardPhoto>#fleetSidebar,body.guardPhoto>#incidentPanel,body.guardPhoto>#vehiclePanel,body.guardPhoto>.bottom,body.guardPhoto>.cameraTools,body.guardPhoto>.sceneCaption,body.guardPhoto>#radioBanner,body.guardPhoto>.shiftline,body.guardPhoto>#guardMap{visibility:hidden}@media(max-width:900px){#guardMap{left:12px;right:auto;width:min(330px,calc(100vw - 260px))}.guardChoices{grid-template-columns:1fr}}
 
 /* Postes de jeu : choix à la prise de garde et commandes retirées selon le rôle. */
-.rolePicker{border:0;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.rolePicker legend{font-weight:700;margin-bottom:8px}
-.roleCard{display:grid;gap:4px;padding:10px;border:1px solid #ffffff33;border-radius:8px;cursor:pointer;align-content:start}
-.roleCard:has(input:checked){border-color:#ffd23f;background:#ffd23f1f}
-.roleCard input{position:absolute;opacity:0}
-.roleCard span{font-size:.8rem;line-height:1.3;opacity:.85}
-.roleEngine,.roleFull,.roleScene{grid-column:1/-1;font-size:.85rem}
-.rolePicker:not(:has(input[value="salle"]:checked)) .roleScene{display:none}
 .assignedRow .baseLabel{opacity:.7}
-.rolePicker:not(:has(input[value="agres"]:checked)) .roleEngine{display:none}
-@media (max-width:640px){.rolePicker{grid-template-columns:1fr}}
-.roleLocked :is([data-nozzle],[data-hydrant],[data-lance-select],[data-foam],[data-noria],[data-aerial-action],[data-ladder],[data-support-action],[data-lake-supply],[data-zone-light],[data-extricate],[data-rescue],[data-placement],[data-manual-place],[data-work],.incidentEquipment){display:none}
+#modal:has(.rolePicker){width:min(420px,calc(100vw - 24px));padding:18px}
+.rolePicker{border:0;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.roleCard{position:relative;display:grid;justify-items:center;gap:6px;padding:12px 4px;border:1px solid #ffffff26;border-radius:10px;color:#a9bdb9;font-size:13px;cursor:pointer}
+.roleCard svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.roleCard input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.roleCard:hover{border-color:#ffffff59}.roleCard:has(input:checked){border-color:#ecb866;background:#ecb8661f;color:#fff}.roleCard:has(input:checked) svg{color:#ecb866}
+.roleCard:has(input:focus-visible){outline:2px solid #ecb866;outline-offset:2px}
+.roleHint{display:none;grid-column:1/-1;margin:4px 0 0;font-size:13px;line-height:1.4;color:#cfdad6}
+.rolePicker:has(input[value="salle"]:checked) [data-role-hint="salle"],.rolePicker:has(input[value="caserne"]:checked) [data-role-hint="caserne"],.rolePicker:has(input[value="agres"]:checked) [data-role-hint="agres"],.rolePicker:has(input[value=""]:checked) [data-role-hint=""]{display:block}
+.roleOption{grid-column:1/-1;display:flex;align-items:center;min-height:38px;font-size:13px}
+.roleOption select{width:100%;padding:9px;border:1px solid #3d5257;border-radius:8px;background:#14262b}.roleScene{display:flex;align-items:center;gap:8px;cursor:pointer}
+.rolePicker:not(:has(input[value="salle"]:checked)) .roleScene,.rolePicker:not(:has(input[value="agres"]:checked)) #roleEngine{display:none}
+.shiftBrief:has(.rolePicker) .briefTitle{margin-right:auto;font-size:17px}
+.shiftBrief:has(.rolePicker) .briefMood{gap:6px;padding:0;color:#9ad5b2}.shiftBrief:has(.rolePicker) .briefMood[data-level="3"]{color:#e1b96b}.shiftBrief:has(.rolePicker) .briefMood[data-level="4"]{color:#ec8f69}
+.shiftBrief:has(.rolePicker) .briefMood b{font-size:12px;font-weight:500;color:inherit}.shiftBrief:has(.rolePicker) .briefTrendIcon{width:16px;height:16px}
+.shiftBrief:has(.rolePicker) .briefHeading>button{width:28px;height:28px;padding:0;font-size:18px;line-height:1}
+.shiftBrief:has(.rolePicker) .actions{margin:0}.shiftBrief:has(.rolePicker) .briefStart{width:100%;padding:11px}
+.roleLocked :is([data-nozzle],[data-hydrant],[data-lance-select],[data-foam],[data-noria],[data-aerial-action],[data-ladder],[data-support-action],[data-lake-supply],[data-zone-light],[data-extricate],[data-rescue],[data-placement],[data-work],.incidentEquipment){display:none}
 body[data-role="salle"] :is(#recallDuty,#recallAll,#recall,#dismissSpv){display:none}
 body[data-role="agres"] :is(.dispatch,#fleetSidebar:not(.baseShown),#codisToggle,.staffActions,.staffRecall){display:none}
 body[data-role="caserne"] :is([data-police],[data-notify-smur],[data-specialist]){display:none}

@@ -35,8 +35,8 @@ import {crewLeader} from '../dist/crew-identity.js';
  const s={};assert(!chooseRole(s,'pompier'));assert(chooseRole(s,'agres','VSAV 1'));assert.equal(s.playerEngine,'VSAV 1');assert(chooseRole(s,'agres',ANY_ENGINE));assert.equal(s.playerEngine,null);assert(chooseRole(s,null));assert.equal(s.role,null);
  const engines=[{id:'FPT 1',kind:'FPT'},{id:'VLCG',kind:'VLCG'},{id:'SMUR 1',kind:'SAMU',external:true}];
  assert.deepEqual(agresChoices(engines).map(e=>e.id),['FPT 1']);
- const picker=rolePicker('caserne',engines);for(const id of Object.keys(ROLES))assert(picker.includes(`value="${id}"`));assert(/value="caserne" checked/.test(picker));assert(picker.includes('Prochain engin déclenché'));assert(!picker.includes('value="VLCG"'));
- const brief=shiftBriefHtml({minute:480,shiftStart:480},picker);assert(brief.includes('rolePicker'));assert(!shiftBriefHtml({minute:480,shiftStart:480}).includes('rolePicker'));
+ const picker=rolePicker('caserne',engines);for(const id of Object.keys(ROLES))assert(picker.includes(`value="${id}"`));assert(/value="caserne"[^>]*checked/.test(picker));assert(picker.includes('Prochain engin déclenché'));assert(!picker.includes('value="VLCG"'));assert.equal(picker.match(/class="roleCard"/g).length,4);assert.equal(picker.match(/data-role-hint=/g).length,4);assert(/value=""[^>]*checked/.test(rolePicker(null,engines)),'sans poste : « Tout »');
+ const brief=shiftBriefHtml({minute:480,shiftStart:480},picker);assert(brief.includes('rolePicker'));assert(brief.includes('Votre poste'));assert(brief.includes('Garde habituelle'));assert(!shiftBriefHtml({minute:480,shiftStart:480}).includes('rolePicker'));
 }
 // Le CODIS déclenche tous les centres sans attendre le chef de caserne.
 {

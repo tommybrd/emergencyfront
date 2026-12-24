@@ -25,7 +25,6 @@ const symbols={radio:'<rect x="7" y="10" width="18" height="20" rx="2"/><path d=
  hydrant:'<path d="M10 25V11h13v14M7 25h19M9 11V7h15v4M13 7V4h7v3M6 13h4m13 0h5v8m-14-6h5"/>',
  station:'<path d="M4 26V11l13-8 13 8v15M8 26V14h18v12M8 18h18M8 22h18M17 3v6"/>',
  placeChoice:'<rect x="5" y="4" width="24" height="22" rx="3"/><path d="M13 21V9h5a4 4 0 0 1 0 8h-5"/>',
- placeMap:'<path d="M17 27s-8-8.2-8-14a8 8 0 0 1 16 0c0 5.8-8 14-8 14z"/><circle cx="17" cy="13" r="3"/>',
  incident:'<rect x="8" y="5" width="19" height="23" rx="2"/><path d="M13 5V2h8v3M13 12h9m-9 5h9m-9 5h6M4 13v10"/>',
  unblock:'<path d="M7 9a11 11 0 1 1-1 13M7 3v7H1M9 22v-8h11l5 5v3zM20 14v5h5"/><circle cx="12" cy="23" r="2"/><circle cx="22" cy="23" r="2"/>',
  left:'<path d="M29 15H4m8-7-8 7 8 7"/>',
@@ -120,10 +119,10 @@ export function vehicleNavigation(e,returnLabel='Retour au CIS',incident=null,pl
  if(e.kind==='SAMU')return '';
  return `<span class="vehicleNav">${incident!==null?placementKeys(e,incident,placing):''}${key({action:'data-cis',icon:'station',label:aerialReturnError(e)||returnLabel,disabled:['ready','hospital','transport','reconditioning','returning'].includes(e.status)||!!aerialReturnError(e)})}</span>`;
 }
-// Placement sur les lieux, dans la gestion de l'engin : emplacements proposés ou position choisie sur la carte.
+// Placement sur les lieux, dans la gestion de l'engin : emplacements proposés.
 export function placementKeys(e,incident,placing=false){
  if(!tacticalKinds.includes(e.kind)||!incident||e.call!==incident.id||!['departing','enroute','scene'].includes(e.status)||incident.siteCompletedAt!=null)return '';
  const error=placementError(e,incident),proposed=!incident.waterRescue&&incident.setting!=='beach';
- return (proposed?key({action:`data-placement="${e.id}"`,icon:'placeChoice',label:error||(placing?'Fermer les emplacements proposés':'Choisir un emplacement proposé'),on:placing,disabled:!!error}):'')+key({action:'data-manual-place',icon:'placeMap',label:error||'Placer l’engin sur la carte',disabled:!!error});
+ return proposed?key({action:`data-placement="${e.id}"`,icon:'placeChoice',label:error||(placing?'Fermer les emplacements proposés':'Choisir un emplacement proposé'),on:placing,disabled:!!error}):'';
 }
 export function vehicleRecoveryKey(e){return key({action:'data-unblock',icon:'unblock',label:canManualRecovery(e)?'Débloquer l’engin':'Déblocage disponible si le véhicule est bloqué en trajet',color:'warningKey',on:canManualRecovery(e),disabled:!canManualRecovery(e)});}

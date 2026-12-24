@@ -747,3 +747,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Chef d’agrès : tous les ordres sur les lieux (reconnaissance, bilan, porte, lances, poteau, désincarcération, étapes du VSAV) sont dans l’onglet Action, avec une pastille quand un ordre attend. La tablette ne montre plus que l’avancement.
 - Panneau de commande : le titre « Balisage arrière » disparaît ; la touche « Appel » devient « Coup bref », de la même couleur que la sirène, aussi en vue cabine.
+
+## Prise de garde allégée v244 — 24 décembre 2026
+
+- Choix du poste (maquette validée) : quatre icônes sur une ligne, une seule phrase et une seule option pour le poste choisi, niveau de la garde en petit.
+- Panneau de commande : touche « Placer l’engin sur la carte » retirée ; les emplacements proposés (P) restent.
