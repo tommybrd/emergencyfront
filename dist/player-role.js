@@ -33,7 +33,7 @@ export function callLead(c,engines){
  const vlcg=engines.find(e=>e.call===c.id&&e.kind==='VLCG'&&(e.status==='scene'||e.status==='positioning'&&e.sceneSince!=null));if(vlcg)return vlcg;
  return engines.filter(e=>e.call===c.id&&e.status==='scene').sort((a,b)=>(a.sceneSince??Infinity)-(b.sceneSince??Infinity))[0]||null;
 }
-export const playerLeads=(s,c,engines)=>s.role==='agres'&&callLead(c,engines)?.id===s.playerEngine;
+export const playerLeads=(s,c,engines)=>s.role==='agres'&&!c.hydrantRound&&callLead(c,engines)?.id===s.playerEngine;
 export const playerAtCall=(s,c,engines)=>s.role==='agres'&&engines.some(e=>e.id===s.playerEngine&&e.call===c.id);
 // Commandes retirées de l'interface selon le rôle : le contrôle est refait au clic pour un bouton encore affiché.
 const SCENE='#move,#extinguish,[data-nozzle],[data-hydrant],[data-lance-select],[data-lance-open],[data-lance-move],[data-lance-jet],[data-lance-flow],[data-foam],[data-noria],[data-aerial-action],[data-ladder],[data-support-action],[data-lake-supply],[data-zone-light],[data-rescue],[data-placement],[data-placement-choice],[data-work]';

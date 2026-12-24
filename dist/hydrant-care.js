@@ -30,3 +30,17 @@ export function tickRepairs(hydrants,minute){
  for(const h of repaired){delete h.userData.repairAt;h.userData.outOfService=false;h.name='Poteau incendie';marks(h).forEach(m=>m.visible=false);}
  return repaired.length;
 }
+// Tournée des poteaux : deux messages seulement, le départ et le retour. Le reste n'est pas annoncé (null).
+const ROUND_ROUTINE=/engagé sur l’intervention|arrivé sur les lieux|rentré au CIS/;
+export function roundMessage(message,engines,calls){
+ const number=message.match(/^(?:Prévention|Visite de prévention|Intervention|Tournée) n°(\d+)/);
+ if(number&&calls.some(c=>c.hydrantRound&&c.id===Number(number[1])))return null;
+ if(/^18 \/ 112 — Tournée de contrôle des poteaux/.test(message))return null;
+ const e=engines.find(e=>e.onRound&&message.startsWith(e.id+' '));
+ if(!e)return message;
+ if(/prend le départ/.test(message))return `${e.id} — Départ pour tournée poteaux.`;
+ if(/— Retour CIS\./.test(message))return `${e.id} — Retour caserne.`;
+ return ROUND_ROUTINE.test(message)?null:message;
+}
+// L'engin en tournée (ou qui en revient) peut prendre une intervention à tout moment.
+export const roundFree=e=>!!e?.onRound&&['departing','enroute','positioning','scene','returning'].includes(e.status);

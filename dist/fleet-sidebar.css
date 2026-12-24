@@ -132,10 +132,18 @@
 /* Panneau du CIS masquable (v224) */
 #fleetSidebar .fleetHead{position:relative}
 #fleetSidebar .fleetHide{position:absolute;top:5px;right:6px;width:24px;height:24px;padding:0;display:grid;place-items:center;border:1px solid var(--border);border-radius:4px;background:#294348;color:var(--text);font-size:18px;line-height:1;z-index:1}
-#fleetSidebar .fleetHide:hover,.fleetShow:hover{background:#3b5152}
-.fleetShow{position:absolute;z-index:6;right:var(--hud-edge);top:var(--hud-top);height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:6px;color:var(--text);font:600 13px Inter,Arial,sans-serif}
-.fleetShow[hidden]{display:none}
+#fleetSidebar .fleetHide:hover{background:#3b5152}
 body.fleetHidden #fleetSidebar{display:none}
-body.fleetHidden{--fleet-width:0px;--map-right:calc(var(--hud-edge) + 74px)}
+body.fleetHidden{--fleet-width:0px;--map-right:calc(var(--hud-edge) + 104px)}
 #fleetSidebar #fleetTitle{padding-right:30px}
 #vehiclePanel .placementChoices{flex-wrap:wrap;margin:0 0 10px}#vehiclePanel .placementChoices>button:not(.closePlacement){flex:1 1 28%}#vehiclePanel .placementChoices .closePlacement{flex:0 0 30px;display:grid;place-items:center;padding:0}
+/* Casernes (v249) : onglets au bord droit, empilés panneau fermé, en rangée au-dessus du panneau ouvert. */
+.stationViews{position:absolute;z-index:6;right:var(--hud-edge);top:var(--hud-top);width:var(--fleet-width);display:flex;gap:4px;padding:0;border:0;pointer-events:auto}
+.stationViews button{flex:1 1 auto;min-width:0;height:36px;padding:0 2px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:6px;color:var(--text);font:600 12px Inter,Arial,sans-serif;white-space:nowrap}
+.stationViews button:hover{background:#3b5152}
+.stationViews button.active{background:#47645a;border-color:#cae0b7}
+#fleetSidebar{top:calc(var(--hud-top) + 42px)}
+body[data-role="agres"] #fleetShow{display:none}
+:is(body.fleetHidden,body[data-role="agres"]:has(#fleetSidebar:not(.baseShown))) .stationViews{flex-direction:column;align-items:stretch;width:92px;gap:6px}
+:is(body.fleetHidden,body[data-role="agres"]:has(#fleetSidebar:not(.baseShown))) .stationViews button{flex:none;justify-content:flex-start;padding:0 12px;font-size:13px;background:var(--panel);border-color:var(--border)}
+:is(body.fleetHidden,body[data-role="agres"]:has(#fleetSidebar:not(.baseShown))) .stationViews button::before{content:'‹'}

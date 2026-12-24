@@ -1,7 +1,6 @@
 import {rescueTruck} from './extrication.js';
 import {firstAidFire} from './operations.js';
 import {placementError,tacticalKinds} from './tactical-placement.js';
-import {pumpCapacity} from './hydraulics.js';
 import {foamError} from './foam.js';
 import {escapeHtml} from './player-profile.js';
 import {AMBER_PATTERNS,amberDefault} from './signalling.js';
@@ -12,6 +11,8 @@ import {canManualRecovery} from './traffic-recovery.js';
 const symbols={radio:'<rect x="7" y="10" width="18" height="20" rx="2"/><path d="M11 10V2m0 14h10M11 21h10m-10 4h6M21 3q7 0 7 7"/>',noria:'<path d="M6 10h20l-5-5m5 5-5 5M26 22H6l5 5m-5-5 5-5"/>',
  lake:'<path d="M3 24q4-4 8 0t8 0t8 0M3 29q4-4 8 0t8 0t8 0M7 20V8h13v12m-4 0h8m-6-4h4"/>',
  foam:'<path d="m4 24 7-7m-2-3 5-5 6 6-5 5zM20 7l7-3m-4 7 7-1"/><circle cx="24" cy="21" r="3"/><circle cx="29" cy="25" r="2"/><circle cx="18" cy="25" r="2"/>',
+ headlight:'<path d="M15 5q9 0 9 10t-9 10q-3-10 0-20ZM11 8l-8-2m7 7-8-1m8 5-8 1m9 4-8 2"/>',
+ hazard:'<path d="M17 4 30 26H4ZM17 12l6 10H11Z"/>',
  beacon:'<path d="M9 24V14a7 7 0 0 1 14 0v10M6 25h20M16 2v3M3 10l4 2m19 0 4-2M6 4l3 4m14 0 3-4"/>',
  horn:'<path d="M4 13h6l10-6v16l-10-6H4zM24 10q6 5 0 10M28 7q8 8 0 16"/>',
  pedal:'<path d="M4 10h5l8-5v14l-8-5H4zM21 7q6 5 0 10M13 25h16l-3-4H16zM21 26v2"/>',
@@ -77,11 +78,13 @@ function signalButtons(e,autoSiren,prefix='data-'){
 }
 // Pupitre réduit du SMUR et de la police : ils n'ont ni pompe ni balisage à régler.
 export function signalPanel(e,{autoSiren=false,prefix='data-',screen=''}={}){return `<div class="signalController"><div class="signalScreen">${screen}<div class="consoleButtons" role="group" aria-label="Commandes embarquées">${signalButtons(e,autoSiren,prefix).map(key).join('')}</div></div></div>`;}
-export function vehicleConsole(e,{boarding=false,autoSiren=false,returnLabel='Retour au CIS',incident=null,engines=[],supply=null,lakeSupply=null,lance=null,lanceMove=null,lanceOrders=true,screen=''}={}){
+export function vehicleConsole(e,{headlights=false,boarding=false,autoSiren=false,returnLabel='Retour au CIS',incident=null,engines=[],supply=null,lakeSupply=null,lance=null,lanceMove=null,lanceOrders=true,screen=''}={}){
  const scene=e.status==='scene',fire=e.capacity>0&&e.kind!=='CCGC',amber=amberDefault(e);
  const attackOn=e.aerial?.mode==='attack',rescueOn=e.aerial?.mode==='rescue',attackError=e.kind==='EPA'?aerialActionError(e,incident,'attack',engines):null,rescueError=e.kind==='EPA'?aerialActionError(e,incident,'rescue',engines):null;
  const buttons=[
   ...signalButtons(e,autoSiren),
+  {action:'data-headlights',icon:'headlight',label:headlights?'Éteindre les phares':'Allumer les phares',color:'lampKey',caption:'PHARES',on:headlights},
+  {action:'data-hazards',icon:'hazard',label:e.hazards?'Couper les feux de détresse':'Feux de détresse',color:'hazardKey',caption:'WARNING',on:!!e.hazards},
   ...(e.kind==='VSR'?[{action:'data-support-action="road-sign"',icon:'roadSign',label:e.roadSignDeployed?'Replier le panneau de signalisation':'Déployer le panneau de signalisation',color:'amberKey',on:e.roadSignDeployed,disabled:!!e.path||!['scene','idle','ready'].includes(e.status)}]:[]),
   ...(rescueTruck(e)&&incident?.extrication&&!incident.extrication.done?[{action:'data-extricate',icon:'stretcher',label:incident.extrication.ordered?'Désincarcération en cours':e.status==='scene'?'Lancer la désincarcération de la victime coincée':'Désincarcération possible une fois sur place',color:'workKey',caption:'DÉSINC.',on:!!incident.extrication.ordered,disabled:!scene||!!incident.extrication.ordered}]:[]),
   ...(e.zoneLightRig?[{action:'data-zone-light',icon:e.kind==='EPA'?'flood':'mast',label:e.kind==='EPA'?'Éclairage de zone':'Mât d’éclairage',color:'workKey',on:e.zoneLighting,disabled:!scene,busy:e.zoneLighting?e.zoneLightRig.extension<1:e.zoneLightRig.extension>0}]:[]),
@@ -95,7 +98,7 @@ export function vehicleConsole(e,{boarding=false,autoSiren=false,returnLabel='Re
   ...(fire?[{action:'data-hydrant',icon:'hydrant',label:e.hydrant?.userData?.supplyKind==='lake'?'Aspiration au lac active':e.hydrant?'Débrancher le poteau d’incendie':e.supplyProgress>0?'Rangement de l’alimentation':supply?`Alimenter sur poteau · ${Math.round(supply.distance)} m de tuyaux`:'Aucun poteau accessible · citerne uniquement',color:'waterKey',on:!!e.hydrant,disabled:!scene||e.hydrant?.userData?.supplyKind==='lake'||!e.hydrant&&!supply,busy:e.hydrant?e.supplyProgress<1:e.supplyProgress>0}]:[])
  ];
  const modes=e.model.userData.rearAmber?.length>=8?`<div class="amberModes" role="group" aria-label="Sens de la rampe orange vus depuis l’arrière"><button type="button" class="signalKey amberKey offKey" data-amber-mode="off" title="Éteindre la rampe orange" aria-label="Rampe arrière · OFF" aria-pressed="${!amber}">OFF</button>${AMBER_PATTERNS.map(([mode,label])=>key({action:`data-amber-mode="${mode}"`,icon:mode,label:'Rampe arrière · '+label,color:'amberKey',on:amber&&(e.amberPattern||'alternate')===mode})).join('')}</div>`:e.model.userData.rearAmber?.length?`<div class="amberModes"><button data-amber-mode="off" aria-pressed="${!amber}">OFF</button><button data-amber-mode="flash" aria-pressed="${!!amber}">Orange</button></div>`:'';
- const pump=fire?`<div class="pumpScreen">${waterInstrument(e)}<p class="nozzleCrew">Pompe · ${pumpCapacity(e).toLocaleString('fr-FR')} L/min max${e.pumpLimited?' · Débit partagé à la limite de pompe':''}</p><p class="nozzleCrew">${nozzleCount(e)} lance(s) demandée(s) · ${nozzleLimit(e)} ${e.kind==='CCF'?'ligne(s) disponible(s)':'binôme(s) disponible(s)'}${nozzleCount(e)>nozzleLimit(e)?' · Lances en attente d’effectif':''}</p>${e.hydrant&&e.supplyProgress>=1&&!e.longSupplyProvider?'<p class="nozzleCrew">Alimentation établie · binôme d’alimentation libéré</p>':''}${lanceOrders?lancePanel(e,incident,scene,lance):''}</div>`:'';
+ const pump=fire?`<div class="pumpScreen">${waterInstrument(e)}${e.hydrant&&e.supplyProgress>=1&&!e.longSupplyProvider?'<p class="nozzleCrew">Alimentation établie · binôme d’alimentation libéré</p>':''}${lanceOrders?lancePanel(e,incident,scene,lance):''}</div>`:'';
  return `<div class="signalController ${e.kind==='EPA'?'aerialController':''}"><i class="caseScrew screwTL" aria-hidden="true"></i><i class="caseScrew screwTR" aria-hidden="true"></i><div class="signalScreen">${screen}<div class="consoleButtons" role="group" aria-label="Commandes embarquées">${buttons.map(key).join('')}</div>${modes}${pump}${e.firstAid?'<p class="nozzleCrew">Lance diphasique : 110 L/min. Incendie : poubelle, véhicule ou deux-roues. Repliez le matériel avant le transport d’une victime.</p>':''}${e.aerial?.mode?`<div class="aerialReadout" role="status">${consoleIcon(e.aerial.mode==='attack'?'aerialNozzle':'stretcher')}<span>${escapeHtml(aerialStatus(e))}${e.aerial.flow>0?` · ${Math.round(e.aerial.flow)} L/min`:e.aerial.phase==='pack'?'':` · ${Math.round(e.aerial.progress*100)} %`}${e.aerial.sourceId?`<small>${escapeHtml(e.aerial.sourceId)}</small>`:''}</span></div>`:''}</div><i class="caseScrew screwBL" aria-hidden="true"></i><i class="caseScrew screwBR" aria-hidden="true"></i></div>`;
 }
 

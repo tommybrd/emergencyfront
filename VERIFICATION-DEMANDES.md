@@ -775,3 +775,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Bip du chef d’agrès : quand l’engin redevient disponible, le départ terminé disparaît et l’écran affiche « Aucun message ».
 - Engin bloqué deux fois par un véhicule garé dans la rue de l’intervention : il s’arrête au plus près au lieu de repartir sans fin de la caserne.
 - VTU : rampes bleues reposées sur le toit (l’avant flottait devant le pare-brise), chevrons du capot complets, galerie dégagée de la rampe arrière.
+
+## Tournée, phares et casernes v249 — 24 décembre 2026
+
+- Tournée des poteaux : seuls « Départ pour tournée poteaux » et « Retour caserne » sont annoncés, sans bip ni alerte. Le chef d’agrès part avec son équipage et peut être engagé sur une urgence à tout moment.
+- Panneau de commande : touches PHARES et WARNING ; les quatre clignotants orange battent sur l’engin.
+- Casernes : Centre, Sud, Police, SAMU et Tous deviennent des onglets au bord droit, retirés du bandeau du haut.
+- Panneau de commande : lignes « Pompe · L/min max » et « lance(s) demandée(s) » retirées.

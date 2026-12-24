@@ -1,4 +1,5 @@
 // L'IA tient les postes que le joueur n'a pas choisis : le CODIS (salle) déclenche tous les centres, les chefs d'agrès mènent les scènes.
+import {roundFree} from './hydrant-care.js';
 import {handles,hasRole,playerRuns,playerAtCall,playerLeads,ANY_ENGINE,agresChoices} from './player-role.js';
 import {assessMeans} from './means-assessment.js';
 import {missingKinds} from './departure-types.js';
@@ -55,7 +56,7 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
   const wanted=c.forAgres||state.playerEngine;
   if(state.role!=='agres'||!wanted||ids.includes(wanted))return ids;
   const mine=engines.find(e=>e.id===wanted);
-  if(!mine||mine.call!=null||mine.status!=='ready'||engagementError([mine],c,state.freeStaff,state.roster))return ids;
+  if(!mine||!roundFree(mine)&&(mine.call!=null||mine.status!=='ready')||engagementError([mine],c,state.freeStaff,state.roster))return ids;
   const index=ids.findIndex(id=>{const other=engines.find(e=>e.id===id);return other&&other.kind===mine.kind&&!!other.firstAid===!!mine.firstAid&&(!!c.forAgres||!other.external&&!other.mutualAid&&!other.localVolunteer);});
   if(index<0)return c.forAgres?[...ids,mine.id]:ids;
   const swapped=[...ids];swapped[index]=mine.id;return swapped;
@@ -83,7 +84,7 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
   // Le chef d'agrès rentre avec son engin : il n'est libéré qu'une fois l'engin de retour en remise.
   if(state.agresChoice===ANY_ENGINE&&mine&&mine.call==null&&mine.status==='ready')state.playerEngine=null;
   if(state.agresChoice!==ANY_ENGINE||state.playerEngine)return;
-  const next=agresChoices(engines).find(e=>e.call!=null&&e.status==='departing');
+  const next=agresChoices(engines).find(e=>e.call!=null&&e.status==='departing'&&!e.onRound);
   if(next)state.playerEngine=next.id;
  }
  function tick(dt){
