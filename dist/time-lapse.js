@@ -1,4 +1,4 @@
-// « Prochain départ » : ellipse. Les panneaux s'effacent, l'heure défile en grand et la garde avance vraiment,
+// « Prochain départ » et « prochain appel » : ellipse. Les panneaux s'effacent, l'heure défile en grand et la garde avance vraiment,
 // par petites tranches à chaque image : jamais de calcul en un bloc, donc jamais d'écran figé.
 export const LAPSE={fade:350,run:2800,lead:3,tail:8,minGap:8,maxGap:180,retry:10,retries:6};
 const ease=k=>(1-Math.cos(k*Math.PI))/2;
@@ -8,15 +8,16 @@ export function lapseTarget(s,fits,random=Math.random){
  const at=next?Math.max(s.minute+LAPSE.minGap,Math.min(next.at,s.minute+LAPSE.maxGap)):s.minute+30+random()*60;
  return Math.max(s.minute+LAPSE.lead,Math.min(at,s.shiftEnd-6));
 }
-// step() avance la simulation d'une tranche ; bring() fait arriver l'appel (faux si l'engin n'est pas prêt) ; departed() : l'engin est déclenché.
+// step() avance la simulation d'une tranche ; bring() fait arriver l'appel (faux si l'engin n'est pas prêt) ; departed() : l'engin est déclenché ou le téléphone sonne.
+// keepPause : une partie en pause le redevient à l'arrivée.
 export function createTimeLapse({state,step,bring,departed,show,clock=()=>performance.now(),calm=()=>false}){
  let run=null;
  const length=()=>calm()?1200:LAPSE.run;
- function start(to,now=clock()){
+ function start(to,now=clock(),keepPause=false){
   if(run)return false;
-  run={phase:'open',at:now,from:state.minute,to,speed:state.speed,brought:false,tries:0,k:0};state.paused=false;show(run,0,0);return true;
+  run={phase:'open',at:now,from:state.minute,to,speed:state.speed,paused:keepPause&&state.paused,brought:false,tries:0,k:0};state.paused=false;show(run,0,0);return true;
  }
- function close(now){run.phase='close';run.at=now;state.speed=run.speed;show(run,1,0);}
+ function close(now){run.phase='close';run.at=now;state.speed=run.speed;if(run.paused)state.paused=true;show(run,1,0);}
  function tick(now=clock()){
   if(!run)return;
   if(run.phase==='open'){if(now-run.at>=LAPSE.fade){run.phase='run';run.at=run.seen=now;}else return;}

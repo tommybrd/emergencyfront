@@ -34,17 +34,8 @@ export function nextCallBlocked(s){
  if(s.next>=s.schedule.length||s.schedule[s.next].at>=s.shiftEnd)return 'Tous les appels de cette garde ont été reçus';
  return '';
 }
-export function requestNextCall(s,onPhone=()=>{},advance){
- if(nextCallBlocked(s))return false;
- const target=Math.max(s.minute,s.schedule[s.next].at,s.minute+dispatchPacing(s,s.schedule[s.next])),paused=s.paused;
- s.paused=false;
- try{
-  if(advance)advance((target-s.minute)*60/s.speed);
-  else s.minute=target;
-  tickShift(s,0,()=>{},onPhone);
- }finally{s.paused=paused;}
- return true;
-}
+// Heure à laquelle le prochain appel de la journée peut sonner, délai entre deux appels compris.
+export const nextCallTime=s=>Math.max(s.minute,s.schedule[s.next].at,s.minute+dispatchPacing(s,s.schedule[s.next]));
 // Chef d'agrès : le prochain appel qui convient à son engin arrive maintenant, sans faire défiler la garde.
 // Pris dans le planning de la journée ; s'il n'y en a plus, un appel plausible à cette heure est ajouté.
 export function bringCallForward(s,fits,extra={}){

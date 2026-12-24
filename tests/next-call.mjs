@@ -1,29 +1,33 @@
 import assert from 'node:assert/strict';
-import {createShift,requestNextCall,bringCallForward,nextCallBlocked,tickShift} from '../dist/sim.js';
+import {createShift,nextCallTime,bringCallForward,nextCallBlocked,tickShift} from '../dist/sim.js';
 const state=createShift();state.minute=600;state.schedule=[{at:850,type:'SUAP',name:'Malaise'},{at:980,noDispatch:true}];state.next=0;
-let phones=0,calls=0;
 for(const status of ['waiting','active','transport']){
- state.calls=[{id:99,status}];assert(nextCallBlocked(state));assert(!requestNextCall(state));assert.equal(state.minute,600);assert.equal(state.next,0);
+ state.calls=[{id:99,status}];assert(nextCallBlocked(state));assert.equal(state.minute,600);assert.equal(state.next,0);
 }
 state.calls=[{id:99,status:'closed'}];
-assert(requestNextCall(state,()=>phones++));assert.equal(phones,1);assert.equal(state.minute,850);assert.equal(state.next,1);assert.equal(state.incoming[0].at,850);assert.equal(state.schedule[1].at,980);
-assert(!requestNextCall(state),'qualification blocks a second jump');
-tickShift(state,6,()=>calls++);assert.equal(calls,1);assert(!requestNextCall(state),'new mission blocks jumping');
-state.calls.forEach(c=>c.status='closed');state.paused=true;let advanced=0;
-assert(requestNextCall(state,()=>phones++,seconds=>{advanced=seconds;tickShift(state,seconds,()=>calls++,()=>phones++);}));
-assert(advanced>0);assert.equal(state.minute,980);assert.equal(state.paused,true);assert.equal(phones,2);assert.equal(state.incoming.length,1);
-tickShift(state,10,()=>calls++);assert.equal(state.incoming.length,1,'qualification preserves pause');state.paused=false;tickShift(state,6,()=>calls++);assert.equal(state.shiftNoDispatch,1);assert(!requestNextCall(state));
-state.schedule.push({at:state.shiftEnd});assert(!requestNextCall(state));state.ended=true;assert(!requestNextCall(state));
-console.log('PASS next call: time jump to scheduled date, open missions and qualification blocked, simulation callback, pause, no-dispatch and guard limit');
+assert.equal(nextCallBlocked(state),'');assert.equal(nextCallTime(state),850);assert.equal(state.minute,600,'calculer l’heure ne la change pas');
+state.minute=850;tickShift(state,0);assert.equal(state.incoming[0].at,850);assert(nextCallBlocked(state),'qualification blocks a second jump');
+let calls=0;tickShift(state,6,()=>calls++);assert.equal(calls,1);assert(nextCallBlocked(state),'new mission blocks jumping');
+state.calls.forEach(c=>c.status='closed');assert.equal(nextCallTime(state),980);state.minute=980;tickShift(state,0);tickShift(state,6);assert.equal(state.shiftNoDispatch,1);assert(nextCallBlocked(state));
+state.schedule.push({at:state.shiftEnd});assert(nextCallBlocked(state));state.ended=true;assert(nextCallBlocked(state));
+console.log('PASS next call: scheduled date, open missions and qualification blocked, no-dispatch and guard limit');
 const {els}=await import('./game-environment.mjs');
 let seed=91;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
 const game=await import('../dist/scene.js');
-game.state.schedule=[{at:game.state.minute+45,noDispatch:true}];game.state.next=0;game.state.paused=true;
-const target=game.state.schedule[0].at;
-els.get('nextCall').onclick();
-assert(Math.abs(game.state.minute-target)<1e-6);assert.equal(game.state.paused,true);assert.equal(game.state.incoming.length,1);assert.equal(els.get('nextCall').disabled,true);
-const sameMinute=game.state.minute;els.get('nextCall').onclick();assert.equal(game.state.minute,sameMinute);
-console.log('PASS actual next-call button advances the simulation and disables during qualification');
+// Tous les postes hors chef d'agrès : même ellipse, jusqu'à la sonnerie du téléphone.
+{const {state,timeLapse:lapse}=game,run=(gap,paused)=>{
+  for(const c of state.calls)c.status='closed';state.incoming=[];state.policePlan=[];state.surveillancePlan=[];state.specialistPlan={at:Infinity,key:'x'};state.nextMaintenanceAt=Infinity;
+  state.schedule=[{at:state.minute+gap,noDispatch:true}];state.next=0;state.paused=paused;
+  const at=state.minute,target=state.schedule[0].at,speed=state.speed,t0=performance.now();els.get('nextCall').onclick();
+  assert(performance.now()-t0<500,'le bouton répond tout de suite');assert.equal(state.minute,at,'l’heure ne saute pas');assert(lapse.active());assert.equal(els.get('nextCall').disabled,true);
+  els.get('nextCall').onclick();
+  let now=performance.now(),frames=0,biggest=0,last=at;while(lapse.active()&&frames<3000){now+=16;frames++;lapse.tick(now);biggest=Math.max(biggest,state.minute-last);last=state.minute;}
+  assert(!lapse.active());assert.equal(state.incoming.length,1,'le téléphone sonne');assert(state.minute>=target&&state.minute<target+3,`arrivée à +${(state.minute-target).toFixed(1)} min`);
+  assert(biggest<gap/8,`aucun saut brusque (${biggest.toFixed(1)} min)`);assert.equal(state.paused,paused,'la pause est conservée');assert.equal(state.speed,speed,'la vitesse choisie revient');
+  const same=state.minute;els.get('nextCall').onclick();assert(!lapse.active());assert.equal(state.minute,same,'un appel en qualification bloque le bouton');return frames;};
+ for(const role of ['caserne','salle',undefined]){state.role=role;console.log('images',role,run(45,true),run(45,false));}
+ state.role=undefined;console.log('images nuit calme',run(420,false));}
+console.log('PASS prochain appel : l’heure défile jusqu’à la sonnerie, pour tous les postes');
 
 // Chef d'agrès : l'appel qui convient à l'engin est avancé, sans faire défiler la garde.
 {const s=createShift();s.minute=600;s.calls=[];s.incoming=[];s.next=0;s.schedule=[{at:700,noDispatch:true},{at:750,type:'INC',name:'Feu'},{at:900,type:'SUAP',name:'Malaise'}];
