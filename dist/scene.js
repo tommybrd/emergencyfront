@@ -899,12 +899,13 @@ function updateAgresAvatar(dt){
   if(agresBoarding&&e){if(!engineStopped(e))agresBoarding=false;else{agresWalkTo=cabDoor(e);if(agresDoorDistance(e)<=1.2){agresBoard(e);agresAvatar.visible=false;renderUI();}}}
   if(agresWalkTo){const wx=agresWalkTo[0]-agresAvatar.position.x,wz=agresWalkTo[1]-agresAvatar.position.z,wd=Math.hypot(wx,wz);if(wd>.15){const stepLen=Math.min(wd,dt*5);agresAvatar.position.x+=wx/wd*stepLen;agresAvatar.position.z+=wz/wd*stepLen;agresAvatar.rotation.y=Math.atan2(wx,wz);}else agresWalkTo=null;}
  }
- if(e&&agresFollowed!==e.id&&agresPhase(e,c)!=='attente'){agresFollowed=e.id;selectEngine(e);setGarage(false);follow=true;$('follow').classList.add('active');vehiclePanelOpen=agresAboard(e);incidentPanelOpen=false;const at=e.model.position;controls.target.set(at.x,1,at.z);camera.position.set(at.x+15,23,at.z+21);}
+ if(e&&agresFollowed!==e.id&&agresPhase(e,c)!=='attente'){agresFollowed=e.id;selectEngine(e);setGarage(false);follow=true;$('follow').classList.add('active');vehiclePanelOpen=agresAboard(e);incidentPanelOpen=false;const at=e.model.position;controls.target.set(at.x,1,at.z);const inside=e.wasAtStation&&e.status==='departing';camera.position.set(at.x+(inside?11:15),inside?27:23,at.z+(inside?17:21));}
  if(!e)agresFollowed=null;
  // Dans la cabine (montée faite, route, transport, retour) la caméra suit toujours l'engin du joueur.
  if(e&&aboard&&e.path){if(state.selected!==e.id){state.selected=e.id;selectedPolice=null;}if(!follow){follow=true;$('follow').classList.add('active');}}
  // Toits retirés quand le personnage marche dans la caserne.
- const indoors=agresAvatar.visible&&inStation(agresAvatar.position.x,agresAvatar.position.z,2);if(indoors!==agresIndoors){agresIndoors=indoors;district.roofs.forEach(r=>r.visible=!indoors&&!garageView);}
+ // Ils restent retirés jusqu'au départ, pour voir l'équipage rejoindre l'engin.
+ const boardingHere=!!e?.wasAtStation&&e.status==='departing'&&inStation(e.model.position.x,e.model.position.z),indoors=boardingHere||agresAvatar.visible&&inStation(agresAvatar.position.x,agresAvatar.position.z,2);if(indoors!==agresIndoors){agresIndoors=indoors;showStationRoofs();}
 }
 const roleGate=unit=>ev=>{const refused=roleRefusal(state,ev.target,unit());if(refused){ev.stopPropagation();ev.preventDefault();log(refused,true);}};
 for(const id of['move','extinguish','return'])$(id).addEventListener('click',roleGate(()=>selected()),true);
@@ -944,7 +945,8 @@ let down=null;renderer.domElement.addEventListener('pointerdown',e=>down={x:e.cl
 function showFleetBase(base){fleetBase=base;for(const [id,{button}]of Object.entries(FLEET_BASES))$(button).classList.toggle('active',id===base);$('fleetShow').classList.toggle('active',!base);}
 // Onglets des casernes au bord droit : un clic ouvre le panneau de la base choisie ; « › » le referme. Le choix est gardé d'une partie à l'autre.
 function setFleetHidden(hidden){document.body?.classList?.toggle('fleetHidden',hidden);try{localStorage.setItem('valmont.fleetHidden',hidden?'1':'0');}catch{}}
-function setGarage(v){showFleetBase(null);if(v)closePlacement();garageView=v;district.roofs.forEach(r=>r.visible=!v);$('garage').classList.toggle('active',v);$('garageLabels').classList.add('hidden');$('incidentPanel').classList.toggle('hidden',v||!incidentPanelOpen||!callNow());if(v){follow=false;$('follow').classList.remove('active');controls.target.set(-70,1,79);camera.position.set(-66,67,170);}}
+function showStationRoofs(){const inside=state.role==='agres'&&agresIndoors;district.roofs.forEach(r=>r.visible=!garageView&&!inside);life.setInside(inside);}
+function setGarage(v){showFleetBase(null);if(v)closePlacement();garageView=v;showStationRoofs();$('garage').classList.toggle('active',v);$('garageLabels').classList.add('hidden');$('incidentPanel').classList.toggle('hidden',v||!incidentPanelOpen||!callNow());if(v){follow=false;$('follow').classList.remove('active');controls.target.set(-70,1,79);camera.position.set(-66,67,170);}}
 const showDebug=installDebug({state,engines,camera,controls,modal});
 installSettings({state,modal,actions:{briefShift:showShiftBrief,composeStation:()=>{$('modal').close();openComposer();},editPlayerProfile:showPlayerProfile,help:showHelp,debug:showDebug},sectorsVisible:()=>defenseOverlay.visible,toggleSectors:()=>{defenseOverlay.visible=!defenseOverlay.visible;},
  // Les commandes de partie viennent de guard-features, créé plus tard : lecture paresseuse.

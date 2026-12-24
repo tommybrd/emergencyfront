@@ -836,3 +836,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Ellipse « Prochain appel » à tous les postes v255 — 24 décembre 2026
 
 - « Prochain appel » : la même animation que « Prochain départ » pour le commandant, le chef de garde et le chef de salle. L’heure défile jusqu’à la sonnerie du téléphone ; le calcul est réparti sur chaque image, l’écran ne se fige plus. Une partie en pause le reste à l’arrivée.
+
+## Équipage visible au départ v256 — 24 décembre 2026
+
+- Chef d’agrès : au déclenchement, le toit de la remise et des locaux s’efface jusqu’à la sortie de l’engin ; on voit les équipiers rejoindre l’ambulance, même si le joueur est déjà monté. L’alerte remettait auparavant le toit en place.
+- Les équipiers se suivent à deux mètres environ au lieu de marcher l’un sur l’autre ; la caméra du départ est un peu plus haute.

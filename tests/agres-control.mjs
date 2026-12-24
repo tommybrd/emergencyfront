@@ -3,6 +3,7 @@ import './game-environment.mjs';
 let clock=0;Object.defineProperty(performance,'now',{value:()=>clock,configurable:true});
 const game=await import('../dist/scene.js');
 const {state,engines,agresAction,agresBody,agresClickGround,renderRolePanel}=game;
+const {crewLeader}=await import('../dist/crew-identity.js');
 const {cabDoor,agresBodyBar}=await import('../dist/agres-view.js');
 const frames=(n,test=()=>false)=>{for(let i=0;i<n&&!test();i++){clock+=50;globalThis.frame(clock);}};
 state.schedule=[];state.next=0;state.nextMaintenanceAt=Infinity;state.paused=false;state.minute=10*60;
@@ -46,13 +47,14 @@ agresKitAction('tab','action');assert.match(document.getElementById('agresKit').
 const world=own.model.parent,drawn=()=>{const found=[];const walk=o=>{if(!o.visible)return;if(own.crewIds.includes(o.userData.personId)){found.push(o.userData.personId);return;}o.children.forEach(walk);};walk(world);return found;};
 const crewCheck=when=>{const ids=drawn();assert.equal(new Set(ids).size,ids.length,when+' : aucun équipier en double ('+ids+')');assert(ids.length<=own.size,when+' : '+ids.length+' équipiers affichés pour '+own.size);return ids.length;};
 assert.equal(own.crewIds.length,3);
-{const alertAt=own.alertAt,longest=Math.max(...own.boarding.map(b=>b.duration)),paused=state.paused,minute=state.minute;state.paused=true;for(const f of[.1,.4,.7,.95]){state.minute=alertAt+longest*f;frames(2);crewCheck('Embarquement '+f);}state.minute=minute;state.paused=paused;}
+{const alertAt=own.alertAt,longest=Math.max(...own.boarding.map(b=>b.duration)),paused=state.paused,minute=state.minute;state.paused=true;for(const f of[.1,.4,.7,.95]){state.minute=alertAt+longest*f;frames(2);const seen=crewCheck('Embarquement '+f);if(f<.9){assert.equal(seen,3,'le joueur et ses deux équipiers sont visibles');assert(game.district.roofs.every(r=>!r.visible),'toit de la remise retiré pendant l’embarquement');
+  const chief=crewLeader(own,state)?.id,mates=state.roster.filter(p=>p.id!==chief&&own.crewIds.includes(p.id)).map(p=>p.stationPoint.point);assert.equal(mates.length,2);if(own.boarding.every(b=>b.id===chief||state.minute-own.alertAt>b.delay+.01))assert(Math.hypot(mates[0][0]-mates[1][0],mates[0][1]-mates[1][1])>1,'jamais l’un sur l’autre');}}state.minute=minute;state.paused=paused;}
 agresAction('board');frames(400,()=>!!agresBody().aboard);
 assert.equal(agresBody().aboard,own.id,'Le personnage rejoint la portière et monte');assert.equal(agresBody().visible,false,'Dans la cabine, il disparaît');
 // À bord, le panneau de commande s'ouvre seul : ni liste d'équipage, ni messages en double.
 assert.match(document.getElementById('vehiclePanel').innerHTML,/signalController/);assert.doesNotMatch(document.getElementById('vehiclePanel').innerHTML,/crewRoster|Équipage<|agresMessages|data-siren-mode/);
 for(let i=0;i<4000&&own.status!=='scene';i++)game.advanceSimulation(.25);
-assert.equal(own.status,'scene','L’engin part puis arrive sur les lieux');assert.equal(agresBody().aboard,own.id,'Le joueur reste à bord tant qu’il ne descend pas');
+assert.equal(own.status,'scene','L’engin part puis arrive sur les lieux');frames(2);assert(game.district.roofs.every(r=>r.visible),'toit remis après le départ');assert.equal(agresBody().aboard,own.id,'Le joueur reste à bord tant qu’il ne descend pas');
 agresKitAction('tab','action');assert.match(document.getElementById('agresKit').innerHTML,/data-agres="alight"/,'Bouton « Descendre de l’engin »');agresKitAction('tab','action');
 agresAction('alight');frames(1);
 assert.equal(agresBody().aboard,null);assert.equal(agresBody().visible,true);const door=cabDoor(own);assert(Math.hypot(agresBody().position[0]-door[0],agresBody().position[1]-door[1])<.3,'Il descend par la portière');

@@ -27,7 +27,10 @@ export function prepareCrew(s,e,rnd=Math.random,engines=[]){e.boarding=(e.crewId
  const p=s.roster.find(p=>p.id===id),from=currentCrewPosition(p,s.minute,engines),locker=STAFF_LOCKER.slice(),outside=sportPosition(p,s.minute)&&!(from[0]>-111&&from[0]<-29&&from[1]<103),returning=outside?sportReturnPath(from):[],entry=returning.length?returning.at(-1):from;
  const direct=boardsDirectly(p,e,s.minute,outside),path=direct?stationDirectRoute(from,e):[from,...returning,...stationWalkRoute(entry,locker).slice(1),...stationBoardingRoute(locker,e).slice(1)];
  const wake=duty(s.minute)==='dormitory'?1+rnd()*2:0,equip=direct?.3+rnd()*.3:1.2+rnd()*1.4,walk=path.slice(1).reduce((sum,q,i)=>sum+Math.hypot(q[0]-path[i][0],q[1]-path[i][1]),0)/(outside?65:WALK_SPEED);
- return{id,from,locker,path,delay:wake+equip,duration:wake+equip+walk,accessVersion:151};});return Math.max(0,...e.boarding.map(p=>p.duration));}
+ return{id,from,locker,path,delay:wake+equip,duration:wake+equip+walk,accessVersion:151};});spaceBoarding(e.boarding);return Math.max(0,...e.boarding.map(p=>p.duration));}
+// Équipiers en file à la portière, jamais l'un sur l'autre : deux mètres environ entre chacun.
+export const BOARDING_GAP=.12;
+function spaceBoarding(list){let last=-Infinity;for(const b of [...list].sort((x,y)=>x.duration-y.duration)){const wait=Math.max(0,last+BOARDING_GAP-b.duration);b.delay+=wait;b.duration+=wait;last=b.duration;}}
 export function upgradeStationBoarding(s,e){
  if(e.external||!e.wasAtStation||e.status!=='departing'||!e.boarding?.some(b=>b.accessVersion!==151))return false;
  const elapsed=s.minute-e.alertAt;
