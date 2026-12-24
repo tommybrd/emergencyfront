@@ -81,8 +81,6 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 .agresSteps li.current>b i{border-color:#ecb866;box-shadow:0 0 0 3px #ecb86626}
 .agresSteps li.done>b{color:#9ad5b2}.agresSteps li.done>b i{background:#9ad5b2;border-color:#9ad5b2;color:#14262b}
 .agresSteps li>:not(b){margin-left:26px}
-.agresTools{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0f1d22}
-.agresTools button:first-child{grid-column:1/-1}
 .agresCall .incidentIdentifier{font-size:12px;padding:2px 6px;min-width:0}
 /* Tablette durcie du chef d'agrès : coque noire, barre d'application bleue, onglets en bas. */
 #rolePanel.tablet{padding:0;border:10px solid #15181a;border-radius:18px;outline:2px solid #2c3236;box-shadow:0 14px 34px #000b,inset 0 0 0 1px #000;display:flex;flex-direction:column;overflow:hidden}
@@ -106,24 +104,7 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 @keyframes agresPulse{50%{box-shadow:0 0 0 4px #ecb86655}}
 @media (prefers-reduced-motion:reduce){.agresStatus .agresPrimary{animation:none}}
 .salleGo{width:100%;margin:8px 0;padding:9px;border:1px solid #1d4f91;border-radius:6px;background:#1d4f91;color:#fff;font:inherit;font-weight:700;cursor:pointer}.salleGo:disabled{opacity:.5;cursor:default}.salleNote{margin:8px 0;padding:7px 9px;border-left:3px solid #8fc2ff;background:#1d4f9133;font-size:13px}
-/* Vues cabine : pare-brise et planche de bord par-dessus la vue 3D. */
-#driverView{position:fixed;inset:0;pointer-events:none;z-index:15}
-#driverView .driverWindshield{position:absolute;inset:0;box-shadow:inset 0 0 0 14px #121517,inset 0 120px 60px -60px #121517cc;border-radius:0 0 40% 40%/0 0 12% 12%}
-#driverView .driverDash{position:absolute;left:0;right:0;bottom:0;min-height:150px;display:flex;align-items:flex-end;justify-content:center;gap:18px;padding:12px 24px 14px;background:linear-gradient(#1e2427 0,#14191b 100%);border-top:3px solid #2c3438;pointer-events:auto}
-#driverView .cabBody{display:flex;align-items:flex-end;gap:16px}
-#driverView .cabActions{display:grid;gap:6px;align-self:center}
-#driverView .driverWheel{width:230px;height:230px;margin-bottom:-110px;filter:drop-shadow(0 -4px 6px #0008)}
-#driverView :is(.driverInfo,.cabScreen,.cabGps,.cabCommands){display:grid;gap:3px;padding:10px 12px;border-radius:8px;background:#0b1114;border:1px solid #2c3438;color:#9fd3ff;font:600 12px 'IBM Plex Mono',monospace}
-#driverView .cabScreen{min-width:190px;max-width:230px}#driverView .cabScreen b,#driverView .driverInfo b{color:#fff}
-#driverView :is(.driverSpeed,.cabSpeed) b{font-size:18px;color:#ffd77a}
-#driverView .cabEyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6f8a94}
-#driverView canvas{width:300px;height:190px;border-radius:6px}
-#driverView button{padding:8px 12px;border-radius:6px;border:1px solid #62787a;background:#20383d;color:#dbe8e3;font:inherit;font-size:12px;cursor:pointer}
-#driverView .cabCommands button[aria-pressed="true"]{background:#1d4f91;border-color:#4fa3e0;color:#fff}
 
-@media(max-width:1100px){#driverView canvas{width:220px;height:140px}#driverView .cabScreen{min-width:150px}}
-body.driverMode #rolePanel{opacity:.92}
-body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){display:none!important}
 /* Personnage du chef d'agrès : à pied ou à bord, toujours aux commandes. */
 /* Messages de l'engin dans le panneau de commande. */
 /* Chef d'agrès : panneau de commande discret, en bas à droite, pour laisser la scène visible. */
@@ -137,19 +118,7 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
  body[data-role="agres"] #vehiclePanel .signalKey svg{width:20px;height:20px}
 }
 
-/* Vue cabine : tableau de bord compact en bas à droite, la route reste dégagée. */
-#driverView .driverDash{left:auto;right:var(--hud-edge,16px);bottom:calc(var(--dock-height,48px) + 18px);min-height:0;max-width:330px;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border:1px solid #2c3438;border-top-width:3px;border-radius:10px;box-shadow:0 6px 18px #0006}
-#driverView .cabBody{flex-direction:column;align-items:stretch;gap:8px}
-#driverView .driverWheel{display:none}
-#driverView canvas{width:100%;height:150px}
-#driverView .cabActions{grid-template-columns:1fr 1fr;align-self:stretch}
 @media(hover:hover) and (pointer:fine){#agresKit .agresTouch{display:none}}
-#driverView canvas{height:110px}
-#driverView :is(.driverInfo,.cabScreen,.cabGps,.cabCommands){padding:6px 8px}
-#driverView .cabScreen{min-width:0;max-width:none}
-#driverView .cabCommands{grid-template-columns:repeat(3,minmax(0,1fr))}
-#driverView .cabCommands .cabEyebrow{grid-column:1/-1}
-#driverView .driverDash button{padding:5px 6px;font-size:11px}
 /* Boîtier de commande embarqué (v232) : tout noir, boutons ronds rétroéclairés. */
 .vehicleConsole .signalController{background:linear-gradient(160deg,#30363a 0%,#14181b 38%,#0b0e10 100%);border:1px solid #050607;border-radius:22px;padding:9px;box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 4px #000a,0 6px 14px #0007}
 .vehicleConsole .signalController .caseScrew{display:none}
@@ -184,15 +153,9 @@ body.driverMode :is(#vehiclePanel,#incidentPanel,.sceneCaption,.cameraTools){dis
 #vehiclePanel .incidentHeading .vehicleNav{display:inline-flex;gap:3px}
 /* Chef d'agrès : boîtier plus compact. */
 @media(min-width:760px){body[data-role="agres"] #vehiclePanel .signalController{padding:7px;border-radius:18px;margin-bottom:8px}body[data-role="agres"] #vehiclePanel .signalController .signalKey{width:46px;height:46px;min-height:0}body[data-role="agres"] #vehiclePanel .signalController .signalKey svg{width:20px;height:20px}body[data-role="agres"] #vehiclePanel .signalController .amberModes .signalKey{width:auto;height:30px}}
-/* Vue cabine : même façade noire. */
-#driverView .cabCommands{background:linear-gradient(#262c30,#1a1f22);border:1px solid #06080a;border-radius:14px;color:#a9b8b4}
-#driverView .cabCommands button{border:1px solid #49525a;border-radius:16px;background:radial-gradient(circle at 36% 30%,#3d454a,#0b0d0f);color:#e9eeec}
-#driverView .cabCommands button[aria-pressed="true"]{background:radial-gradient(circle at 50% 34%,#5fa8ff,#1668f5 52%,#0a3aa8);border-color:#7db8ff;box-shadow:0 0 14px #1668f5;color:#fff}
-#driverView .cabCommands :is([data-cab-siren],[data-cab-horn])[aria-pressed="true"]{background:radial-gradient(circle at 50% 34%,#ffc761,#f59a1b 52%,#b56206);border-color:#ffd88f;box-shadow:0 0 14px #f59a1b;color:#1d1204}
 /* Mon personnage (v233) : onglets Tenue, Bip et Radio, à gauche du panneau de commande. */
 #agresKit{position:fixed;right:calc(var(--hud-edge,16px) + 300px);bottom:calc(var(--dock-height,48px) + 18px);width:264px;z-index:21;background:#1a1f22;border:1px solid #3a4348;border-radius:10px;color:#e9eeec;font-size:13px;overflow:hidden;box-shadow:0 6px 18px #0004}
 #agresKit[hidden]{display:none}
-body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 340px)}
 #agresKit button{font:inherit;color:#e9eeec;cursor:pointer;min-height:0}
 #agresKit button:focus-visible{outline:2px solid #ffb13b;outline-offset:-2px}
 #agresKit .kitTabs{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -209,7 +172,7 @@ body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 
 #agresKit .kitGrid button[aria-pressed=true]{border-color:#ffb13b;color:#ffc163}
 #agresKit .kitWide{grid-column:1/-1}
 #agresKit .kitPager{display:grid;gap:2px;padding:8px 10px;border-radius:6px;background:#b9c7a4;color:#1c2618;font:12px/1.35 'IBM Plex Mono',monospace}
-@media(max-width:940px){#agresKit,body:has(#driverView:not([hidden])) #agresKit{right:var(--hud-edge,16px)}body[data-role="agres"] #vehiclePanel.vehicleConsole,body[data-role="agres"] #driverView .driverDash{bottom:calc(var(--dock-height,48px) + 66px)}}
+@media(max-width:940px){#agresKit{right:var(--hud-edge,16px)}body[data-role="agres"] #vehiclePanel.vehicleConsole{bottom:calc(var(--dock-height,48px) + 66px)}}
 /* Boutons d'action du panneau (v234) : déblocage et fermeture au même format que placement et retour. */
 #vehiclePanel .incidentHeading .vehicleHeadingActions{gap:3px}
 #vehiclePanel .incidentHeading .vehicleHeadingActions .signalKey,#vehiclePanel .incidentHeading [data-panel-close]{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;min-width:0;min-height:0;margin:0;padding:3px;border-radius:7px;border:1px solid #3d5257;background:#162a30;color:#d7e8df;box-shadow:none;font-size:16px;line-height:1;opacity:1}
@@ -233,11 +196,27 @@ body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 
 #agresKit .radioScreen{display:flex;flex-direction:column;height:150px;padding:6px 5px;border:2px solid #0b0e0f;border-radius:6px;background:#b9c7a4;color:#1c2618;font:11.5px/1.3 'IBM Plex Mono',monospace}
 #agresKit .radioTop{display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid #1c261866;font-size:11px}
 #agresKit .radioLines{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#1c261880 transparent}
-#agresKit .radioLine{display:block;width:100%;padding:3px 5px;border:0;border-radius:3px;background:none;color:#1c2618;text-align:left}
+#agresKit .radioRow{display:flex;align-items:flex-start;border-radius:3px}
+#agresKit .radioDrop{flex:none;width:22px;padding:1px 0 3px;border:0;background:none;color:inherit;font-size:16px;line-height:1}#agresKit .radioDrop:hover{color:#a3242c}
+#agresKit .radioLine{flex:1;min-width:0;padding:3px 5px;border:0;border-radius:3px;background:none;color:#1c2618;text-align:left}
 #agresKit .radioLine span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#agresKit .radioLine[aria-pressed=true]{background:#1c2618;color:#d6e3c1}#agresKit .radioLine[aria-pressed=true] span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal}#agresKit .radioLine:focus-visible{outline-color:#1c2618}
+#agresKit .radioRow:has([aria-pressed=true]){background:#1c2618;color:#d6e3c1}#agresKit .radioRow:has([aria-pressed=true]) .radioDrop:hover{color:#ff9c8a}#agresKit .radioLine[aria-pressed=true]{color:inherit}#agresKit .radioLine[aria-pressed=true] span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal}#agresKit .radioLine:focus-visible{outline-color:#1c2618}
 #agresKit .radioAir{display:grid;place-content:center;justify-items:center;gap:4px;min-height:100%;text-align:center}#agresKit .radioAir p{margin:0;color:inherit;font:inherit}
 #agresKit .radioBars{display:flex;align-items:center;gap:3px;height:32px}#agresKit .radioBars i{width:4px;height:8px;background:#1c2618;animation:radioVoice .4s ease-in-out infinite alternate}
 #agresKit .radioBars i:nth-child(2n){animation-delay:-.13s}#agresKit .radioBars i:nth-child(3n){animation-delay:-.27s}
 @keyframes radioVoice{to{height:30px}}
 @media(prefers-reduced-motion:reduce){#agresKit .radioBars i{animation:none}}
+/* Ticket de départ du chef d'agrès (v246) : imprimé en haut de l'écran, rangé dans l'onglet Bip. */
+#agresTicket{position:fixed;top:calc(var(--hud-top) + 6px);left:50%;width:300px;max-width:calc(100vw - 24px);transform:translateX(-50%);z-index:30;pointer-events:none}
+.ticketFlash{position:fixed;top:calc(-6px - var(--hud-top));left:-100vw;width:300vw;height:6px;background:#e0452f;opacity:0;animation:ticketFlash .45s ease-in-out 6 alternate}
+.ticketSlot{position:relative;z-index:1;height:16px;border:1px solid #3a4348;border-radius:8px;background:#15181a;box-shadow:0 4px 12px #0006}
+.ticketClip{margin:-8px 14px 0;padding-bottom:14px;overflow:hidden}
+.ticketPaper{display:grid;gap:2px;padding:20px 16px 14px;background:#f4f1e6;color:#1d2422;font:13px/1.35 'IBM Plex Mono',monospace;border-bottom:2px dashed #b9b4a2;box-shadow:0 6px 12px #0005;pointer-events:auto;animation:ticketPrint 1.3s steps(11,end) both}
+.ticketTop{display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:1px solid #1d242255;font-size:12px}
+.ticketPaper strong{margin-top:6px;font-size:30px;line-height:1.2}.ticketPaper b{font-size:15px}.ticketPaper small{margin-top:6px;padding-top:6px;border-top:1px solid #1d242255;font-size:12px}
+.ticketPaper button{margin-top:12px;padding:11px;border:0;border-radius:8px;background:#c4472f;color:#fff;font:700 14px Inter,Arial,sans-serif;cursor:pointer}.ticketPaper button:hover{background:#d95339}.ticketPaper button:focus-visible{outline:2px solid #1d2422;outline-offset:2px}
+#agresTicket.folding .ticketSlot,#agresTicket.folding .ticketFlash{visibility:hidden}#agresTicket.folding .ticketClip{overflow:visible}
+#agresTicket.folding .ticketPaper{pointer-events:none;animation:ticketFold .5s ease-in both}
+#agresKit.ticketIn [data-kit-tab="pager"]{animation:ticketIn 1.4s .45s ease-out}
+@keyframes ticketFlash{to{opacity:1}}@keyframes ticketPrint{from{transform:translateY(-102%)}}@keyframes ticketFold{to{transform:translate(var(--fold-x,0),var(--fold-y,60vh)) scale(.12);opacity:.2}}@keyframes ticketIn{0%,60%{background:#ecb866;color:#1b2326}}
+@media(prefers-reduced-motion:reduce){.ticketFlash,.ticketPaper,#agresTicket.folding .ticketPaper,#agresKit.ticketIn [data-kit-tab="pager"]{animation:none}#agresTicket.folding{visibility:hidden}}

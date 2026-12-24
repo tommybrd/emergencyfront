@@ -99,12 +99,11 @@ function agresScreen(s,e,c,engines,options={}){
  const phase=agresPhase(e,c),name=e?.id||(s.agresChoice===ANY_ENGINE?'Prochain engin déclenché':s.agresChoice);
  const head=`<div class="agresHead"><div class="agresHeadTop"><span class="agresEyebrow">Chef d’agrès</span><span class="agresPhase phase-${phase}">${PHASE_LABELS[phase]}</span></div><b class="agresEngine">${escapeHtml(name)}</b></div>`;
  const card=c?(options.callCard||`<section class="agresCall"><div class="agresCallTitle"><span class="incidentIdentifier">I${String(c.id).padStart(2,'0')}</span><b>${escapeHtml(c.name||'')}</b>${c.playerReinforced?'<span class="reinforceBadge" title="Renfort demandé">R</span>':''}</div></section>`):'';
- const tools=e&&c&&['route','retour'].includes(phase)?`<div class="agresTools">${act('driver','🚒 Vue cabine (V)',{primary:true,title:'Siège du chef d’agrès : écran, GPS et commandes ; volant au choix'})}</div>`:'';
  if(phase==='attente'||!c){
   const n=options.next||{};
   return head+`<section class="agresWait"><p>Le CODIS déclenche votre engin : le bipeur sonne au départ.</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'Le prochain appel pour votre engin arrive tout de suite'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
  }
- if(phase!=='scene')return head+card+tools;
+ if(phase!=='scene')return head+card;
  const lead=callLead(c,engines),leads=!lead||lead.id===e.id;
  const orders=!leads?`<p class="agresLead">${lead.kind==='VLCG'?'Le VLCG dirige l’intervention : vous exécutez ses ordres.':`${escapeHtml(lead.id)} est référent de l’intervention : vous exécutez ses ordres.`}</p>`:(lead?'<p class="agresLead">Vous êtes le référent : vous dirigez l’intervention.</p>':'');
  const fire=fightsFire(e,c),count=nozzleCount(e),started=c.reconLaunched||c.reconComplete||c.reconProgress>0;
@@ -115,7 +114,7 @@ function agresScreen(s,e,c,engines,options={}){
  const access=c.accessClosed&&c.reconComplete?step(false,'Accès fermé',c.accessTask?'<small>Ouverture en cours</small>':'',true):'';
  // FPT sur accident : protection incendie, puis désincarcération si une victime est coincée.
  const road=roadWork(e,c)?roadSteps(e,c):'';
- return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${vsav||road||step(count>0||!fire&&c.reconComplete,'Binômes',crews,fire&&!count)}</ol>`+tools;
+ return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${vsav||road||step(count>0||!fire&&c.reconComplete,'Binômes',crews,fire&&!count)}</ol>`;
 }
 
 // Tablette du chef d'agrès : barre d'application, écran, onglets (intervention, ticket, bilan, moyens).
@@ -144,13 +143,17 @@ export function agresOutfit(e){
 }
 // Messages en attente, du plus ancien au plus récent, le statut d'abord ; key désigne l'envoi correspondant.
 export const radioQueue=({status=null,radio=[]}={})=>[...(status?[{key:'status',text:`Statut : ${status.label}`}]:[]),...radio.map((m,i)=>({key:`radio:${i}`,text:m.message}))];
-// Radio portative : l'écran empile les messages, la touche de côté transmet celui qui est choisi.
+// Radio portative : l'écran empile les messages, la touche de côté transmet celui qui est choisi, la croix l'écarte.
 // air : émission (« tx ») puis accusé de réception (« rx ») en cours.
 export function agresHandset({status=null,radio=[],pick=0,air=null}={}){
  const queue=radioQueue({status,radio}),chosen=Math.min(pick,queue.length-1),sending=air?.phase==='tx';
  const state=sending?'Émission':air?'Réception':queue.length?`${queue.length} en attente`:'Veille';
- const screen=sending?`<div class="radioAir"><span class="radioBars" aria-hidden="true">${'<i></i>'.repeat(7)}</span><p>«&nbsp;${escapeHtml(air.text)}&nbsp;»</p></div>`:air?'<div class="radioAir"><p>CODIS : bien reçu</p></div>':queue.length?queue.map((m,i)=>`<button type="button" class="radioLine" data-kit-pick="${i}" aria-pressed="${i===chosen}" title="${escapeHtml(m.text)}"><span>${escapeHtml(m.text)}</span></button>`).join(''):'<div class="radioAir"><p>Rien à transmettre</p></div>';
+ const screen=sending?`<div class="radioAir"><span class="radioBars" aria-hidden="true">${'<i></i>'.repeat(7)}</span><p>«&nbsp;${escapeHtml(air.text)}&nbsp;»</p></div>`:air?'<div class="radioAir"><p>CODIS : bien reçu</p></div>':queue.length?queue.map((m,i)=>`<div class="radioRow"><button type="button" class="radioLine" data-kit-pick="${i}" aria-pressed="${i===chosen}" title="${escapeHtml(m.text)}"><span>${escapeHtml(m.text)}</span></button><button type="button" class="radioDrop" data-kit-drop="${i}" title="Supprimer sans transmettre" aria-label="Supprimer sans transmettre : ${escapeHtml(m.text)}">×</button></div>`).join(''):'<div class="radioAir"><p>Rien à transmettre</p></div>';
  return `<div class="radioSet${sending?' onAir':''}"><button type="button" class="radioTalk" data-kit-talk ${queue.length&&!air?'':'disabled'} title="Transmettre le message choisi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></svg>${sending?'Émission':'Parler'}</button><div class="radioScreen"><div class="radioTop"><span>CODIS 41</span><span role="status">${state}</span></div><div class="radioLines">${screen}</div></div></div>`;
+}
+// Ticket imprimé au déclenchement : l'engin, le motif, l'adresse et les moyens qui partent avec lui.
+export function departureTicket({at,engine,label,address='',others=[],aboard=false}){
+ return `<div class="ticketFlash" aria-hidden="true"></div><div class="ticketSlot" aria-hidden="true"></div><div class="ticketClip"><div class="ticketPaper"><div class="ticketTop"><span>Départ</span><span>${escapeHtml(at)}</span></div><strong>${escapeHtml(engine)}</strong><b>${escapeHtml(label)}</b>${address?`<span>${escapeHtml(address)}</span>`:''}${others.length?`<small>Avec ${escapeHtml(others.join(', '))}</small>`:''}<button type="button" data-ticket-go>${aboard?'Reçu':'J’y vais'}</button></div></div>`;
 }
 export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,orders=null,pick=0,air=null,clock=String}={}){
  const waiting=(status?1:0)+radio.length;

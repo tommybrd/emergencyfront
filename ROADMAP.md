@@ -782,3 +782,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Radio portative v245 — 24 décembre 2026
 
 - Onglet Radio du chef d’agrès (maquette validée) : écran à cristaux liquides avec les messages empilés, touche « Parler » qui transmet le message choisi, voix animée, bips d’émission et accusé de réception du CODIS.
+
+## Ticket de départ v246 — 24 décembre 2026
+
+- Chef d’agrès : au déclenchement, un ticket s’imprime en haut de l’écran (maquette validée) à la place du bipeur commandant ; « J’y vais » coupe le bip et envoie le personnage à son engin, puis le ticket se range dans l’onglet Bip.
+- Vue cabine supprimée : bouton, touche V et tableau de bord.
+- Radio du chef d’agrès : une croix sur chaque message permet de l’écarter sans le transmettre.

@@ -4,7 +4,7 @@ import './game-environment.mjs';
 import * as T from 'three';
 import {vehicle,medicalResponder} from '../dist/models.js';
 import {signalPanel,vehicleConsole as consoleFor} from '../dist/vehicle-console.js';
-import {agresPanel,agresKit,agresOutfit,sceneOrders,radioQueue} from '../dist/agres-view.js';
+import {agresPanel,agresKit,agresOutfit,sceneOrders,radioQueue,departureTicket} from '../dist/agres-view.js';
 import {callLead,playerLeads,playerRuns} from '../dist/player-role.js';
 import {capability} from '../dist/operations.js';
 import {departureOrder} from '../dist/guard-campaign.js';
@@ -132,7 +132,8 @@ console.log('PASS direction de l’intervention : VLCG ou référent');
  assert.match(agresKit({tab:'pager',pages:[{at:2,engine:'VSAV 1',detail:'Malaise'},{at:1,engine:'VSAV 1',detail:'Chute'}]}),/Malaise/);assert.doesNotMatch(agresKit({tab:'pager',pages:[{at:2,engine:'VSAV 1',detail:'Malaise'},{at:1,engine:'VSAV 1',detail:'Chute'}]}),/Chute/,'un bip n’affiche que le dernier message');}
 console.log('PASS statuts radio transmis par le chef d’agrès');
 {const kit=air=>agresKit({tab:'radio',radio:[{message:'Suivant'}],air});assert.match(kit({phase:'tx',text:'Feu <éteint>'}),/onAir[^]*data-kit-talk disabled[^]*Feu &lt;éteint&gt;/,'émission : touche occupée, message à l’écran');assert.match(kit({phase:'rx'}),/CODIS : bien reçu/);assert.match(agresKit({tab:'radio'}),/data-kit-talk disabled[^]*Rien à transmettre/);
- assert.deepEqual(radioQueue({status:{label:'Départ'},radio:[{message:'A'},{message:'B'}]}).map(m=>m.key),['status','radio:0','radio:1']);assert.match(agresKit({tab:'radio',pick:9,radio:[{message:'A'},{message:'B'}]}),/data-kit-pick="1" aria-pressed="true"/);}
+ assert.equal(agresKit({tab:'radio',status:{label:'Départ'},radio:[{message:'A'}]}).match(/data-kit-drop=/g).length,2,'chaque message peut être écarté');assert.deepEqual(radioQueue({status:{label:'Départ'},radio:[{message:'A'},{message:'B'}]}).map(m=>m.key),['status','radio:0','radio:1']);assert.match(agresKit({tab:'radio',pick:9,radio:[{message:'A'},{message:'B'}]}),/data-kit-pick="1" aria-pressed="true"/);}
+{const t=departureTicket({at:'10:36',engine:'FPTSR',label:'Feu <x>',address:'Route du Lac',others:['EPA','VSAV 1']});assert.match(t,/FPTSR[^]*Feu &lt;x&gt;[^]*Route du Lac[^]*Avec EPA, VSAV 1[^]*J’y vais/);assert.match(departureTicket({at:'10:36',engine:'FPTSR',label:'Feu',aboard:true}),/Reçu/);}
 console.log('PASS messages radio du chef d’agrès retenus pour transmission');
 
 {const car={...salleSpec(),status:'ready'},fire={id:4,type:'INC',status:'active'},visit={id:5,type:'OD',prevention:true};
@@ -152,8 +153,8 @@ console.log('PASS ordre de départ : VSAV 1, 2, 3 depuis la remise, le plus proc
 {const e={id:'VSAV 1',kind:'VSAV',status:'scene',call:9,nozzles:{lance:0},hoses:[],crew:3,model:{position:{x:0,z:0}}},c={id:9,type:'SUAP',name:'Malaise',reconComplete:true,bilanSent:true,victimCount:1,siteCompletedAt:null,target:[0,0]};
  const vsav=[{key:'stretcher',title:'Brancard',button:'Prendre le brancard',done:true},{key:'load',title:'Chargement',button:'Charger la victime dans le VSAV',await:true},{key:'depart',title:'Départ vers le CH',button:'Partir vers le CH'}],html=sceneOrders(e,c,[e],vsav).html;assert.match(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{vsav}),/Brancard[^]*Chargement[^]*Départ vers le CH/);
  assert.match(html,/data-agres="vsav:load"/,'le chef d’agrès décide du chargement');assert.doesNotMatch(html,/data-agres="vsav:depart"/,'une étape à la fois');
- const route=agresPanel({agresChoice:'VSAV 1'},{...e,status:'enroute'},c,[e],{});assert.match(route,/data-agres="driver"/,'vue conducteur proposée en route');}
-console.log('PASS VSAV du chef d’agrès : brancard, chargement et départ à la main ; vue conducteur en route');
+ const route=agresPanel({agresChoice:'VSAV 1'},{...e,status:'enroute'},c,[e],{});assert.doesNotMatch(route,/data-agres=/,'en route : aucun bouton dans la tablette');}
+console.log('PASS VSAV du chef d’agrès : brancard, chargement et départ à la main');
 
 {const {setFireProtection,nozzleCount}=await import('../dist/hydraulics.js');
  const e={id:'FPTSR',kind:'FPT',status:'scene',call:4,capacity:3000,water:3000,nozzles:{lance:0},hoses:[0,1].map(index=>({key:'lance',index,flow:250,progress:0,open:true,jet:'droit'})),crew:6,model:{position:{x:0,z:0}}};
