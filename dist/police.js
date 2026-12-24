@@ -56,7 +56,7 @@ function buildStation(world,station){
 export const policeBeacons=v=>v.beacons??!!v.call;
 // Places de stationnement sur le parvis, face à l'avenue : deux véhicules côte à côte.
 const parkingSlot=(station,i)=>[station.front+5,station.building.z-3.2+i*6.4,Math.PI/2];
-export function createPolice(world,{advance,actors,release,player=()=>null,onPlayerCall=()=>{},onPlayerScene=()=>{}}){
+export function createPolice(world,{advance,actors,release,player=()=>null,onPlayerCall=()=>{},onPlayerScene=()=>{},onPlayerBlocks=()=>{},driving=()=>false}){
  const station=policeStation();buildStation(world,station);
  const patrolRoads=roads.filter(r=>!r.trail&&!r.name.includes('(simulation)')&&Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1])>50),units=[];
  // La gendarmerie du joueur tourne hors de la ville, sur la voie rapide.
@@ -102,9 +102,9 @@ export function createPolice(world,{advance,actors,release,player=()=>null,onPla
 
   for(const v of units){
    if(v.retired)continue;
-   if(v.signalCall!==v.call){v.signalCall=v.call;v.beacons=undefined;v.siren=false;}
+   if(v.signalCall!==v.call){v.signalCall=v.call;v.beacons=undefined;v.siren=false;v.sirenCut=false;}
    const current=s.calls.find(c=>c.id===v.call);
-   for(const p of v.officers)setHighVisibility(p,current?.type==='AVP'&&v.status==='scene');if(v.status==='scene'&&v.model.visible!==false){const blocked=actors().some(e=>e!==v&&e.path?.length&&e.model.position.distanceTo(v.model.position)<14&&!clearMove(e.model,e.path[Math.min(e.segment,e.path.length-1)][0],e.path[Math.min(e.segment,e.path.length-1)][1],e.model.rotation.y,[v.model]));v.blockingTime=blocked?(v.blockingTime||0)+dt:0;if(v.blockingTime>3&&v===own){v.blockingTime=0;const parking=current&&reserveParking(v,current,actors());if(parking&&clearPlacement(v.model,parking.target[0],parking.target[1],parking.yaw,actors().filter(a=>a!==v).map(a=>a.model))){v.parking=parking;v.model.position.set(parking.target[0],.2,parking.target[1]);v.model.rotation.y=parking.yaw;}}else if(v.blockingTime>3){release(v);v.model.visible=false;v.officers.forEach(p=>p.visible=false);v.path=null;v.respawnAt=s.minute+10;v.blockingTime=0;if(current)current.policeStatus='Repositionnement';}}
+   for(const p of v.officers)setHighVisibility(p,current?.type==='AVP'&&v.status==='scene');if(v.status==='scene'&&v.model.visible!==false){const blocked=actors().some(e=>e!==v&&e.path?.length&&e.model.position.distanceTo(v.model.position)<14&&!clearMove(e.model,e.path[Math.min(e.segment,e.path.length-1)][0],e.path[Math.min(e.segment,e.path.length-1)][1],e.model.rotation.y,[v.model]));v.blockingTime=blocked?(v.blockingTime||0)+dt:0;const chosen=v===own&&!!v.parking?.chosen;if(chosen&&v.blockingTime>3&&!v.blockingTold){v.blockingTold=true;onPlayerBlocks(v);}if(!blocked)v.blockingTold=false;if(v===own&&driving())v.blockingTime=0;if(v.blockingTime>(chosen?30:3)&&v===own){v.blockingTime=0;const parking=current&&reserveParking(v,current,actors());if(parking&&clearPlacement(v.model,parking.target[0],parking.target[1],parking.yaw,actors().filter(a=>a!==v).map(a=>a.model))){v.parking=parking;v.model.position.set(parking.target[0],.2,parking.target[1]);v.model.rotation.y=parking.yaw;}}else if(v.blockingTime>3&&v!==own){release(v);v.model.visible=false;v.officers.forEach(p=>p.visible=false);v.path=null;v.respawnAt=s.minute+10;v.blockingTime=0;if(current)current.policeStatus='Repositionnement';}}
    if(v.call&&(!current||current.status==='closed'||current.siteCompletedAt!=null)){release(v);if(v.requested){v.call=null;v.officers.forEach(p=>p.visible=false);if(v.model.visible===false){v.retired=true;v.path=null;continue;}v.status='returning';v.parking=null;route(v,station.spawn);continue;}v.call=null;v.parking=null;v.status='patrol';v.path=null;v.officers.forEach(p=>p.visible=false);}
    const c=!manual&&v!==own&&v.force==='PN'&&!v.requested&&!v.call&&s.calls.find(c=>needsPolice(c)&&!rural(c)&&!units.some(o=>o.call===c.id));
    if(c){v.call=c.id;v.status='enroute';v.stall=0;const parking=reserveParking(v,c,actors());route(v,parking.target,parking);c.policeStatus='En route';}

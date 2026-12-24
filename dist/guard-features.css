@@ -122,6 +122,7 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
  body[data-role="agres"] #vehiclePanel .signalKey svg{width:20px;height:20px}
 }
 
+#agresKit .drivePad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}#agresKit .drivePad button{margin:0;padding:12px 0;font-size:18px;touch-action:none}
 @media(hover:hover) and (pointer:fine){#agresKit .agresTouch{display:none}}
 /* Boîtier de commande embarqué (v232) : tout noir, boutons ronds rétroéclairés. */
 .vehicleConsole .signalController{background:linear-gradient(160deg,#30363a 0%,#14181b 38%,#0b0e10 100%);border:1px solid #050607;border-radius:22px;padding:9px;box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 4px #000a,0 6px 14px #0007}
@@ -159,8 +160,8 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 #vehiclePanel .incidentHeading .vehicleNav{display:inline-flex;gap:3px}
 /* Chef d'agrès : boîtier plus compact. */
 @media(min-width:760px){body[data-role="agres"] #vehiclePanel .signalController{padding:7px;border-radius:18px;margin-bottom:8px}body[data-role="agres"] #vehiclePanel .signalController .signalKey{width:46px;height:46px;min-height:0}body[data-role="agres"] #vehiclePanel .signalController .signalKey svg{width:20px;height:20px}body[data-role="agres"] #vehiclePanel .signalController .amberModes .signalKey{width:auto;height:30px}}
-/* Mon personnage (v233) : onglets Tenue, Bip et Radio, à gauche du panneau de commande. */
-#agresKit{position:fixed;right:calc(var(--hud-edge,16px) + 300px);bottom:calc(var(--dock-height,48px) + 18px);width:264px;z-index:21;background:#1a1f22;border:1px solid #3a4348;border-radius:10px;color:#e9eeec;font-size:13px;overflow:hidden;box-shadow:0 6px 18px #0004}
+/* Mon personnage (v233) : onglets Action, Tenue, Bip et Radio, posés juste au-dessus du panneau de commande (v261). */
+#agresKit{position:fixed;right:var(--hud-edge,16px);bottom:calc(var(--dock-height,48px) + 18px + var(--console-height,0px));width:290px;z-index:21;background:#1a1f22;border:1px solid #3a4348;border-radius:10px;color:#e9eeec;font-size:13px;overflow:hidden;box-shadow:0 6px 18px #0004}
 #agresKit[hidden]{display:none}
 #agresKit button{font:inherit;color:#e9eeec;cursor:pointer;min-height:0}
 #agresKit button:focus-visible{outline:2px solid #ffb13b;outline-offset:-2px}
@@ -178,7 +179,8 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 #agresKit .kitGrid button[aria-pressed=true]{border-color:#ffb13b;color:#ffc163}
 #agresKit .kitWide{grid-column:1/-1}
 #agresKit .kitPager{display:grid;gap:2px;padding:8px 10px;border-radius:6px;background:#b9c7a4;color:#1c2618;font:12px/1.35 'IBM Plex Mono',monospace}
-@media(max-width:940px){#agresKit{right:var(--hud-edge,16px)}body[data-role="agres"] #vehiclePanel.vehicleConsole{bottom:calc(var(--dock-height,48px) + 66px)}}
+/* Fenêtre étroite : le panneau de commande garde sa taille utile au lieu de couvrir la carte. */
+@media(max-width:759px){body[data-role="agres"] #vehiclePanel.vehicleConsole{left:auto;right:var(--hud-edge,8px);top:auto;bottom:calc(var(--dock-height,48px) + 18px);width:290px;max-width:calc(100vw - 16px);height:auto;max-height:38vh}}
 /* Boutons d'action du panneau (v234) : déblocage et fermeture au même format que placement et retour. */
 #vehiclePanel .incidentHeading .vehicleHeadingActions{gap:3px}
 #vehiclePanel .incidentHeading .vehicleHeadingActions .signalKey,#vehiclePanel .incidentHeading [data-panel-close]{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;min-width:0;min-height:0;margin:0;padding:3px;border-radius:7px;border:1px solid #3d5257;background:#162a30;color:#d7e8df;box-shadow:none;font-size:16px;line-height:1;opacity:1}

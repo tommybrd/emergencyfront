@@ -26,8 +26,10 @@ export const engineStopped=e=>!!e&&(!e.path||!!e.controlWaiting?.includes('à bo
 export function agresBodyBar(e,body){
  if(!body)return '';
  if(body.aboard){
-  const stopped=engineStopped(e);
-  return `<p>À bord${e?' de '+escapeHtml(e.id):''}</p>${act('alight','Descendre de l’engin',{primary:stopped&&body.callWaiting,disabled:!stopped,title:stopped?'Descendre du véhicule':'L’engin roule : attendez l’arrêt'})}`;
+  const stopped=engineStopped(e),pad=(key,sign,label)=>`<button type="button" data-drive="${key}" aria-label="${label}">${sign}</button>`;
+  if(body.parking)return `<p>Flèches ↑ ↓ pour avancer et reculer, ← → pour tourner.</p><div class="drivePad agresTouch">${pad('ArrowLeft','←','Tourner à gauche')}${pad('ArrowUp','↑','Avancer')}${pad('ArrowDown','↓','Reculer')}${pad('ArrowRight','→','Tourner à droite')}</div>${act('park','Se garer ici',{primary:true,title:'Garder cette place'})}`;
+  const park=body.canPark?act('park','Déplacer l’engin',{disabled:!!body.parkError,title:body.parkError||'Garer l’engin où vous voulez avec les flèches'}):'';
+  return `<p>À bord${e?' de '+escapeHtml(e.id):''}</p>${act('alight','Descendre de l’engin',{primary:stopped&&body.callWaiting,disabled:!stopped,title:stopped?'Descendre du véhicule':'L’engin roule : attendez l’arrêt'})}${park}`;
  }
  const near=body.distance!=null&&body.distance<=BOARD_RANGE,where=body.distance==null?'À pied':`À pied · ${near?'à la portière':Math.round(body.distance)+' m de l’engin'}`;
  const board=e?act('board',body.boarding?'Je rejoins l’engin…':'Monter dans l’engin',{primary:!!body.engineWaiting,disabled:!engineStopped(e)&&!body.boarding,title:engineStopped(e)?'Rejoindre la portière et monter':'L’engin roule'}):'';
@@ -152,7 +154,7 @@ export function agresPanel(s,e,c,engines,options={}){
 // La salle attend les départs, arrivées, bilans, victimes, renforts et fins d'intervention.
 const ROUTINE_RADIO=/^(Établissement |Lance sur nacelle établie|Position atteinte|Rejoignons la position|Placement demandé|Mousse coupée|Ventilation |Escortons |Protection incendie de l’accident|Lance de protection)/;
 export const routineRadio=message=>ROUTINE_RADIO.test(message);
-// Mon personnage : quatre onglets repliables (action, tenue, bip, radio), à gauche du panneau de commande.
+// Mon personnage : quatre onglets repliables (action, tenue, bip, radio), juste au-dessus du panneau de commande.
 export const AGRES_OUTFITS=SERVICES.pompiers.outfits;
 // Tenue mise d'office : celle de l'engin au départ, la tenue de caserne en attendant.
 export function agresOutfit(e){

@@ -838,3 +838,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Sur les lieux, plus d’écart fixe de 20 m entre véhicules : chacun se gare aussi près que son entrée et sa sortie réelles le permettent, sans enfermer son voisin (écart moyen mesuré : 29 m avant, 15 m après).
 - Renault Scénic IV remodelé d’après les photos : nez arrondi, vitrage en pointe vers l’arrière, optiques effilées, feux en équerre, jantes bi-ton, rampe extra-plate.
 - Une seule carrosserie, une livrée par service : Police nationale et Gendarmerie d’après les photos, police municipale, BAC banalisée. Livrées CODIS, chef de groupe et SAMU prêtes, pas encore affectées.
+
+## Sirène, stationnement aux flèches et radio v261 — 24 décembre 2026
+
+- Sirène : le bouton du panneau de commande la coupe vraiment, y compris sur une patrouille en route ; elle reste coupée jusqu'au départ suivant.
+- Action « Déplacer l'engin » une fois sur les lieux et à bord : flèches pour avancer, reculer et tourner, « Se garer ici » pour garder la place. Bâtiments, véhicules, jardinières et eau arrêtent l'engin ; il repart de sa nouvelle place. Impossible lance établie, alimentation branchée ou victime prise en charge.
+- Une patrouille garée à la main qui gêne un engin est signalée avant d'être déplacée.
+- Action, tenue, bip et radio sont posés juste au-dessus du panneau de commande ; les casernes se rangent à côté sur une fenêtre basse.
