@@ -827,3 +827,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Une place n’est attribuée que si l’engin peut aussi en ressortir en roulant réellement : il restait parfois coincé contre un véhicule voisin, puis était replacé d’office au CIS.
 - Un nouvel ordre (plein au poteau, nouvel engagement) donné avant d’avoir quitté sa place conserve la manœuvre de sortie.
+
+## Ellipse « Prochain départ » v254 — 24 décembre 2026
+
+- « Prochain départ » : les panneaux s’effacent, l’heure défile en grand pendant environ trois secondes et la garde avance réellement jusqu’au prochain appel de l’engin (trois heures au plus), puis le bip sonne. Le calcul est réparti sur chaque image, l’écran ne se fige pas.
+- Pendant l’ellipse, les messages des autres interventions vont à la main courante sans être lus ni affichés ; les missions de routine échues sont abandonnées.

@@ -216,3 +216,18 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 .speedControl .speedBadge{position:absolute;inset:0;display:grid;place-items:center;font:700 16px Inter,Arial,sans-serif;pointer-events:none}
 .speedControl:has(.speedBadge:not(:empty)){color:#142124;background:var(--accent)}
 .speedControl:has(.speedBadge:not(:empty)) svg{visibility:hidden}
+/* « Prochain départ » : ellipse, l'heure défile en grand sur la ville en accéléré. */
+#timeLapse{position:fixed;inset:0;z-index:40;pointer-events:auto;cursor:default}
+#timeLapse[hidden]{display:none}
+.lapseBar{position:absolute;left:0;right:0;top:0;height:0;background:#0b1114;transition:height .35s}
+.lapseBar+.lapseBar{top:auto;bottom:0}
+#timeLapse.on .lapseBar{height:clamp(44px,10vh,96px)}
+.lapseClock{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);text-align:center;opacity:0;transition:opacity .3s}
+#timeLapse.on .lapseClock{opacity:1}
+.lapseClock b{display:inline-flex;gap:.06em;padding:.17em .28em;border-radius:14px;background:#0d1517f2;color:#f2c46d;font:500 clamp(64px,9vw,118px)/1 'IBM Plex Mono',monospace}
+.lapseClock span{width:.64em;text-align:center}
+.lapseClock em{width:.36em;display:inline-flex;justify-content:center;font-style:normal}
+.lapseLine{width:clamp(220px,28vw,400px);height:3px;margin:18px auto 0;background:#0d1517}
+.lapseLine i{display:block;height:100%;width:0;background:#f2c46d}
+body.lapse>:not(#scene):not(#timeLapse):not(dialog){transition:opacity .25s}
+body.lapsing>:not(#scene):not(#timeLapse):not(dialog){opacity:0!important;pointer-events:none!important}

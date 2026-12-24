@@ -114,7 +114,7 @@ function agresScreen(s,e,c,engines,options={}){
  const card=c?(options.callCard||`<section class="agresCall"><div class="agresCallTitle"><span class="incidentIdentifier">I${String(c.id).padStart(2,'0')}</span><b>${escapeHtml(c.name||'')}</b>${c.playerReinforced?'<span class="reinforceBadge" title="Renfort demandé">R</span>':''}</div></section>`):'';
  if(phase==='attente'||!c){
   const n=options.next||{};
-  return head+`<section class="agresWait"><p>${e?.onRound&&e.call!=null?'Tournée poteaux en cours : vous restez disponible.':'Le CODIS déclenche votre engin : le bipeur sonne au départ.'}</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'Le prochain appel pour votre engin arrive tout de suite'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
+  return head+`<section class="agresWait"><p>${e?.onRound&&e.call!=null?'Tournée poteaux en cours : vous restez disponible.':'Le CODIS déclenche votre engin : le bipeur sonne au départ.'}</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'L’heure défile jusqu’au prochain appel pour votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
  }
  if(phase!=='scene')return head+card;
  const lead=callLead(c,engines),leads=!lead||lead.id===e.id;
