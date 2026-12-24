@@ -74,7 +74,8 @@ export function createSmurRegulation({state,engines,dispatch,release,emit}){
   for(const {c,missing} of requests){
    const r=c.smurRequest;let remaining=missing;
    // Médecin SMUR joué : son équipe part de préférence.
-   const mine=state.role==='agres'?state.playerEngine:null;
+   // S'il tient les deux véhicules, ils partent à tour de rôle.
+   const other=state.role==='agres'&&state.agresChoice==='SMUR'?state.lastSmur:null,mine=other?teams().find(e=>e.id!==other)?.id:state.role==='agres'?state.playerEngine:null;
    for(const unit of teams().filter(e=>e.status==='ready'&&!e.doctorAway&&e.call==null).sort((a,b)=>Number(b.id===mine)-Number(a.id===mine))){
     if(!remaining)break;
     if(!dispatch(unit,c)){remaining--;r.phase='engaged';r.unitIds=[...new Set([...(r.unitIds||[]),unit.id])];r.unitId=r.unitIds[0];say(c,`${unit.id} engagé sur décision médicale${r.unitIds.length>1?' · renfort médical':''}.`);}

@@ -12,7 +12,7 @@ export function conciseRadio(message){
 }
 export function formatRadio(intervention,sender,message){
  const unit=/^(?:Capitaine|Lieutenant|Commandant|Colonel)/.test(sender)?'VLCG':sender;
- const address=unit.startsWith('Centre → ')?unit.slice(9)+', ici '+(/^SMUR \d/.test(unit.slice(9))?'Centre 15':'Centre de secours'):/^SMUR \d/.test(unit)?'Centre 15, ici '+unit:unit==='Centre'?'Moyens engagés, ici Centre de secours':'Centre de secours, ici '+unit;
+ const address=unit.startsWith('Centre → ')?unit.slice(9)+', ici '+(/^SMUR \d/.test(unit.slice(9))?'Centre 15':/^(?:Police|BAC|GN) \d/.test(unit.slice(9))?'Centre 17':'Centre de secours'):/^SMUR \d/.test(unit)?'Centre 15, ici '+unit:/^(?:Police|BAC|GN) \d/.test(unit)?'Centre 17, ici '+unit:unit==='Centre'?'Moyens engagés, ici Centre de secours':'Centre de secours, ici '+unit;
  return `${address}, intervention ${intervention}. ${conciseRadio(message)}`;
 }
 // Short radio traffic, never a second reading of the entire incident file.

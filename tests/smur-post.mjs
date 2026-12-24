@@ -10,7 +10,7 @@ const {state,engines,agresAction,agresKitAction,agresBody}=game;
 const html=id=>document.getElementById(id).innerHTML,frames=(n,test=()=>false)=>{for(let i=0;i<n&&!test();i++){clock+=50;globalThis.frame(clock);}};
 const quiet=()=>{state.policePlan=[];state.surveillancePlan=[];state.specialistPlan={at:Infinity,key:'x'};state.nextMaintenanceAt=Infinity;};
 // Prise de poste : service puis véhicule.
-{const p=rolePicker('agres',engines,'SMUR 2');assert(/value="samu" checked/.test(p));assert(/value="SMUR 2" selected>SMUR 2 · ambulance/.test(p));assert(p.includes('SMUR 1 · voiture médicale'));assert(/value="pompiers" checked/.test(rolePicker('agres',engines)));}
+{const p=rolePicker('agres',engines,'SMUR 2');assert(/value="samu" checked/.test(p));assert(p.includes('SMUR 1 et SMUR 2'));assert(/data-service-value="samu" value="SMUR"/.test(p));assert(!/<option value="SMUR/.test(p),'pas de choix de véhicule');assert(/value="pompiers" checked/.test(rolePicker('agres',engines)));}
 assert.equal(callLead({id:1},[{id:'SMUR 1',kind:'SAMU',call:1,status:'scene',sceneSince:1},{id:'VSAV 1',kind:'VSAV',call:1,status:'scene',sceneSince:5}]).id,'VSAV 1','les pompiers commandent l’intervention');
 const open=tab=>{if(game.agresKitState().tab!==tab)agresKitAction('tab',tab);else agresKitAction('');};
 const say=()=>{game.renderRolePanel();};
@@ -36,6 +36,12 @@ const home=(own,c)=>{for(let i=0;i<20000&&!(own.status==='ready'&&c.status==='cl
 {const {own,c,p}=play('SMUR 1','escort');let escorted=false;for(let i=0;i<9000&&!escorted;i++){game.advanceSimulation(.25);escorted=!!own.escortVehicle;}assert(escorted,'le SMUR escorte le VSAV');home(own,c);assert(p.deliveredAt!=null);}
 {const {own,c,p}=play('SMUR 1','leave');if(!p.evacuated){assert.notEqual(own.status,'scene','le SMUR repart');assert.equal(own.call,null);for(let i=0;i<40;i++)game.advanceSimulation(.25);assert.equal(own.status,'returning');assert.match(own.controlWaiting,/médecin à bord/);agresAction('board');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,'SMUR 1','le médecin remonte pour le retour');home(own,c);assert(p.deliveredAt!=null,'le VSAV emmène la victime');}}
 {const {own,c,p}=play('SMUR 2','carry');let gone=false;for(let i=0;i<9000&&!gone;i++){game.advanceSimulation(.25);gone=p.evacuated;}assert(gone);home(own,c);assert(p.deliveredAt!=null);}
+// Les deux véhicules sont au médecin : la régulation engage l'un puis l'autre.
+{const used=[];for(let n=0;n<2;n++){quiet();for(const c of state.calls)c.status='closed';state.incoming=[];state.schedule=[];state.next=0;chooseRole(state,'agres','SMUR');state.agresAboard=null;frames(2);say();assert.match(html('rolePanel'),/SMUR 1 et 2/);
+ agresAction('next');for(let i=0;i<3000&&game.timeLapse.active();i++){clock+=16;game.timeLapse.tick(clock);}
+ const own=engines.find(e=>e.id===state.playerEngine);assert(own.call!=null,'le véhicule engagé est celui du médecin');used.push(own.id);agresKitAction('go');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,own.id);
+ const c=state.calls.find(c=>c.id===own.call);for(let i=0;i<9000&&own.status!=='scene'&&own.call!=null;i++)game.advanceSimulation(.25);game.smurRegulation?.leave(own);c.status='closed';for(let i=0;i<20000&&own.status!=='ready';i++)game.advanceSimulation(.25);frames(2);assert.equal(own.status,'ready');}
+ assert.notEqual(used[0],used[1],'SMUR 1 puis SMUR 2');}
 // Appel annulé avant le départ : l'équipe déjà à l'hôpital n'attend pas le médecin.
 {const own=engines.find(e=>e.id==='SMUR 1');chooseRole(state,'agres','SMUR 1');state.agresAboard=null;Object.assign(own,{status:'enroute',call:null,path:[[389,-141],[372,-141]],crew:3});game.returnEngine(own,true);assert.equal(own.status,'ready','disponible sans monter à bord');}
 // Sans ordre, l'équipe poursuit seule.

@@ -13,8 +13,9 @@
 .rolePicker:has(input[value="salle"]:checked) [data-role-hint="salle"],.rolePicker:has(input[value="caserne"]:checked) [data-role-hint="caserne"],.rolePicker:has(input[value="agres"]:checked) [data-role-hint="agres"],.rolePicker:has(input[value=""]:checked) [data-role-hint=""]{display:block}
 .roleOption{grid-column:1/-1;display:flex;align-items:center;min-height:38px;font-size:13px}
 .roleOption select{width:100%;padding:9px;border:1px solid #3d5257;border-radius:8px;background:#14262b}.roleScene{display:flex;align-items:center;gap:8px;cursor:pointer}
-.rolePicker:not(:has(input[value="salle"]:checked)) .roleScene,.rolePicker:not(:has(input[value="agres"]:checked)) :is(.roleServices,.roleOption select),.roleOption select{display:none}
-.rolePicker:has(input[value="agres"]:checked):has(input[value="pompiers"]:checked) .roleOption select[data-service="pompiers"],.rolePicker:has(input[value="agres"]:checked):has(input[value="samu"]:checked) .roleOption select[data-service="samu"]{display:block}
+.rolePicker:not(:has(input[value="salle"]:checked)) .roleScene,.rolePicker:not(:has(input[value="agres"]:checked)) :is(.roleServices,.roleOption [data-service]),.roleOption [data-service]{display:none}
+.roleOption p[data-service]{margin:0;color:#a9bdb9;font-size:14px;text-align:center}
+.rolePicker:has(input[value="agres"]:checked):has(input[value="pompiers"]:checked) .roleOption [data-service="pompiers"],.rolePicker:has(input[value="agres"]:checked):has(input[value="samu"]:checked) .roleOption [data-service="samu"],.rolePicker:has(input[value="agres"]:checked):has(input[value="police"]:checked) .roleOption [data-service="police"]{display:block}
 .roleServices{grid-column:1/-1;display:flex;gap:8px}.roleServices label{position:relative;flex:1;padding:8px 4px;border:1px solid #ffffff26;border-radius:8px;color:#a9bdb9;font-size:13px;text-align:center;cursor:pointer}
 .roleServices input{position:absolute;inset:0;opacity:0;cursor:pointer}.roleServices label:hover{border-color:#ffffff59}.roleServices label:has(input:checked){border-color:#ecb866;background:#ecb8661f;color:#fff}.roleServices label:has(input:focus-visible){outline:2px solid #ecb866;outline-offset:2px}
 .shiftBrief:has(.rolePicker) .briefTitle{margin-right:auto;font-size:17px}

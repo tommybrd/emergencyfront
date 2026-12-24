@@ -135,7 +135,10 @@
 #fleetSidebar .fleetHide:hover{background:#3b5152}
 body.fleetHidden #fleetSidebar{display:none}
 body.fleetHidden{--fleet-width:0px;--map-right:calc(var(--hud-edge) + 104px)}
-#fleetSidebar #fleetTitle{padding-right:30px}
+#fleetSidebar #fleetTitle{display:inline-block;vertical-align:middle;max-width:calc(100% - 64px)}
+#fleetSidebar .fleetFocus{display:none;width:24px;height:24px;margin-left:8px;padding:0;place-items:center;vertical-align:middle;border:1px solid var(--border);border-radius:4px;background:#294348;color:var(--text)}
+#fleetSidebar.baseShown .fleetFocus{display:inline-grid}#fleetSidebar .fleetFocus:hover{background:#3b5152}
+#fleetSidebar .fleetFocus svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #vehiclePanel .placementChoices{flex-wrap:wrap;margin:0 0 10px}#vehiclePanel .placementChoices>button:not(.closePlacement){flex:1 1 28%}#vehiclePanel .placementChoices .closePlacement{flex:0 0 30px;display:grid;place-items:center;padding:0}
 /* Casernes (v249) : onglets au bord droit, empilés panneau fermé, en rangée au-dessus du panneau ouvert. */
 .stationViews{position:absolute;z-index:6;right:var(--hud-edge);top:var(--hud-top);width:var(--fleet-width);display:flex;gap:4px;padding:0;border:0;pointer-events:auto}

@@ -18,8 +18,13 @@ function lightHelmet(g,color,goggles=true){
  return h;
 }
 const base=(parent,name,top,pants)=>{const g=person(parent,0,0,top);g.name='Sapeur-pompier · '+name;paint(g,LEGS,pants);return g;};
+// Gilet, ceinturon, bande POLICE et casquette.
+function policeKit(g,cap,band){boots(g,BLACK);box(g.children[0],.55,.42,.33,'#1a2026',0,.03,0);box(g.children[0],.3,.08,.02,band,0,.1,.17);box(g.children[0],.3,.08,.02,band,0,.1,-.17);box(g,.54,.07,.325,BLACK,0,.84,.01);const hat=new T.Group();hat.name='Casquette';g.add(hat);cylinder(hat,.235,.245,.13,cap,0,1.85,0,14);box(hat,.3,.025,.17,cap,0,1.8,.27);}
 const BUILD={
  smur(p){return smurResponder(p,0,0);},
+ police(p){const g=base(p,'police nationale','#263d54','#1c2a3a');g.name='Police nationale · patrouille';policeKit(g,'#263d54','#f2f4f6');return g;},
+ gendarme(p){const g=base(p,'gendarmerie','#5b86b5','#22304a');g.name='Gendarmerie · patrouille';policeKit(g,'#22304a','#f2f4f6');return g;},
+ bac(p){const g=base(p,'BAC','#33383c','#3a4a63');g.name='BAC · tenue civile';boots(g,BLACK);box(g.children[3],.155,.12,.195,'#e8742c',0,.06,0);box(g.children[0],.55,.4,.33,'#1f2528',0,.02,0);return g;},
  ward(p){const g=base(p,'hôpital','#3f8f8a','#3f8f8a');g.name='Personnel hospitalier · tenue de bloc';bareArms(g);boots(g,'#f0f1e9');return g;},
  station(p){const g=medicalResponder(p,0,0);dressMedicalResponder(g,false);bareArms(g);return g;},
  sport(p){const g=base(p,'sport','#c32a27',NAVY);bareArms(g);

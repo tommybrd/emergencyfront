@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import './game-environment.mjs';
 import {roleRefusal} from '../dist/player-role.js';
 import {policeBeacons} from '../dist/police.js';
-const {engines,police,state,onCall,selectIncident}=await import('../dist/scene.js');
+const {engines,police,state,onCall,selectIncident,camera}=await import('../dist/scene.js');
 const $=id=>document.getElementById(id),fleet=()=>$('fleet').innerHTML;
 const cards=()=>[...fleet().matchAll(/data-engine="([^"]+)"/g)].map(m=>m[1]);
 // L'environnement de test ignore les classes : ces éléments reçoivent une vraie liste.
 for(const id of['garage','garageSouth','viewPolice','viewSamu','fleetSidebar']){const set=new Set();$(id).classList={toggle:(name,on)=>on?set.add(name):set.delete(name),add:name=>set.add(name),remove:name=>set.delete(name),contains:name=>set.has(name)};}
 const lit=()=>['garage','garageSouth','viewPolice','viewSamu'].filter(id=>$(id).classList.contains('active'));
 
+// Dérouler une caserne ne déplace pas la vue ; l'icône à côté du nom la centre.
+{const at=()=>camera.position.toArray().join(),before=at();for(const id of['viewSamu','garageSouth','viewPolice','garage'])$(id).onclick();assert.equal(at(),before);$('viewSamu').onclick();$('fleetFocus').onclick();const ch=at();assert.notEqual(ch,before);assert.deepEqual(lit(),['viewSamu']);$('garage').onclick();assert.equal(at(),ch);$('fleetFocus').onclick();assert.notEqual(at(),ch);assert.deepEqual(lit(),['garage']);}
 $('viewSamu').onclick();
 assert.deepEqual(lit(),['viewSamu']);assert.equal($('fleetTitle').textContent,'SAMU · Centre hospitalier');
 assert.deepEqual(cards().sort(),engines.filter(e=>e.kind==='SAMU').map(e=>e.id).sort());assert.equal(cards().length,2);assert($('fleetSidebar').classList.contains('foreignBase'));

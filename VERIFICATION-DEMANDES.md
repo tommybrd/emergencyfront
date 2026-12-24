@@ -825,3 +825,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Médecin à pied au retour v258 — 24 décembre 2026
 
 - Poste SAMU : descendu de sa voiture, le médecin peut remonter à bord au moment du retour ou de l’escorte. Le bouton restait grisé et la voiture l’attendait sans fin.
+
+## Poste Police v259 — 24 décembre 2026
+
+- Prise de poste, « Agrès » : service Police ajouté (Police nationale, BAC, Gendarmerie). Le chef de bord patrouille à bord, le 17 l’envoie sur les appels de sa zone.
+- Sur les lieux : sécuriser la zone, écarter les curieux, dépister le conducteur, demander la BAC ou un OPJ, transmettre le compte rendu, reprendre la patrouille. Sur une rixe ou une agression, les secours attendent la sécurisation. Sans ordre, l’équipage poursuit seul après trente secondes.
+- SAMU : plus de choix de véhicule, le médecin tient les deux SMUR et part avec celui que la régulation engage, à tour de rôle.
+- Casernes à droite : dérouler une liste ne déplace plus la vue ; une icône à côté du nom la centre.
