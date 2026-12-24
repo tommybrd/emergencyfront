@@ -142,7 +142,17 @@ export function agresOutfit(e){
  if(!e.firstAid&&['VSAV','VLI'].includes(e.kind))return 'sap';
  return e.kind==='CCF'?'forest':e.kind==='VPL'?'water':'fire';
 }
-export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,orders=null,clock=String}={}){
+// Messages en attente, du plus ancien au plus récent, le statut d'abord ; key désigne l'envoi correspondant.
+export const radioQueue=({status=null,radio=[]}={})=>[...(status?[{key:'status',text:`Statut : ${status.label}`}]:[]),...radio.map((m,i)=>({key:`radio:${i}`,text:m.message}))];
+// Radio portative : l'écran empile les messages, la touche de côté transmet celui qui est choisi.
+// air : émission (« tx ») puis accusé de réception (« rx ») en cours.
+export function agresHandset({status=null,radio=[],pick=0,air=null}={}){
+ const queue=radioQueue({status,radio}),chosen=Math.min(pick,queue.length-1),sending=air?.phase==='tx';
+ const state=sending?'Émission':air?'Réception':queue.length?`${queue.length} en attente`:'Veille';
+ const screen=sending?`<div class="radioAir"><span class="radioBars" aria-hidden="true">${'<i></i>'.repeat(7)}</span><p>«&nbsp;${escapeHtml(air.text)}&nbsp;»</p></div>`:air?'<div class="radioAir"><p>CODIS : bien reçu</p></div>':queue.length?queue.map((m,i)=>`<button type="button" class="radioLine" data-kit-pick="${i}" aria-pressed="${i===chosen}" title="${escapeHtml(m.text)}"><span>${escapeHtml(m.text)}</span></button>`).join(''):'<div class="radioAir"><p>Rien à transmettre</p></div>';
+ return `<div class="radioSet${sending?' onAir':''}"><button type="button" class="radioTalk" data-kit-talk ${queue.length&&!air?'':'disabled'} title="Transmettre le message choisi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></svg>${sending?'Émission':'Parler'}</button><div class="radioScreen"><div class="radioTop"><span>CODIS 41</span><span role="status">${state}</span></div><div class="radioLines">${screen}</div></div></div>`;
+}
+export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,orders=null,pick=0,air=null,clock=String}={}){
  const waiting=(status?1:0)+radio.length;
  const button=(id,label)=>`<button type="button" data-kit-tab="${id}" aria-expanded="${id===tab}">${label}</button>`;
  // L'engin attend son chef, il est arrivé, ou un ordre est à donner : l'onglet Action le signale.
@@ -151,11 +161,6 @@ export function agresKit({tab='',engine=null,person=null,outfit='station',vest=f
  if(tab==='action')body=`<div class="kitAction">${orders?.html||''}${agresBodyBar(engine,person)}</div>`;
  if(tab==='outfit')body=`<div class="kitGrid">${Object.entries(AGRES_OUTFITS).map(([id,label])=>`<button type="button" data-kit-outfit="${id}" aria-pressed="${id===outfit}">${label}</button>`).join('')}<button type="button" class="kitWide" data-kit-vest aria-pressed="${!!vest}">Gilet haute visibilité</button></div>`;
  if(tab==='pager'){const [last]=pages;body=last?`<div class="kitPager"><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>`:'<small>Aucun déclenchement depuis votre prise de poste.</small>';}
- // Tous les messages en attente, empilés du plus ancien au plus récent, chacun avec son bouton.
- if(tab==='radio'){
-  const row=(text,send)=>`<li><span>${text}</span><button type="button" class="kitSend" data-kit-send="${send}">Transmettre</button></li>`;
-  body=waiting?`<ul class="kitStack">${status?row(`Statut · ${escapeHtml(status.label)}`,'status'):''}${radio.map((m,i)=>row(escapeHtml(m.message),`radio:${i}`)).join('')}</ul>`:'<small>Aucun message à transmettre.</small>';
- }
- if(tab==='radio'&&reinforce)body+='<button type="button" class="kitAsk" data-kit-reinforce title="Engins, SMUR ou police, par radio au CODIS">Demander un renfort</button>';
+ if(tab==='radio')body=agresHandset({status,radio,pick,air})+(reinforce?'<button type="button" class="kitAsk" data-kit-reinforce title="Engins, SMUR ou police, par radio au CODIS">Demander un renfort</button>':'');
  return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('action',`Action${called||orders?.due?`<i class="kitCount" aria-label="${called?'votre engin vous attend':'un ordre à donner'}">!</i>`:''}`)}${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
 }

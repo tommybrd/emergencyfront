@@ -4,7 +4,7 @@ import './game-environment.mjs';
 import * as T from 'three';
 import {vehicle,medicalResponder} from '../dist/models.js';
 import {signalPanel,vehicleConsole as consoleFor} from '../dist/vehicle-console.js';
-import {agresPanel,agresKit,agresOutfit,sceneOrders} from '../dist/agres-view.js';
+import {agresPanel,agresKit,agresOutfit,sceneOrders,radioQueue} from '../dist/agres-view.js';
 import {callLead,playerLeads,playerRuns} from '../dist/player-role.js';
 import {capability} from '../dist/operations.js';
 import {departureOrder} from '../dist/guard-campaign.js';
@@ -126,11 +126,13 @@ console.log('PASS direction de l’intervention : VLCG ou référent');
  assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{}),/à transmettre/);
  assert.equal(agresOutfit(null),'station');assert.equal(agresOutfit({...e,status:'ready'}),'station');assert.equal(agresOutfit(e),'sap');assert.equal(agresOutfit({kind:'FPT',status:'departing'}),'fire');assert.equal(agresOutfit({kind:'CCF',status:'scene'}),'forest');assert.equal(agresOutfit({...e,firstAid:true}),'fire');
  const closed=agresKit({status:{label:'Départ'},radio:[{message:'Bilan'}]});assert.doesNotMatch(closed,/kitBody/,'fermé par défaut');assert.match(closed,/kitCount[^>]*>2</,'pastille des messages en attente');
- assert.match(agresKit({tab:'radio',status:{label:'Départ'},radio:[{message:'<b>'}]}),/Statut · Départ[^]*data-kit-send="status"[^]*data-kit-send="radio:0"/);
- assert.match(agresKit({tab:'radio',radio:[{message:'<b>'}]}),/&lt;b&gt;[^]*data-kit-send="radio:0"/);assert.doesNotMatch(agresKit({tab:'radio'}),/data-kit-send|kitCount|data-kit-reinforce/);assert.match(agresKit({tab:'radio',reinforce:true}),/data-kit-reinforce/);assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{}),/data-agres="reinforce"/,'renforts : dans l’onglet Radio seulement');
+ assert.match(agresKit({tab:'radio',status:{label:'Départ'},radio:[{message:'<b>'}]}),/data-kit-talk[^]*data-kit-pick="0" aria-pressed="true"[^>]*><span>Statut : Départ[^]*data-kit-pick="1" aria-pressed="false"/);
+ assert.match(agresKit({tab:'radio',radio:[{message:'<b>'}]}),/data-kit-pick="0"[^>]*><span>&lt;b&gt;/);assert.doesNotMatch(agresKit({tab:'radio'}),/data-kit-pick|kitCount|data-kit-reinforce/);assert.match(agresKit({tab:'radio',reinforce:true}),/data-kit-reinforce/);assert.doesNotMatch(agresPanel({agresChoice:'VSAV 1'},e,c,[e],{}),/data-agres="reinforce"/,'renforts : dans l’onglet Radio seulement');
  assert.match(agresKit({tab:'outfit',outfit:'forest',vest:true}),/data-kit-outfit="forest" aria-pressed="true"[^]*data-kit-vest aria-pressed="true"/);
  assert.match(agresKit({tab:'pager',pages:[{at:2,engine:'VSAV 1',detail:'Malaise'},{at:1,engine:'VSAV 1',detail:'Chute'}]}),/Malaise/);assert.doesNotMatch(agresKit({tab:'pager',pages:[{at:2,engine:'VSAV 1',detail:'Malaise'},{at:1,engine:'VSAV 1',detail:'Chute'}]}),/Chute/,'un bip n’affiche que le dernier message');}
 console.log('PASS statuts radio transmis par le chef d’agrès');
+{const kit=air=>agresKit({tab:'radio',radio:[{message:'Suivant'}],air});assert.match(kit({phase:'tx',text:'Feu <éteint>'}),/onAir[^]*data-kit-talk disabled[^]*Feu &lt;éteint&gt;/,'émission : touche occupée, message à l’écran');assert.match(kit({phase:'rx'}),/CODIS : bien reçu/);assert.match(agresKit({tab:'radio'}),/data-kit-talk disabled[^]*Rien à transmettre/);
+ assert.deepEqual(radioQueue({status:{label:'Départ'},radio:[{message:'A'},{message:'B'}]}).map(m=>m.key),['status','radio:0','radio:1']);assert.match(agresKit({tab:'radio',pick:9,radio:[{message:'A'},{message:'B'}]}),/data-kit-pick="1" aria-pressed="true"/);}
 console.log('PASS messages radio du chef d’agrès retenus pour transmission');
 
 {const car={...salleSpec(),status:'ready'},fire={id:4,type:'INC',status:'active'},visit={id:5,type:'OD',prevention:true};
@@ -167,7 +169,7 @@ console.log('PASS VSAV du chef d’agrès : brancard, chargement et départ à l
 console.log('PASS FPTSR sur accident : protection incendie et désincarcération');
 
 {const html=agresKit({tab:'radio',status:{label:'Sur les lieux'},radio:[{message:'Premier'},{message:'Second'}]});
- assert.match(html,/Sur les lieux[^]*data-kit-send="status"[^]*Premier[^]*data-kit-send="radio:0"[^]*Second[^]*data-kit-send="radio:1"/,'messages en attente empilés');
+ assert.match(html,/Sur les lieux[^]*data-kit-pick="1"[^>]*><span>Premier[^]*data-kit-pick="2"[^>]*><span>Second/,'messages en attente empilés');
  const {capability}=await import('../dist/operations.js');const fptl={kind:'FPT',lightPump:true},sap={type:'SUAP',reconComplete:true};
  assert.equal(capability(fptl,sap),null);assert(capability(fptl,{...sap,askedKinds:['FPT']}),'FPT demandé par le chef d’agrès : le FPTL peut partir');}
 {const {routineRadio}=await import('../dist/agres-view.js');for(const m of ['Établissement de la lance sur nacelle, alimentation par FPTL Sud (poteau).','Position atteinte : Façade.','Ventilation terminée, matériel rangé.'])assert(routineRadio(m),m);for(const m of ['Foyer éteint.','Victime dégagée. Relais VSAV.','Lance sur nacelle coupée. Alimentation du fourgon à rétablir.'])assert(!routineRadio(m),m);}

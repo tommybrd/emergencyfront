@@ -45,7 +45,7 @@ import {configureCrew} from './crew-config.js';
 import {shiftBriefHtml} from './shift-briefing.js';
 import {ownEngine,handles,engageRefusal,roleRefusal,playerRuns,playerAtCall,hasRole,roleLabel,rolePicker,loadRole,saveRole,chooseRole,ANY_ENGINE,agresChoices,playerLeads} from './player-role.js';
 import {dressedResponder} from './outfits.js';
-import {agresPanel,agresKit,sceneOrders,agresOutfit,agresPose,agresPhase,agresLabel,cabDoor,engineStopped,BOARD_RANGE,routineRadio} from './agres-view.js';
+import {agresPanel,agresKit,radioQueue,sceneOrders,agresOutfit,agresPose,agresPhase,agresLabel,cabDoor,engineStopped,BOARD_RANGE,routineRadio} from './agres-view.js';
 import {createRoleAI,PLAYER_SCENE_SECONDS} from './role-ai.js';
 import {simulationClock,adaptSimulationSpeed,vehicleTimeScale} from './simulation-clock.js';
 import {nonPlayerStuck} from './nonplayer-recovery.js';
@@ -808,25 +808,34 @@ function agresTabs(c,e){
  return {ticket,bilan,moyens};
 }
 // Tenue, bip et radio du personnage. outfit et vest restent vides tant que le joueur garde la tenue d'office.
-const kit={tab:'',outfit:null,vest:null,pages:[]};
+const kit={tab:'',outfit:null,vest:null,pages:[],pick:0,air:null};
 const kitOutfit=e=>kit.outfit||agresOutfit(e),kitVest=e=>kit.vest??(kitOutfit(e)==='road'||agresOutfit(e)!=='station'&&state.calls.some(c=>c.id===e.call&&c.type==='AVP'));
 export const agresKitState=()=>{const e=myEngine();return {tab:kit.tab,outfit:kitOutfit(e),vest:kitVest(e),worn:agresAvatar?.userData.look??null,pages:kit.pages};};
 const agresPerson=e=>({aboard:agresAboard(e),distance:e&&agresAvatar?agresDoorDistance(e):null,walking:agresWalkMode,boarding:agresBoarding,engineWaiting:!!e&&agresHolds(e)&&(e.status==='departing'||!!e.controlWaiting?.includes('chef d’agrès')),callWaiting:agresAboard(e)&&e.status==='scene'});
 const vsavOrders=e=>e?.kind==='VSAV'&&e.patientAssigned&&e.patientTransportRequired!==false&&!e.patientWalking?VSAV_GATES.map(([,key,title,button])=>({key,title,button,done:!!e.vsavSteps?.[key],await:e.vsavAwait===key})):null;
 function renderAgresKit(){
  const panel=$('agresKit');panel.hidden=state.role!=='agres';if(panel.hidden)return;
- const e=myEngine(),c=state.calls.find(c=>c.id===e?.call&&c.status!=='closed');setMarkup(panel,agresKit({orders:c?sceneOrders(e,c,engines,vsavOrders(e)):null,tab:kit.tab,engine:e,person:agresPerson(e),outfit:kitOutfit(e),vest:kitVest(e),pages:kit.pages,status:e?.pendingStatus,radio:e?.pendingRadio,reinforce:!!c&&c.siteCompletedAt==null,clock:time}));
+ const e=myEngine(),c=state.calls.find(c=>c.id===e?.call&&c.status!=='closed');setMarkup(panel,agresKit({pick:kit.pick,air:kit.air,orders:c?sceneOrders(e,c,engines,vsavOrders(e)):null,tab:kit.tab,engine:e,person:agresPerson(e),outfit:kitOutfit(e),vest:kitVest(e),pages:kit.pages,status:e?.pendingStatus,radio:e?.pendingRadio,reinforce:!!c&&c.siteCompletedAt==null,clock:time}));
 }
 // Au départ : la tenue de l'engin revient d'office et le bip garde les cinq derniers déclenchements.
 function agresPaged(e,c){kit.outfit=null;kit.vest=null;kit.pages.unshift({at:state.minute,engine:e.id,detail:displayName(c)+(c.address?', '+c.address:'')});kit.pages.length=Math.min(kit.pages.length,5);}
+// Émission : le message choisi part tout de suite (l'envoi joue déjà le bip radio), l'écran montre la voix puis l'accusé de réception du CODIS.
+function agresTalk(){
+ const e=myEngine(),queue=radioQueue({status:e?.pendingStatus,radio:e?.pendingRadio}),message=queue[Math.min(kit.pick,queue.length-1)];
+ if(kit.air||!message)return;
+ const show=air=>{kit.air=air;renderAgresKit();};
+ kit.pick=0;kit.air={phase:'tx',text:message.text};agresAction(message.key);
+ setTimeout(()=>{sound('radio');show({phase:'rx'});setTimeout(()=>show(null),1100);},1700);
+}
 export function agresKitAction(name,value){
  if(name==='tab')kit.tab=kit.tab===value?'':value;
  if(name==='outfit')kit.outfit=value;
  if(name==='vest')kit.vest=!kitVest(myEngine());
- if(name==='send')agresAction(value);
+ if(name==='pick')kit.pick=value;
+ if(name==='talk')agresTalk();
  renderAgresKit();
 }
-$('agresKit').onclick=ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;if(d.kitTab)agresKitAction('tab',d.kitTab);else if(d.agresLance!=null){const e=myEngine();if(e)openLancePopup(e,Number(d.agresLance));}else if(d.agres)agresAction(d.agres);else if(d.kitOutfit)agresKitAction('outfit',d.kitOutfit);else if(d.kitSend)agresKitAction('send',d.kitSend);else if('kitVest' in d)agresKitAction('vest');else if('kitReinforce' in d)agresAction('reinforce');};
+$('agresKit').onclick=ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;if(d.kitTab)agresKitAction('tab',d.kitTab);else if(d.agresLance!=null){const e=myEngine();if(e)openLancePopup(e,Number(d.agresLance));}else if(d.agres)agresAction(d.agres);else if(d.kitOutfit)agresKitAction('outfit',d.kitOutfit);else if(d.kitPick!=null)agresKitAction('pick',Number(d.kitPick));else if('kitTalk' in d)agresKitAction('talk');else if('kitVest' in d)agresKitAction('vest');else if('kitReinforce' in d)agresAction('reinforce');};
 const dressAgres=look=>dressedResponder(world,look,state.playerProfile);
 function renderRolePanel(){
  renderAgresKit();

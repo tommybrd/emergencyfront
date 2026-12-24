@@ -209,7 +209,6 @@ body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 
 #agresKit .kitGrid button[aria-pressed=true]{border-color:#ffb13b;color:#ffc163}
 #agresKit .kitWide{grid-column:1/-1}
 #agresKit .kitPager{display:grid;gap:2px;padding:8px 10px;border-radius:6px;background:#b9c7a4;color:#1c2618;font:12px/1.35 'IBM Plex Mono',monospace}
-#agresKit .kitSend{width:100%;padding:8px;background:#ecb866;border:1px solid #ecb866;border-radius:7px;color:#1b2326;font-weight:700}
 @media(max-width:940px){#agresKit,body:has(#driverView:not([hidden])) #agresKit{right:var(--hud-edge,16px)}body[data-role="agres"] #vehiclePanel.vehicleConsole,body[data-role="agres"] #driverView .driverDash{bottom:calc(var(--dock-height,48px) + 66px)}}
 /* Boutons d'action du panneau (v234) : déblocage et fermeture au même format que placement et retour. */
 #vehiclePanel .incidentHeading .vehicleHeadingActions{gap:3px}
@@ -218,11 +217,27 @@ body:has(#driverView:not([hidden])) #agresKit{right:calc(var(--hud-edge,16px) + 
 #vehiclePanel .incidentHeading .vehicleHeadingActions .signalKey:disabled{opacity:1;color:#6b8288}
 #vehiclePanel .incidentHeading .vehicleHeadingActions .signalKey[aria-pressed=true]{border-color:#ffb13b;color:#ffc163}
 #vehiclePanel .incidentHeading button:hover:not(:disabled){border-color:#7fa3a3;background:#20393f}
-#agresKit .kitAsk{width:100%;margin-top:8px;padding:8px;background:#0f1315;border:1px solid #4b565b;border-radius:7px}#agresKit .kitAsk:hover{border-color:#ffb13b}
+#agresKit .kitAsk{width:100%;margin-top:10px;padding:8px;background:#0f1315;border:1px solid #ff9d3c;border-radius:8px;color:#ffc163}#agresKit .kitAsk:hover{background:#2b2115}
 #agresKit .kitAction button{width:100%;padding:8px;background:#0f1315;border:1px solid #4b565b;border-radius:7px}#agresKit .kitAction button+button{margin-top:6px}#agresKit .kitAction button:hover:not(:disabled){border-color:#ffb13b}#agresKit .kitAction button:disabled{opacity:.45;cursor:default}#agresKit .kitAction .agresPrimary{background:#ecb866;border-color:#ecb866;color:#1b2326;font-weight:700}
-#agresKit .kitStack{list-style:none;margin:0;padding:0;max-height:210px;overflow-y:auto}#agresKit .kitStack li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;font-size:12.5px;line-height:1.35}#agresKit .kitStack li+li{border-top:1px solid #3a4549}#agresKit .kitStack li:first-child{padding-top:0}#agresKit .kitStack .kitSend{width:auto;margin:0;padding:6px 8px;font-size:12px}
 /* Ordres sur les lieux (v243) : réunis dans l'onglet Action, au-dessus de la montée dans l'engin. */
 #agresKit .kitOrders{display:grid;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #3a4549}
 #agresKit .kitOrders button+button{margin-top:0}
 #agresKit .agresCounter{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;text-align:center}
 #agresKit .agresLane{display:flex;justify-content:space-between;text-align:left}#agresKit .agresLane span{color:#a9bdb9}
+/* Radio portative (v245) : touche de parole à gauche, écran à cristaux liquides à droite. */
+#agresKit .radioSet{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px}
+#agresKit .radioTalk{display:grid;place-items:center;align-content:center;gap:6px;padding:4px;border:2px solid #050607;border-radius:12px;background:#0f1315;font-size:11px;box-shadow:0 0 0 1px #49525780}
+#agresKit .radioTalk svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#agresKit .radioTalk:hover:not(:disabled){border-color:#ffb13b}#agresKit .radioTalk:active:not(:disabled){transform:translateY(1px)}#agresKit .radioTalk:disabled{opacity:1;color:#7d8a8a;cursor:default}
+#agresKit .onAir .radioTalk:disabled{background:#c4472f;border-color:#ff9c8a;color:#fff;box-shadow:0 0 14px #c4472f}
+#agresKit .radioScreen{display:flex;flex-direction:column;height:150px;padding:6px 5px;border:2px solid #0b0e0f;border-radius:6px;background:#b9c7a4;color:#1c2618;font:11.5px/1.3 'IBM Plex Mono',monospace}
+#agresKit .radioTop{display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid #1c261866;font-size:11px}
+#agresKit .radioLines{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#1c261880 transparent}
+#agresKit .radioLine{display:block;width:100%;padding:3px 5px;border:0;border-radius:3px;background:none;color:#1c2618;text-align:left}
+#agresKit .radioLine span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#agresKit .radioLine[aria-pressed=true]{background:#1c2618;color:#d6e3c1}#agresKit .radioLine[aria-pressed=true] span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal}#agresKit .radioLine:focus-visible{outline-color:#1c2618}
+#agresKit .radioAir{display:grid;place-content:center;justify-items:center;gap:4px;min-height:100%;text-align:center}#agresKit .radioAir p{margin:0;color:inherit;font:inherit}
+#agresKit .radioBars{display:flex;align-items:center;gap:3px;height:32px}#agresKit .radioBars i{width:4px;height:8px;background:#1c2618;animation:radioVoice .4s ease-in-out infinite alternate}
+#agresKit .radioBars i:nth-child(2n){animation-delay:-.13s}#agresKit .radioBars i:nth-child(3n){animation-delay:-.27s}
+@keyframes radioVoice{to{height:30px}}
+@media(prefers-reduced-motion:reduce){#agresKit .radioBars i{animation:none}}

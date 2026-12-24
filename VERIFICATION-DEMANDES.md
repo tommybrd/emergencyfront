@@ -752,3 +752,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Choix du poste (maquette validée) : quatre icônes sur une ligne, une seule phrase et une seule option pour le poste choisi, niveau de la garde en petit.
 - Panneau de commande : touche « Placer l’engin sur la carte » retirée ; les emplacements proposés (P) restent.
+
+## Radio portative v245 — 24 décembre 2026
+
+- Onglet Radio du chef d’agrès (maquette validée) : écran à cristaux liquides avec les messages empilés, touche « Parler » qui transmet le message choisi, voix animée, bips d’émission et accusé de réception du CODIS.
