@@ -832,3 +832,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Sur les lieux : sécuriser la zone, écarter les curieux, dépister le conducteur, demander la BAC ou un OPJ, transmettre le compte rendu, reprendre la patrouille. Sur une rixe ou une agression, les secours attendent la sécurisation. Sans ordre, l’équipage poursuit seul après trente secondes.
 - SAMU : plus de choix de véhicule, le médecin tient les deux SMUR et part avec celui que la régulation engage, à tour de rôle.
 - Casernes à droite : dérouler une liste ne déplace plus la vue ; une icône à côté du nom la centre.
+
+## Stationnement serré et souche Scénic v260 — 24 décembre 2026
+
+- Sur les lieux, plus d’écart fixe de 20 m entre véhicules : chacun se gare aussi près que son entrée et sa sortie réelles le permettent, sans enfermer son voisin (écart moyen mesuré : 29 m avant, 15 m après).
+- Renault Scénic IV remodelé d’après les photos : nez arrondi, vitrage en pointe vers l’arrière, optiques effilées, feux en équerre, jantes bi-ton, rampe extra-plate.
+- Une seule carrosserie, une livrée par service : Police nationale et Gendarmerie d’après les photos, police municipale, BAC banalisée. Livrées CODIS, chef de groupe et SAMU prêtes, pas encore affectées.

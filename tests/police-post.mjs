@@ -22,7 +22,7 @@ function start(id){
 const moved=v=>{const a=v.model.position.clone();run(80,()=>false);return a.distanceTo(v.model.position);};
 const arrive=(own,c)=>{assert(run(200,()=>own.call===c.id),own.id+' envoyée');assert.equal(game.agresKitState().tab,'pager');agresKitAction('go');assert(run(12000,()=>own.status==='scene'),own.id+' sur les lieux');run(1,()=>false);};
 const add=c=>{Object.assign(c,{id:c.id,status:'waiting',progress:0,at:state.minute});state.calls.push(c);game.onCall(c);return c;};
-const step=(own,c,key,label)=>{open('action');assert.match(html('agresKit'),new RegExp(`data-agres="police:${key}"[^>]*>${label}`));later+=20000;agresAction('police:'+key);};
+const step=(own,c,key,label)=>{later+=20000;open('action');assert.match(html('agresKit'),new RegExp(`data-agres="police:${key}"[^>]*>${label}`));later+=20000;agresAction('police:'+key);};
 // Accident en ville : la patrouille du joueur part seule du commissariat au 17, dans l'ordre voulu par le joueur.
 {
  const own=start('Police 1');assert.equal(own.force,'PN');assert.equal(game.agresKitState().outfit,'police');assert(moved(own)>5,'la patrouille roule');

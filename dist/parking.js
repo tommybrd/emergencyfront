@@ -11,9 +11,9 @@ function facadePenalty(a,b){return block.buildings.some(v=>{let lo=0,hi=1;for(co
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export const streetFurniture=roads.filter(r=>!r.trail&&Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1])>25).flatMap(r=>{const dx=r.b[0]-r.a[0],dz=r.b[1]-r.a[1],len=Math.hypot(dx,dz),x=(r.a[0]+r.b[0])/2,z=(r.a[1]+r.b[1])/2;return [-1,1].map(side=>({position:{x:x+dz/len*6*side,z:z-dx/len*6*side},rotation:{y:0},userData:{staticFootprint:{width:side===1?.9:1.4,length:side===1?.9:1.4}}}));});
 // asDriven : l'engin prend son cap dès le premier demi-mètre, comme en roulant ; sans cela, une place pouvait être acceptée sans qu'il puisse en ressortir.
-export function parkingManeuversClear(model,parking,obstacles,asDriven=false){
+export function parkingManeuversClear(model,parking,obstacles,asDriven=false,parked=false){
  const others=[...obstacles,...streetFurniture].filter(o=>o!==model),probe={position:{x:0,z:0},rotation:{y:parking.yaw},scale:model.scale,userData:model.userData};
- for(const path of[smoothRoute([parking.entry,parking.approach,parking.target]),[parking.target,parking.exit]]){
+ for(const path of[...(parked?[]:[smoothRoute([parking.entry,parking.approach,parking.target])]),[parking.target,parking.exit]]){
   probe.position.x=path[0][0];probe.position.z=path[0][1];probe.rotation.y=parking.yaw;
   if(!clearPlacement(probe,probe.position.x,probe.position.z,probe.rotation.y,others))return false;
   for(const p of path.slice(1)){
@@ -43,7 +43,7 @@ export function reserveParking(engine,incident,engines,obstacles=engines.map(e=>
   // actual junction and swept-maneuver checks below still protect access.
   const dir=[dx/len,dz/len],laneWidth=road.express?5:road.trail?1.3:2.1,shoulder=laneWidth+4,projection=projectRoad(access,road),base=(projection[0]-road.a[0])*dir[0]+(projection[1]-road.a[1])*dir[1],margin=Math.min(Math.max(6,(engine.model.userData.length||8)/2+2),len/2);
   const positions=new Set([Math.max(margin,Math.min(len-margin,base))]);
-  for(let d=margin;d<=len-margin;d+=3)positions.add(d);
+  for(let d=margin;d<=len-margin;d+=1.5)positions.add(d);
   for(const d of positions)for(const side of[-1,1]){
    const center=[road.a[0]+dir[0]*d,road.a[1]+dir[1]*d],target=[center[0]+dir[1]*side*shoulder,center[1]-dir[0]*side*shoulder],heading=[-side*dir[0],-side*dir[1]],yaw=Math.atan2(...heading),body=footprint(engine.model,...target,yaw);
    if(crossings.some(p=>distance(p,target)<(engine.kind==='VLCG'?9:14)+body.length/2))continue;
@@ -51,7 +51,7 @@ export function reserveParking(engine,incident,engines,obstacles=engines.map(e=>
    if((target[0]-RIVER.x)*(action[0]-RIVER.x)<0||Math.abs(target[0]-RIVER.x)<RIVER.halfWidth+RIVER.bankWidth+body.width/2)continue;
    if(inLake(target)||inRiver(target,body.width/2)||block.buildings.some(b=>overlaps(body,{x:b.x,z:b.z,width:b.w+1,length:b.d+1,yaw:0})))continue;
    if(incident.type==='INC'&&distance(target,action)<(['VSAV','SAMU','POLICE'].includes(engine.kind)?18:9))continue;
-   if(reserved.some(e=>distance(e.parking.target,target)<(engine.kind==='VLCG'?8:engine.kind==='EPA'&&incident.site?.kind==='building'?12:20)||overlaps(body,footprint(e.model,...e.parking.target,e.parking.yaw))))continue;
+   if(reserved.some(e=>overlaps(body,footprint(e.model,...e.parking.target,e.parking.yaw))))continue;
    if(!clearPlacement(engine.model,...target,yaw,[...obstacles,...streetFurniture]))continue;
    const lane=[center[0]+dir[1]*side*laneWidth,center[1]-dir[0]*side*laneWidth];
    const aerial=engine.kind==='EPA'&&incident.site?.kind==='building',reachable=!aerial||aerialReachable({model:{position:{x:target[0],y:.2,z:target[1]},rotation:{y:yaw},userData:engine.model.userData}},aerialTarget(incident,incident.elevatedRescue?'rescue':'attack'));
@@ -63,7 +63,12 @@ export function reserveParking(engine,incident,engines,obstacles=engines.map(e=>
  // the first engine to its far end when the incident is at the opposite end.
  candidates.sort((a,b)=>a.score-b.score);
  if(!candidates.length)throw new Error('Aucun emplacement disponible.');
- const choice=candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles,true))||candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles));
+ // Pas d'écart fixe : deux engins se garent aussi près que leurs entrées et sorties réelles le permettent.
+ const placed=(model,p)=>({position:{x:p.target[0],z:p.target[1]},rotation:{y:p.yaw},scale:model.scale,userData:model.userData,visible:true});
+ const neighbours=reserved.filter(e=>e.parking.exit).map(e=>({e,at:placed(e.model,e.parking),parked:distance([e.model.position.x,e.model.position.z],e.parking.target)<1.5})).filter(n=>n.e.parking.entry&&parkingManeuversClear(n.e.model,n.e.parking,[],true,n.parked));
+ const around=[...obstacles,...neighbours.map(n=>n.at)];
+ const shares=p=>{const own=[placed(engine.model,p)];return neighbours.every(n=>distance(n.e.parking.target,p.target)>30||parkingManeuversClear(n.e.model,n.e.parking,own,true,n.parked));};
+ const choice=candidates.find(p=>parkingManeuversClear(engine.model,p,around,true)&&shares(p))||candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles,true))||candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles));
  if(!choice)throw new Error('Aucun emplacement accessible.');
  const {score,...parking}=choice;return parking;
 }
