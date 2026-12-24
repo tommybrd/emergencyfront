@@ -223,7 +223,9 @@ function setRoute(e,target,status){
  e.escortJoinSegment=null;e.escortAssembling=false;e.zoneLighting=false;if(e.zoneLightRig){e.zoneLightRig.extension=0;updateSceneLighting(e,0);}if(!(e.status==='departing'&&trafficControl.stationGranted(e)))trafficControl.release(e);e.controlWaiting=null;e.ladderDeployed=false;e.amber=null;e.siren=false;
  if(status!=='moving')delete e.refillRun;if(['enroute','positioning'].includes(status)&&e.parking)target=e.parking.entry;
  const start=[e.model.position.x,e.model.position.z];
- const departure=e.sceneParking&&Math.hypot(start[0]-e.sceneParking.target[0],start[1]-e.sceneParking.target[1])<3?e.sceneParking:null;
+ // Nouvel ordre avant d'avoir quitté sa place : la manœuvre de sortie en cours est conservée, sinon l'engin pivoterait sur place contre ses voisins.
+ const from=p=>Math.hypot(start[0]-p[0],start[1]-p[1]),leaving=e.path&&e.leaving&&from(e.leaving.target)<Math.hypot(e.leaving.exit[0]-e.leaving.target[0],e.leaving.exit[1]-e.leaving.target[1])-.5?e.leaving:null;
+ const departure=e.sceneParking&&from(e.sceneParking.target)<3?e.sceneParking:leaving;
  const roadStart=departure?departure.exit:start;
  const startYaw=departure?.yaw??(!inStation(...start)&&nearestRoad(start).distance<4.6?e.model.rotation.y:undefined);
  if(status==='transport'&&e.destination==='chu'&&!e.escortVehicle){
@@ -253,7 +255,7 @@ function setRoute(e,target,status){
   e.path=[...hospitalDeparture(start),...stationPath(e,HOSPITAL_ENTRY,target,status,streetRoute).slice(1)];
  }else e.path=stationPath(e,roadStart,target,status,streetRoute,{startYaw,endYaw:['enroute','positioning'].includes(status)||e.refillRun?e.parking?.yaw:undefined});
  if(departure){e.path=[...smoothRoute([start,departure.exit]),...e.path.slice(1)];e.maneuver={center:departure.target.slice(),radius:18};}else e.maneuver=null;
- e.sceneParking=null;
+ e.sceneParking=null;e.leaving=departure;
  if((['enroute','positioning'].includes(status)||e.refillRun)&&e.parking){const end=e.path.pop();e.path.push(...smoothRoute([end,e.parking.approach,e.parking.target]).slice(0));}
  markHomeDeparture(state,e);e.segment=1;e.status=status;e.beacons=status!=='returning'&&!(['enroute','positioning'].includes(status)&&state.calls.find(c=>c.id===e.call)?.prevention);resetRecovery(e);if(e===selected())showRoute(e);
 }

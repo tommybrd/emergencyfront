@@ -796,3 +796,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Équipes spécialisées hors des carrefours v252 — 24 décembre 2026
 
 - Chimique, radiologique, déblaiement et GRIMP entrent en ville en milieu de rue, sur leur voie. Leur véhicule pouvait apparaître au centre d’un carrefour et y bloquer définitivement les engins, surtout à l’entrée de la piste forestière.
+
+## Sortie de stationnement v253 — 24 décembre 2026
+
+- Une place n’est attribuée que si l’engin peut aussi en ressortir en roulant réellement : il restait parfois coincé contre un véhicule voisin, puis était replacé d’office au CIS.
+- Un nouvel ordre (plein au poteau, nouvel engagement) donné avant d’avoir quitté sa place conserve la manœuvre de sortie.

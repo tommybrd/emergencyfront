@@ -15,7 +15,10 @@ function returning(e,x=70,z=-25){const c=call({type:'INC',requires:e.kind,name:'
 returning(fpt);
 assert(canRoadRefill(fpt));assert.match(refillOrder(fpt).html,/data-agres="refill"[^>]*>Remplir la citerne · 40 %/);
 state.role='agres';state.agresChoice=fpt.id;state.playerEngine=fpt.id;state.agresAboard=fpt.id;
+// Ordre donné avant d'avoir quitté sa place : la sortie de stationnement reste la même.
+const exit=fpt.leaving?.exit.slice();assert(exit,'Still leaving its parking place');
 agresAction('refill');
+assert(fpt.path.some(p=>Math.hypot(p[0]-exit[0],p[1]-exit[1])<.01),'The exit manoeuvre is kept');
 assert.equal(fpt.refillRun?.phase,'outbound');assert.equal(fpt.status,'moving');assert(canEngage(fpt),'Available on the way to the hydrant');
 assert(until(()=>fpt.refillRun?.phase==='fill'),'Connected to a hydrant');assert(canEngage(fpt),'Available while filling');assert(fpt.hydrant);
 assert(until(()=>!fpt.refillRun));assert.equal(fpt.water,fpt.capacity);assert.equal(fpt.status,'returning','Full tank, back to the station');assert.equal(refillOrder(fpt),null);

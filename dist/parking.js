@@ -10,13 +10,16 @@ const crossings=junctions(roads);
 function facadePenalty(a,b){return block.buildings.some(v=>{let lo=0,hi=1;for(const [start,delta,center,half]of[[a[0],b[0]-a[0],v.x,v.w/2-.2],[a[1],b[1]-a[1],v.z,v.d/2-.2]]){if(Math.abs(delta)<1e-8){if(Math.abs(start-center)>half)return false;}else{const t1=(center-half-start)/delta,t2=(center+half-start)/delta;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));if(lo>hi)return false;}}return hi>0&&lo<1;})?300:0;}
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export const streetFurniture=roads.filter(r=>!r.trail&&Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1])>25).flatMap(r=>{const dx=r.b[0]-r.a[0],dz=r.b[1]-r.a[1],len=Math.hypot(dx,dz),x=(r.a[0]+r.b[0])/2,z=(r.a[1]+r.b[1])/2;return [-1,1].map(side=>({position:{x:x+dz/len*6*side,z:z-dx/len*6*side},rotation:{y:0},userData:{staticFootprint:{width:side===1?.9:1.4,length:side===1?.9:1.4}}}));});
-export function parkingManeuversClear(model,parking,obstacles){
+// asDriven : l'engin prend son cap dès le premier demi-mètre, comme en roulant ; sans cela, une place pouvait être acceptée sans qu'il puisse en ressortir.
+export function parkingManeuversClear(model,parking,obstacles,asDriven=false){
  const others=[...obstacles,...streetFurniture].filter(o=>o!==model),probe={position:{x:0,z:0},rotation:{y:parking.yaw},scale:model.scale,userData:model.userData};
  for(const path of[smoothRoute([parking.entry,parking.approach,parking.target]),[parking.target,parking.exit]]){
   probe.position.x=path[0][0];probe.position.z=path[0][1];probe.rotation.y=parking.yaw;
   if(!clearPlacement(probe,probe.position.x,probe.position.z,probe.rotation.y,others))return false;
   for(const p of path.slice(1)){
-   const yaw=Math.atan2(p[0]-probe.position.x,p[1]-probe.position.z);if(!clearMove(probe,...p,yaw,others))return false;
+   const dx=p[0]-probe.position.x,dz=p[1]-probe.position.z,d=Math.hypot(dx,dz),yaw=Math.atan2(dx,dz);
+   if(asDriven&&d>.5){const x=probe.position.x+dx/d*.5,z=probe.position.z+dz/d*.5;if(!clearMove(probe,x,z,yaw,others))return false;probe.position.x=x;probe.position.z=z;probe.rotation.y=yaw;}
+   if(!clearMove(probe,...p,yaw,others))return false;
    probe.position.x=p[0];probe.position.z=p[1];probe.rotation.y=yaw;
   }
   if(!clearMove(probe,probe.position.x,probe.position.z,parking.yaw,others))return false;
@@ -60,7 +63,7 @@ export function reserveParking(engine,incident,engines,obstacles=engines.map(e=>
  // the first engine to its far end when the incident is at the opposite end.
  candidates.sort((a,b)=>a.score-b.score);
  if(!candidates.length)throw new Error('Aucun emplacement disponible.');
- const choice=candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles));
+ const choice=candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles,true))||candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles));
  if(!choice)throw new Error('Aucun emplacement accessible.');
  const {score,...parking}=choice;return parking;
 }

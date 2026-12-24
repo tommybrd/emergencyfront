@@ -5,7 +5,7 @@ let rescueSeed=2026;Math.random=()=>((rescueSeed=(Math.imul(rescueSeed,1664525)+
 const {state,engines,onCall,tickEngines,selectIncident,engageUnits,district,aftermath,perimeters}=await import('../dist/scene.js');
 const {chooseRescue}=await import('../dist/incident-events.js');
 const {recallCrew}=await import('../dist/crew.js');recallCrew(state,1); // Restore 12 operational crew alongside the dedicated nurse.
-state.schedule=[];state.shiftEnd=100000;
+state.schedule=[];state.shiftEnd=100000;state.nextMaintenanceAt=Infinity; // Pas de panne tirée au sort pendant le scénario.
 const c={id:1,type:'INC',name:'Feu de cuisine',requires:'FPT',at:state.minute,status:'waiting',duration:50,progress:0};state.calls.push(c);onCall(c);c.complicationPlan={delay:0};
 selectIncident(1);assert.equal(engageUnits(['FPTSR']),null);
 const pump=engines.find(e=>e.id==='FPTSR');
