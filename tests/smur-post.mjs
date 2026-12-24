@@ -29,12 +29,12 @@ function play(id,choice){
  agresAction('smur:care');for(let i=0;i<4000&&smurStep(own,c,engines)==='work';i++)game.advanceSimulation(.25);assert(p.medicalComplete);
  if(p.evacuated)return {own,c,p};
  assert.equal(smurStep(own,c,engines),'report');later+=10000;agresAction('smur:report');assert.match(c.radio.at(-1).transmission,/^Centre 15, ici SMUR/);assert.equal(smurStep(own,c,engines),'choice');
- open('radio');assert.match(html('agresKit'),/CENTRE 15/);open('action');agresAction('smur:'+choice);
+ open('radio');assert.match(html('agresKit'),/CENTRE 15/);open('action');if(choice==='leave'){agresAction('alight');assert.equal(agresBody().aboard,null);}agresAction('smur:'+choice);
  return {own,c,p};
 }
-const home=(own,c)=>{for(let i=0;i<20000&&!(own.status==='ready'&&c.status==='closed');i++){game.advanceSimulation(.25);if(own.status==='transport'&&!agresBody().aboard){assert(own.escortVehicle);agresAction('board');frames(200,()=>!!agresBody().aboard);}}assert.equal(own.status,'ready','de retour à l’hôpital');assert.equal(own.call,null);};
+const home=(own,c)=>{for(let i=0;i<20000&&!(own.status==='ready'&&c.status==='closed');i++){game.advanceSimulation(.25);if(own.status==='transport'&&!agresBody().aboard){assert(own.escortVehicle);agresAction('board');frames(200,()=>!!agresBody().aboard);}}frames(2);assert.equal(own.status,'ready','de retour à l’hôpital');assert.equal(own.call,null);};
 {const {own,c,p}=play('SMUR 1','escort');let escorted=false;for(let i=0;i<9000&&!escorted;i++){game.advanceSimulation(.25);escorted=!!own.escortVehicle;}assert(escorted,'le SMUR escorte le VSAV');home(own,c);assert(p.deliveredAt!=null);}
-{const {own,c,p}=play('SMUR 1','leave');if(!p.evacuated){assert.notEqual(own.status,'scene','le SMUR repart');assert.equal(own.call,null);home(own,c);assert(p.deliveredAt!=null,'le VSAV emmène la victime');}}
+{const {own,c,p}=play('SMUR 1','leave');if(!p.evacuated){assert.notEqual(own.status,'scene','le SMUR repart');assert.equal(own.call,null);for(let i=0;i<40;i++)game.advanceSimulation(.25);assert.equal(own.status,'returning');assert.match(own.controlWaiting,/médecin à bord/);agresAction('board');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,'SMUR 1','le médecin remonte pour le retour');home(own,c);assert(p.deliveredAt!=null,'le VSAV emmène la victime');}}
 {const {own,c,p}=play('SMUR 2','carry');let gone=false;for(let i=0;i<9000&&!gone;i++){game.advanceSimulation(.25);gone=p.evacuated;}assert(gone);home(own,c);assert(p.deliveredAt!=null);}
 // Appel annulé avant le départ : l'équipe déjà à l'hôpital n'attend pas le médecin.
 {const own=engines.find(e=>e.id==='SMUR 1');chooseRole(state,'agres','SMUR 1');state.agresAboard=null;Object.assign(own,{status:'enroute',call:null,path:[[389,-141],[372,-141]],crew:3});game.returnEngine(own,true);assert.equal(own.status,'ready','disponible sans monter à bord');}

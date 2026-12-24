@@ -847,3 +847,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Prise de poste, « Agrès » : choix du service (Pompiers ou SAMU), puis du véhicule (SMUR 1, voiture médicale ; SMUR 2, ambulance).
 - Médecin SMUR : il attend à l’hôpital en tenue blanche, le Centre 15 l’engage. Sur place : examiner, commencer les soins, transmettre le bilan, puis escorter le VSAV, lui laisser la victime ou la transporter avec le SMUR 2. Sans ordre, l’équipe poursuit seule après trente secondes ; les pompiers gardent le commandement.
 - Appel annulé avant le départ : le SMUR encore à l’hôpital redevient disponible aussitôt.
+
+## Médecin à pied au retour v258 — 24 décembre 2026
+
+- Poste SAMU : descendu de sa voiture, le médecin peut remonter à bord au moment du retour ou de l’escorte. Le bouton restait grisé et la voiture l’attendait sans fin.

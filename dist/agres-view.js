@@ -20,7 +20,7 @@ export function cabDoor(e){
  return [p.x+Math.sin(yaw)*ahead-Math.cos(yaw)*side,p.z+Math.cos(yaw)*ahead+Math.sin(yaw)*side];
 }
 // L'engin ne roule pas : on peut y monter ou en descendre.
-export const engineStopped=e=>!!e&&(!e.path||!!e.controlWaiting?.includes('chef d’agrès'));
+export const engineStopped=e=>!!e&&(!e.path||!!e.controlWaiting?.includes('à bord'));
 // Onglet Action du personnage : monter dans l'engin ou en descendre, selon où il se trouve.
 export function agresBodyBar(e,body){
  if(!body)return '';
