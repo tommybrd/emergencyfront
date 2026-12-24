@@ -28,9 +28,9 @@ assert.equal(agresKitState().worn,'station');assert.equal(agresKitState().vest,f
  agresKitAction('vest');assert.equal(agresKitState().vest,true);agresKitAction('vest');assert.equal(agresKitState().vest,false);}
 const c={id:501,type:'SUAP',name:'Malaise sur la voie publique',setting:'sidewalk',scene:'patient',requires:'VSAV',casualties:'single',severity:0,at:state.minute,status:'waiting',duration:20,progress:0,allowComplications:false};
 state.calls.push(c);game.onCall(c);state.freeStaff=14;game.dispatchUnits([own.id],c);assert.equal(own.status,'departing');
-// Au déclenchement : ticket imprimé, sans bipeur commandant.
-{const paper=document.getElementById('agresTicket');assert.equal(paper.hidden,false);assert.match(paper.innerHTML,/Malaise sur la voie publique[^]*data-ticket-go/);assert.doesNotMatch(document.getElementById('captainPager').innerHTML||'',/VOTRE ENGIN/);
- paper.onclick({target:{closest:s=>s==='[data-ticket-go]'}});assert.equal(agresBody().boarding,true,'« J’y vais » : le personnage rejoint son engin');await new Promise(r=>setTimeout(r,650));renderRolePanel();assert.equal(paper.hidden,true,'Le ticket se range');game.agresKey('ArrowUp');frames(1);game.agresKey('ArrowUp',false);}
+// Au déclenchement : l'onglet Bip s'ouvre seul, sans bipeur commandant.
+{const kitHtml=()=>document.getElementById('agresKit').innerHTML;renderRolePanel();assert.match(kitHtml(),/ringing[^]*Malaise sur la voie publique[^]*data-kit-go/);assert.doesNotMatch(document.getElementById('captainPager').innerHTML||'',/VOTRE ENGIN/);
+ game.agresKitAction('go');assert.equal(agresBody().boarding,true,'« J’y vais » : le personnage rejoint son engin');assert.doesNotMatch(kitHtml(),/kitBody/,'Le bip se referme');game.agresKey('ArrowUp');frames(1);game.agresKey('ArrowUp',false);}
 // Au départ, la tenue de l'engin revient d'office et le bip garde le déclenchement.
 frames(2);assert.equal(agresKitState().worn,'sap');assert.equal(agresKitState().vest,false,'Pas de gilet d’office hors accident');{const type=c.type;c.type='AVP';assert.equal(agresKitState().vest,true,'Gilet d’office sur accident');c.type=type;}assert.match(agresKitState().pages[0].detail,/Malaise/);
 agresKitAction('tab','pager');assert.match(document.getElementById('agresKit').innerHTML,/kitPager[^]*Malaise/);agresKitAction('tab','pager');assert.doesNotMatch(document.getElementById('agresKit').innerHTML,/kitBody/,'Un second clic referme l’onglet');

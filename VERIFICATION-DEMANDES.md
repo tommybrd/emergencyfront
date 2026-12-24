@@ -762,3 +762,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Chef d’agrès : au déclenchement, un ticket s’imprime en haut de l’écran (maquette validée) à la place du bipeur commandant ; « J’y vais » coupe le bip et envoie le personnage à son engin, puis le ticket se range dans l’onglet Bip.
 - Vue cabine supprimée : bouton, touche V et tableau de bord.
 - Radio du chef d’agrès : une croix sur chaque message permet de l’écarter sans le transmettre.
+
+## Bip au déclenchement v247 — 24 décembre 2026
+
+- Chef d’agrès : le ticket de départ de la v246 est retiré ; au déclenchement, l’onglet Bip s’ouvre tout seul en bas à droite avec le message et « J’y vais ».
+- Chef d’agrès : « Établir une lance » et « Replier une lance » passent du panneau de l’engin à l’onglet Action, à la place du compteur − / +.

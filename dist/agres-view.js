@@ -3,7 +3,7 @@ import {boardingPosition} from './crew.js';
 import {crewLeader} from './crew-identity.js';
 import {escapeHtml} from './player-profile.js';
 import {fireCapable} from './operations.js';
-import {nozzleCount,nozzleLimit,protectsAccident} from './hydraulics.js';
+import {nozzleAllowed,nozzleCount,nozzleLimit,protectsAccident} from './hydraulics.js';
 import {rescueTruck,extricationStatus} from './extrication.js';
 import {ANY_ENGINE,callLead} from './player-role.js';
 
@@ -82,15 +82,19 @@ export function sceneOrders(e,c,engines,vsav=null){
  }
  if(c.accessClosed&&c.reconComplete&&!c.accessTask)order('access','Ouvrir la porte',{primary:true});
  const next=vsav?.find(x=>x.await);if(next)order(`vsav:${next.key}`,escapeHtml(next.button),{primary:true});
- const road=!vsav&&roadWork(e,c),fire=!vsav&&!road&&fightsFire(e,c);
+ const road=!vsav&&roadWork(e,c),fire=!vsav&&!road&&(fightsFire(e,c)||e.capacity>0&&count>0);
  if(road){
   const r=c.extrication,short=!count&&limit<1;
   if(r&&rescueTruck(e)&&!r.done&&!r.ordered)order('extricate','Lancer la désincarcération',{primary:true});
   order('protect',count?'Replier la lance':'Établir une lance',{primary:!count,disabled:short,title:short?'Pas de binôme disponible pour le moment':count?'':'Une lance prête en cas de départ de feu'});
  }
- if(fire)orders.push(`<div class="agresCounter"><button data-agres="lance-" ${count?'':'disabled'} aria-label="Retirer un binôme">−</button><span>${count} / ${limit} binômes</span><button data-agres="lance+" ${count<limit?'':'disabled'} aria-label="Engager un binôme">+</button></div>`);
+ if(fire){
+  const blocked=e.noria?'Noria en cours':e.tacticalPlacement==='Aspiration au lac'?'Engin en aspiration au lac':count>=limit||!nozzleAllowed(e,'lance',count+1)?'Pas de binôme disponible pour le moment':'';
+  order('lance+','Établir une lance',{primary:!count,disabled:!!blocked,title:blocked||`${count} / ${limit} binômes engagés`});
+  if(count)order('lance-','Replier une lance');
+ }
  if(road||fire)for(const x of e.hoses||[])if(x.index<count)orders.push(`<button class="agresLane" data-agres-lance="${x.index}" title="Régler le binôme ${x.index+1} : débit, jet, position, ouverture">Binôme ${x.index+1}<span>${x.flow} L/min ›</span></button>`);
- if(fire){order('hydrant',e.hydrant?'Replier l’alimentation':'Alimenter sur poteau');if(!count&&limit>0)due=true;}
+ if(fire){order('hydrant',e.hydrant?'Replier l’alimentation':'Alimenter sur poteau');}
  return {html:orders.length?`<div class="kitOrders">${orders.join('')}</div>`:'',due};
 }
 // Panneau unique du chef d'agrès : en-tête (engin et phase), fiche de l'intervention, puis étapes.
@@ -151,11 +155,7 @@ export function agresHandset({status=null,radio=[],pick=0,air=null}={}){
  const screen=sending?`<div class="radioAir"><span class="radioBars" aria-hidden="true">${'<i></i>'.repeat(7)}</span><p>«&nbsp;${escapeHtml(air.text)}&nbsp;»</p></div>`:air?'<div class="radioAir"><p>CODIS : bien reçu</p></div>':queue.length?queue.map((m,i)=>`<div class="radioRow"><button type="button" class="radioLine" data-kit-pick="${i}" aria-pressed="${i===chosen}" title="${escapeHtml(m.text)}"><span>${escapeHtml(m.text)}</span></button><button type="button" class="radioDrop" data-kit-drop="${i}" title="Supprimer sans transmettre" aria-label="Supprimer sans transmettre : ${escapeHtml(m.text)}">×</button></div>`).join(''):'<div class="radioAir"><p>Rien à transmettre</p></div>';
  return `<div class="radioSet${sending?' onAir':''}"><button type="button" class="radioTalk" data-kit-talk ${queue.length&&!air?'':'disabled'} title="Transmettre le message choisi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-3 0h6"/></svg>${sending?'Émission':'Parler'}</button><div class="radioScreen"><div class="radioTop"><span>CODIS 41</span><span role="status">${state}</span></div><div class="radioLines">${screen}</div></div></div>`;
 }
-// Ticket imprimé au déclenchement : l'engin, le motif, l'adresse et les moyens qui partent avec lui.
-export function departureTicket({at,engine,label,address='',others=[],aboard=false}){
- return `<div class="ticketFlash" aria-hidden="true"></div><div class="ticketSlot" aria-hidden="true"></div><div class="ticketClip"><div class="ticketPaper"><div class="ticketTop"><span>Départ</span><span>${escapeHtml(at)}</span></div><strong>${escapeHtml(engine)}</strong><b>${escapeHtml(label)}</b>${address?`<span>${escapeHtml(address)}</span>`:''}${others.length?`<small>Avec ${escapeHtml(others.join(', '))}</small>`:''}<button type="button" data-ticket-go>${aboard?'Reçu':'J’y vais'}</button></div></div>`;
-}
-export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,orders=null,pick=0,air=null,clock=String}={}){
+export function agresKit({tab='',engine=null,person=null,outfit='station',vest=false,pages=[],status=null,radio=[],reinforce=false,orders=null,pick=0,air=null,alert=null,clock=String}={}){
  const waiting=(status?1:0)+radio.length;
  const button=(id,label)=>`<button type="button" data-kit-tab="${id}" aria-expanded="${id===tab}">${label}</button>`;
  // L'engin attend son chef, il est arrivé, ou un ordre est à donner : l'onglet Action le signale.
@@ -163,7 +163,7 @@ export function agresKit({tab='',engine=null,person=null,outfit='station',vest=f
  let body='';
  if(tab==='action')body=`<div class="kitAction">${orders?.html||''}${agresBodyBar(engine,person)}</div>`;
  if(tab==='outfit')body=`<div class="kitGrid">${Object.entries(AGRES_OUTFITS).map(([id,label])=>`<button type="button" data-kit-outfit="${id}" aria-pressed="${id===outfit}">${label}</button>`).join('')}<button type="button" class="kitWide" data-kit-vest aria-pressed="${!!vest}">Gilet haute visibilité</button></div>`;
- if(tab==='pager'){const [last]=pages;body=last?`<div class="kitPager"><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>`:'<small>Aucun déclenchement depuis votre prise de poste.</small>';}
+ if(tab==='pager'){const [last]=pages;body=last?`<div class="kitPager${alert?' ringing':''}"${alert?' role="alert"':''}><b>${clock(last.at)} ${escapeHtml(last.engine)}</b><span>${escapeHtml(last.detail)}</span></div>${alert?`<button type="button" class="kitGo" data-kit-go>${alert.aboard?'Reçu':'J’y vais'}</button>`:''}`:'<small>Aucun déclenchement depuis votre prise de poste.</small>';}
  if(tab==='radio')body=agresHandset({status,radio,pick,air})+(reinforce?'<button type="button" class="kitAsk" data-kit-reinforce title="Engins, SMUR ou police, par radio au CODIS">Demander un renfort</button>':'');
  return (body?`<div class="kitBody">${body}</div>`:'')+`<div class="kitTabs">${button('action',`Action${called||orders?.due?`<i class="kitCount" aria-label="${called?'votre engin vous attend':'un ordre à donner'}">!</i>`:''}`)}${button('outfit','Tenue')}${button('pager','Bip')}${button('radio',`Radio${waiting?`<i class="kitCount" aria-label="${waiting} message${waiting>1?'s':''} à transmettre">${waiting}</i>`:''}`)}</div>`;
 }

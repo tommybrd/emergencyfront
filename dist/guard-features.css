@@ -185,7 +185,6 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 /* Ordres sur les lieux (v243) : réunis dans l'onglet Action, au-dessus de la montée dans l'engin. */
 #agresKit .kitOrders{display:grid;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #3a4549}
 #agresKit .kitOrders button+button{margin-top:0}
-#agresKit .agresCounter{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;text-align:center}
 #agresKit .agresLane{display:flex;justify-content:space-between;text-align:left}#agresKit .agresLane span{color:#a9bdb9}
 /* Radio portative (v245) : touche de parole à gauche, écran à cristaux liquides à droite. */
 #agresKit .radioSet{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px}
@@ -206,17 +205,8 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 #agresKit .radioBars i:nth-child(2n){animation-delay:-.13s}#agresKit .radioBars i:nth-child(3n){animation-delay:-.27s}
 @keyframes radioVoice{to{height:30px}}
 @media(prefers-reduced-motion:reduce){#agresKit .radioBars i{animation:none}}
-/* Ticket de départ du chef d'agrès (v246) : imprimé en haut de l'écran, rangé dans l'onglet Bip. */
-#agresTicket{position:fixed;top:calc(var(--hud-top) + 6px);left:50%;width:300px;max-width:calc(100vw - 24px);transform:translateX(-50%);z-index:30;pointer-events:none}
-.ticketFlash{position:fixed;top:calc(-6px - var(--hud-top));left:-100vw;width:300vw;height:6px;background:#e0452f;opacity:0;animation:ticketFlash .45s ease-in-out 6 alternate}
-.ticketSlot{position:relative;z-index:1;height:16px;border:1px solid #3a4348;border-radius:8px;background:#15181a;box-shadow:0 4px 12px #0006}
-.ticketClip{margin:-8px 14px 0;padding-bottom:14px;overflow:hidden}
-.ticketPaper{display:grid;gap:2px;padding:20px 16px 14px;background:#f4f1e6;color:#1d2422;font:13px/1.35 'IBM Plex Mono',monospace;border-bottom:2px dashed #b9b4a2;box-shadow:0 6px 12px #0005;pointer-events:auto;animation:ticketPrint 1.3s steps(11,end) both}
-.ticketTop{display:flex;justify-content:space-between;padding-bottom:5px;border-bottom:1px solid #1d242255;font-size:12px}
-.ticketPaper strong{margin-top:6px;font-size:30px;line-height:1.2}.ticketPaper b{font-size:15px}.ticketPaper small{margin-top:6px;padding-top:6px;border-top:1px solid #1d242255;font-size:12px}
-.ticketPaper button{margin-top:12px;padding:11px;border:0;border-radius:8px;background:#c4472f;color:#fff;font:700 14px Inter,Arial,sans-serif;cursor:pointer}.ticketPaper button:hover{background:#d95339}.ticketPaper button:focus-visible{outline:2px solid #1d2422;outline-offset:2px}
-#agresTicket.folding .ticketSlot,#agresTicket.folding .ticketFlash{visibility:hidden}#agresTicket.folding .ticketClip{overflow:visible}
-#agresTicket.folding .ticketPaper{pointer-events:none;animation:ticketFold .5s ease-in both}
-#agresKit.ticketIn [data-kit-tab="pager"]{animation:ticketIn 1.4s .45s ease-out}
-@keyframes ticketFlash{to{opacity:1}}@keyframes ticketPrint{from{transform:translateY(-102%)}}@keyframes ticketFold{to{transform:translate(var(--fold-x,0),var(--fold-y,60vh)) scale(.12);opacity:.2}}@keyframes ticketIn{0%,60%{background:#ecb866;color:#1b2326}}
-@media(prefers-reduced-motion:reduce){.ticketFlash,.ticketPaper,#agresTicket.folding .ticketPaper,#agresKit.ticketIn [data-kit-tab="pager"]{animation:none}#agresTicket.folding{visibility:hidden}}
+/* Déclenchement (v247) : le bip s'ouvre et vibre, « J'y vais » juste dessous. */
+#agresKit .kitPager.ringing{animation:kitRing .09s 8 alternate;box-shadow:0 0 0 2px #e0452f}
+#agresKit .kitGo{width:100%;margin-top:8px;padding:10px;border:0;border-radius:8px;background:#c4472f;color:#fff;font-weight:700}#agresKit .kitGo:hover{background:#d95339}
+@keyframes kitRing{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@media(prefers-reduced-motion:reduce){#agresKit .kitPager.ringing{animation:none}}

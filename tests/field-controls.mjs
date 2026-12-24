@@ -4,7 +4,7 @@ import './game-environment.mjs';
 import * as T from 'three';
 import {vehicle,medicalResponder} from '../dist/models.js';
 import {signalPanel,vehicleConsole as consoleFor} from '../dist/vehicle-console.js';
-import {agresPanel,agresKit,agresOutfit,sceneOrders,radioQueue,departureTicket} from '../dist/agres-view.js';
+import {agresPanel,agresKit,agresOutfit,sceneOrders,radioQueue} from '../dist/agres-view.js';
 import {callLead,playerLeads,playerRuns} from '../dist/player-role.js';
 import {capability} from '../dist/operations.js';
 import {departureOrder} from '../dist/guard-campaign.js';
@@ -92,7 +92,7 @@ console.log('PASS volume du deux-tons automatique, réduit de 21 h à 7 h, sans 
 for(const options of [{lightForest:true,tankCapacity:2000},{tankCapacity:4000},{tankCapacity:8000,longChassis:true}]){
  const forest={...options,kind:'CCF',status:'scene',crew:4,model:vehicle(new T.Scene(),'CCF',undefined,options)};initWater(forest);
  assert(setNozzle(forest,'lance',2));assert(!setNozzle(forest,'large',1));assert(!setNozzle(forest,'lance',3));
- const html=vehicleConsole(forest,{incident:{type:'INC'}});assert(html.includes('data-nozzle="lance"'));const popup=lancePopup(forest,{type:'INC'},0);assert(popup.includes('data-lance-flow="250"'));assert(!popup.includes('data-lance-flow="500"'));
+ const html=vehicleConsole(forest,{incident:{type:'INC'}});assert.doesNotMatch(vehicleConsole(forest,{incident:{type:'INC'},lanceOrders:false}),/data-nozzle|Établir une lance/,'chef d’agrès : lances dans l’onglet Action seulement');assert(html.includes('data-nozzle="lance"'));const popup=lancePopup(forest,{type:'INC'},0);assert(popup.includes('data-lance-flow="250"'));assert(!popup.includes('data-lance-flow="500"'));
 }
 console.log('PASS CCFL, CCFM and CCFS consoles expose only LDT and small hoses with two-line capacity');
 
@@ -107,7 +107,7 @@ console.log('PASS pupitre SAMU et police : bleus, sirène et appel');
 console.log('PASS désincarcération sur ordre du joueur');
 
 {const e={id:'FPTSR',kind:'FPT',status:'scene',call:3,capacity:3000,water:3000,nozzles:{lance:2},hoses:[{index:0,flow:250},{index:1,flow:250}],crew:6,model:{position:{x:0,z:0}}},c={id:3,type:'INC',reconComplete:true,accessClosed:true,victimCount:1,reconLaunched:true,reconProgress:1,siteCompletedAt:null,target:[10,10]};
- const html=sceneOrders(e,c,[e]).html,tablet=agresPanel({agresChoice:'FPTSR'},e,c,[e]);assert.doesNotMatch(tablet,/data-agres(-lance)?=/,'la tablette suit, elle ne commande pas');assert.match(tablet,/2 \/ \d binômes engagés/);assert.match(html,/data-agres="lance\+"[^]*data-agres="hydrant"/);
+ const html=sceneOrders(e,c,[e]).html,tablet=agresPanel({agresChoice:'FPTSR'},e,c,[e]);assert.doesNotMatch(tablet,/data-agres(-lance)?=/,'la tablette suit, elle ne commande pas');assert.match(tablet,/2 \/ \d binômes engagés/);assert.match(html,/data-agres="lance\+"[^>]*>Établir une lance[^]*data-agres="lance-"[^>]*>Replier une lance[^]*data-agres="hydrant"/);
  assert.match(agresKit({tab:'action',engine:e,person:{aboard:false,distance:2},orders:{html,due:true}}),/kitOrders[^]*data-agres="access"[^]*data-agres="board"/,'ordres puis montée dans l’engin');assert.match(agresKit({orders:{html,due:true}}),/un ordre à donner/);assert.equal(sceneOrders({...e,status:'enroute'},c,[e]).html,'','en route : aucun ordre');
  assert.match(html,/data-agres="access"/,'chef d’agrès : ouvrir la porte');assert.match(html,/data-agres-lance="1"/,'chef d’agrès : réglage de chaque binôme');assert.doesNotMatch(html,/data-agres="console"/);const person=body=>agresKit({tab:'action',engine:e,person:body});assert.match(person({aboard:false,distance:20}),/À pied · 20 m[^]*data-agres="board"/,'chef d’agrès : monter dans l’engin');assert.match(person({aboard:true}),/data-agres="alight"/,'chef d’agrès : descendre de l’engin');assert.match(agresKit({person:{aboard:false,engineWaiting:true}}),/vous attend/);assert.doesNotMatch(agresKit({person:{aboard:false}}),/vous attend/);}
 console.log('PASS poste chef d’agrès : porte, binômes, montée et descente');
@@ -133,7 +133,7 @@ console.log('PASS direction de l’intervention : VLCG ou référent');
 console.log('PASS statuts radio transmis par le chef d’agrès');
 {const kit=air=>agresKit({tab:'radio',radio:[{message:'Suivant'}],air});assert.match(kit({phase:'tx',text:'Feu <éteint>'}),/onAir[^]*data-kit-talk disabled[^]*Feu &lt;éteint&gt;/,'émission : touche occupée, message à l’écran');assert.match(kit({phase:'rx'}),/CODIS : bien reçu/);assert.match(agresKit({tab:'radio'}),/data-kit-talk disabled[^]*Rien à transmettre/);
  assert.equal(agresKit({tab:'radio',status:{label:'Départ'},radio:[{message:'A'}]}).match(/data-kit-drop=/g).length,2,'chaque message peut être écarté');assert.deepEqual(radioQueue({status:{label:'Départ'},radio:[{message:'A'},{message:'B'}]}).map(m=>m.key),['status','radio:0','radio:1']);assert.match(agresKit({tab:'radio',pick:9,radio:[{message:'A'},{message:'B'}]}),/data-kit-pick="1" aria-pressed="true"/);}
-{const t=departureTicket({at:'10:36',engine:'FPTSR',label:'Feu <x>',address:'Route du Lac',others:['EPA','VSAV 1']});assert.match(t,/FPTSR[^]*Feu &lt;x&gt;[^]*Route du Lac[^]*Avec EPA, VSAV 1[^]*J’y vais/);assert.match(departureTicket({at:'10:36',engine:'FPTSR',label:'Feu',aboard:true}),/Reçu/);}
+{const kit=alert=>agresKit({tab:'pager',pages:[{at:2,engine:'FPTSR',detail:'Feu de véhicule'}],alert});assert.match(kit({aboard:false}),/ringing[^]*Feu de véhicule[^]*data-kit-go>J’y vais/);assert.match(kit({aboard:true}),/data-kit-go>Reçu/);assert.doesNotMatch(kit(null),/ringing|data-kit-go/);}
 console.log('PASS messages radio du chef d’agrès retenus pour transmission');
 
 {const car={...salleSpec(),status:'ready'},fire={id:4,type:'INC',status:'active'},visit={id:5,type:'OD',prevention:true};
