@@ -15,7 +15,7 @@ export function sirenOnce(samu=false){if(!on)return;const clip=samu?smurOneShot:
 export const isSoundOn=()=>on;
 export const getVolume=()=>volume;
 export function sirenScheduleScale(minute){const h=minute/60%24;return (h>=21||h<7)?.42:1;}
-export const radioVoice=createRadioVoice({enabled:()=>on&&volume>0,volume:()=>volume,onSpeaking:value=>{voiceSpeaking=value;}});
+export const radioVoice=createRadioVoice({enabled:()=>on&&volume>0,volume:()=>volume,onSpeaking:value=>{voiceSpeaking=value;},gap:1800});
 globalThis.document?.addEventListener?.('visibilitychange',()=>{if(document.hidden)radioVoice.stop();});
 async function ready(){ctx??=new(window.AudioContext||window.webkitAudioContext)();if(!master){master=ctx.createGain();master.connect(ctx.destination);}master.gain.value=on?volume:0;await ctx.resume();}
 export async function toggleSound(){on=!on;if(!on)radioVoice.stop();else radioVoice.activate();await ready();if(!on){pendingSound=null;for(const clip of[oneShot,smurOneShot,twoTone,smurTone]){clip.pause();clip.currentTime=0;}stopPager();stopCaptainPager();}return on;}
@@ -41,6 +41,32 @@ export function syncSiren(active,gain=1,momentaryGain=1,smurActive=false,smurGai
 export function syncPoliceSiren(active,gain=0){gendarmerieTone.volume=volume*unitGain(gain)*(voiceSpeaking?.28:1);if(active&&on&&Date.now()>=sampleUntil){if(gendarmerieTone.paused)gendarmerieTone.play().catch(()=>{});}else if(!gendarmerieTone.paused)gendarmerieTone.pause();}
 export function holdSiren(pressed,gain=heldGain,samu=false){heldGain=unitGain(gain);const clip=samu?smurOneShot:oneShot;clip.volume=volume*heldGain;clip.loop=true;if(pressed&&on){const other=samu?oneShot:smurOneShot;other.pause();other.currentTime=0;if(clip.paused||clip.ended){clip.currentTime=0;clip.play().catch(()=>{});}}else{for(const audio of [oneShot,smurOneShot]){audio.pause();audio.currentTime=0;}}}
 
+
+// Bruits de camion (sons LaSonotheque.fr : 1443, 1298 et 1449) : moteur, bip de recul, manœuvre incendie et accélération du départ.
+const truckClips={
+ engine:{clip:new Audio(new URL('./moteur-camion.wav',import.meta.url)),level:.3},
+ reverse:{clip:new Audio(new URL('./bip-recul.wav',import.meta.url)),level:.16},
+ works:{clip:new Audio(new URL('./manoeuvre-incendie.mp3',import.meta.url)),level:.42},
+ departure:{clip:new Audio(new URL('./depart-camion.mp3',import.meta.url)),level:.5}
+};
+for(const [name,item]of Object.entries(truckClips)){item.clip.preload='auto';item.clip.loop=name!=='departure';item.clip.preservesPitch=false;item.gain=0;}
+export function stopTruckSounds(){for(const item of Object.values(truckClips)){item.gain=0;item.clip.pause();}}
+globalThis.document?.addEventListener?.('visibilitychange',()=>{if(document.hidden)stopTruckSounds();});
+export function startDeparture(){const {clip}=truckClips.departure;truckClips.departure.armed=true;clip.pause();clip.currentTime=0;}
+export function syncTruckSounds(levels={},paused=false){
+ if(!ctx||!on||paused){if(Object.values(truckClips).some(item=>!item.clip.paused))stopTruckSounds();return;}
+ const duck=voiceSpeaking?.35:1;
+ for(const [name,item]of Object.entries(truckClips)){
+  const target=unitGain(levels[name]||0);
+  // Montée et descente progressives ; le bip de recul, lui, démarre et s'arrête net.
+  item.gain=name==='reverse'?target:item.gain+(target-item.gain)*.08;
+  if(item.gain<.012&&target<.012){item.gain=0;if(!item.clip.paused)item.clip.pause();continue;}
+  item.clip.volume=volume*unitGain(item.gain)*item.level*duck;
+  if(name==='engine')item.clip.playbackRate=Math.max(.6,Math.min(1.4,levels.rate||1));
+  if(name==='departure'){if(!item.armed)continue;if(item.clip.ended){item.armed=false;continue;}}
+  if(item.clip.paused)item.clip.play().catch(()=>{});
+ }
+}
 
 // Full volume at vehicle-follow distance, then a smooth falloff to silence.
 export function sirenDistanceGain(distance){const t=Math.max(0,Math.min(1,(distance-55)/300));return (1-t)*(1-t);}

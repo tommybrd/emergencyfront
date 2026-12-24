@@ -5,6 +5,7 @@ import {roundMessage,roundFree} from '../dist/hydrant-care.js';
 import {responseHeadlights} from '../dist/scene-lighting.js';
 import {updateHazardLamps,HAZARD_PERIOD} from '../dist/hazard-lamps.js';
 import {vehicle} from '../dist/models.js';
+import {planDeparture} from '../dist/guard-campaign.js';
 import {vehicleConsole} from '../dist/vehicle-console.js';
 const {engines,state,onCall,dispatchUnits,advanceSimulation}=await import('../dist/scene.js');
 // Les deux seuls messages d'une tournée.
@@ -18,7 +19,7 @@ const {engines,state,onCall,dispatchUnits,advanceSimulation}=await import('../di
 // Partie réelle : le chef d'agrès part avec son VTU sans alerte et prend une urgence en route.
 {
  const vtu=engines.find(e=>e.kind==='VTU'&&!e.external&&!e.mutualAid&&!e.localVolunteer);
- state.role='agres';state.agresChoice=vtu.id;state.playerEngine=vtu.id;state.paused=false;
+ state.schedule=[];state.next=0;/* aucun appel réel ne vient reprendre le VTU */state.role='agres';state.agresChoice=vtu.id;state.playerEngine=vtu.id;state.paused=false;
  const call=(extra)=>{const c={id:++state.received,type:'OD',status:'waiting',progress:0,at:state.minute,radio:[],...extra};state.calls.push(c);onCall(c);return c;};
  const from=state.logs.length,round=call({name:'Tournée de contrôle des poteaux · Centre-ville',requires:'VTU',duration:30,prevention:true,allowComplications:false,target:[70,-25],hydrantRound:{sector:'Centre-ville',center:[70,-25]}});
  assert.equal(dispatchUnits([vtu.id],round),null);
@@ -28,6 +29,7 @@ const {engines,state,onCall,dispatchUnits,advanceSimulation}=await import('../di
  const said=state.logs.slice(from).map(l=>l.message).filter(m=>m.includes(vtu.id)||/tournée/i.test(m));
  assert.deepEqual(said,[`${vtu.id} — Départ pour tournée poteaux.`]);assert(!vtu.pendingStatus&&!vtu.pendingRadio?.length,'Nothing waits on the radio');
  const urgent=call({name:'Fuite d’eau',requires:'VTU',duration:20,target:[40,20]});
+ const visit={...urgent,id:999,name:'Visite de sécurité',prevention:true};assert(!planDeparture(visit,engines,state).ids.includes(vtu.id),'A visit never takes the engine from its round');
  assert.equal(dispatchUnits([vtu.id],urgent),null,'Free for an emergency');assert(!vtu.onRound);assert.equal(vtu.call,urgent.id);assert.equal(state.agresAboard,vtu.id);
 }
 // Phares : automatiques ou forcés ; feux de détresse aux quatre angles, clignotants.

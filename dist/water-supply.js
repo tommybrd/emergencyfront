@@ -19,7 +19,7 @@ export function supplyPath(e,anchor){
  return route;
 }
 export function findHydrantSupply(e,hydrants=[],engines=[],reach=SUPPLY_REACH){
- if(!e.capacity||e.status!=='scene'||e.supplyProgress>0&&!e.hydrant)return null;
+ if(!e.capacity||e.status!=='scene'&&!e.refillRun||e.supplyProgress>0&&!e.hydrant)return null;
  let best=null;
  for(const h of hydrants){
   if(!hydrantPresent(h,hydrants)||Math.hypot(h.position.x-e.model.position.x,h.position.z-e.model.position.z)>reach)continue;

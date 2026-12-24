@@ -3,7 +3,7 @@ import {outOfKits} from './vsav-supplies.js';
 import {foamIncident} from './foam.js';
 export const firstAidFire=c=>c?.type==='INC'&&c.site?.kind!=='building'&&c.requires!=='CCF'&&!c.electricVehicle&&!c.batteryFire&&['bin','vehicle','motorcycle'].includes(c.scene);
 export const fireCapable=(e,c)=>e.firstAid?firstAidFire(c):['FPT','CCF'].includes(e.kind)&&capability(e,c)==='resolve';
-export const canEngage=e=>outOfKits(e)?false:e.capacity>0&&e.water<1&&!e.firstAid?false:e.localVolunteer?['ready','returning'].includes(e.status):e.external?e.status==='ready'&&!e.doctorAway:['ready','idle','returning'].includes(e.status)||e.onPrevention&&['departing','enroute','scene'].includes(e.status)||e.kind==='VLCG'&&(e.status==='yardMoving'||e.status==='departing'&&!!(e.commuteDestination||e.yardRoutine));
+export const canEngage=e=>outOfKits(e)?false:e.capacity>0&&e.water<1&&!e.firstAid&&!e.refillRun?false:e.localVolunteer?['ready','returning'].includes(e.status):e.external?e.status==='ready'&&!e.doctorAway:['ready','idle','returning'].includes(e.status)||e.refillRun&&e.status==='moving'||e.onPrevention&&['departing','enroute','scene'].includes(e.status)||e.kind==='VLCG'&&(e.status==='yardMoving'||e.status==='departing'&&!!(e.commuteDestination||e.yardRoutine));
 export const accessCapable=e=>['VTU','FPT','VSR'].includes(e?.kind);
 export function capability(e,c){
  return primaryCapability(e,c)||(c.reconComplete&&c.accessClosed&&accessCapable(e)?c.type==='OD'?'resolve':'firstAid':null)||(c.askedKinds?.includes(e.kind)?'command':null);

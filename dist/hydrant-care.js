@@ -42,5 +42,5 @@ export function roundMessage(message,engines,calls){
  if(/— Retour CIS\./.test(message))return `${e.id} — Retour caserne.`;
  return ROUND_ROUTINE.test(message)?null:message;
 }
-// L'engin en tournée (ou qui en revient) peut prendre une intervention à tout moment.
-export const roundFree=e=>!!e?.onRound&&['departing','enroute','positioning','scene','returning'].includes(e.status);
+// L'engin en tournée (ou qui en revient), ou qui fait son plein au poteau, peut prendre une intervention à tout moment.
+export const roundFree=e=>!!e?.refillRun||!!e?.onRound&&['departing','enroute','positioning','scene','returning'].includes(e.status);

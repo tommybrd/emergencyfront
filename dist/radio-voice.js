@@ -30,19 +30,20 @@ export function spokenRadio(message){
  return short.trim().slice(0,260);
 }
 
-export function createRadioVoice({synth=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance,now=()=>Date.now(),enabled=()=>true,volume=()=>.45,onSpeaking=()=>{}}={}){
- let unlocked=false,muted=false,paused=false,current=null,queue=[],serial=0,lastText='',lastAt=0;
+export function createRadioVoice({synth=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance,now=()=>Date.now(),enabled=()=>true,volume=()=>.45,onSpeaking=()=>{},gap=0}={}){
+ let unlocked=false,muted=false,paused=false,current=null,queue=[],serial=0,lastText='',lastAt=0,freeAt=0;
  const supported=!!(synth&&Utterance);
  function stop(clear=true){serial++;if(supported)synth.cancel();current=null;if(clear)queue=[];onSpeaking(false);}
  function pump(){
   if(!supported||!unlocked||muted||!enabled()||current)return;
   if(paused&&!queue[0]?.preview)return;
+  if(now()<freeAt)return;
   queue=queue.filter(item=>now()-item.at<45000);const item=queue.shift();if(!item)return;
   const utterance=new Utterance(item.text),voices=synth.getVoices();
   utterance.voice=voices.find(v=>/^fr[-_]FR$/i.test(v.lang)&&v.localService)||voices.find(v=>/^fr\b/i.test(v.lang))||null;
   utterance.lang='fr-FR';utterance.rate=1.08;utterance.pitch=.95;utterance.volume=Math.min(1,volume()*1.45);
   const token=++serial;current={utterance,at:now(),preview:item.preview};
-  const done=()=>{if(token!==serial)return;current=null;onSpeaking(false);pump();};
+  const done=()=>{if(token!==serial)return;current=null;freeAt=now()+gap;onSpeaking(false);pump();};
   utterance.onstart=()=>{if(token===serial)onSpeaking(true);};utterance.onend=done;utterance.onerror=done;
   try{synth.speak(utterance);}catch{done();}
  }

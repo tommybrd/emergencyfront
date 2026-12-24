@@ -37,7 +37,8 @@ const stationOf=e=>e.localVolunteer?'CIS Sud':e.external?e.base||'extérieur':'C
 export const departureOrder=c=>(a,b)=>atStation(a)&&atStation(b)&&stationOf(a)===stationOf(b)?a.id.localeCompare(b.id,'fr',{numeric:true}):Math.hypot(a.model.position.x-c.target[0],a.model.position.z-c.target[1])-Math.hypot(b.model.position.x-c.target[0],b.model.position.z-c.target[1]);
 export function planDeparture(c,engines,state,kinds=missingKinds(c,engines)){
  const result=[],unavailable=[],assignments=[];let staff=state.freeStaff;
- for(const kind of kinds){const candidate=engines.filter(e=>!result.includes(e)&&e.call!==c.id&&capability(e,c)&&!engagementError([e],c,staff,state.roster)&&!localShortage([...result,e],engines,state.minute,state.citySeed)&&matchesKind(e,kind)).sort(departureOrder(c))[0];assignments.push({kind,id:candidate?.id??null});if(candidate){result.push(candidate);staff-=candidate.crew||candidate.external||candidate.dedicated?0:candidate.size;}else unavailable.push(kind);}
+ // Une mission non urgente ne reprend pas un engin déjà en tournée, en visite ou en train de faire son plein.
+ for(const kind of kinds){const candidate=engines.filter(e=>!result.includes(e)&&e.call!==c.id&&!(c.prevention&&(e.onPrevention&&e.call!=null||e.refillRun))&&capability(e,c)&&!engagementError([e],c,staff,state.roster)&&!localShortage([...result,e],engines,state.minute,state.citySeed)&&matchesKind(e,kind)).sort(departureOrder(c))[0];assignments.push({kind,id:candidate?.id??null});if(candidate){result.push(candidate);staff-=candidate.crew||candidate.external||candidate.dedicated?0:candidate.size;}else unavailable.push(kind);}
  // assignments : quel engin tient chaque rôle du départ type, dans l'ordre de la grille.
  return {ids:result.map(e=>e.id),unavailable,kinds,assignments};
 }
