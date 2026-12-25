@@ -10,7 +10,7 @@ const {vehicle}=await import('../dist/models.js');
 const {footprint,overlaps}=await import('../dist/vehicle-spacing.js');
 const smur=engines.find(e=>e.id==='SMUR 1'),ambulance=engines.find(e=>e.id==='SMUR 2');
 assert(ambulance.external&&ambulance.medicalAmbulance&&ambulance.medicalTransport);
-assert.equal(smur.model.userData.bodyStyle,'hilux-pickup');assert.equal(ambulance.model.userData.bodyStyle,'renault-cell-ambulance');assert.equal(ambulance.model.userData.kind,'SAMU');assert.equal(ambulance.model.userData.rearDoors.length,2);
+assert.equal(smur.model.userData.bodyStyle,'renault-scenic');assert.equal(ambulance.model.userData.bodyStyle,'renault-cell-ambulance');assert.equal(ambulance.model.userData.kind,'SAMU');assert.equal(ambulance.model.userData.rearDoors.length,2);
 const marks=[];ambulance.model.traverse(o=>{if(o.userData.signText)marks.push(o.userData.signText);});assert(marks.includes('SAMU 41')&&marks.includes('SMUR 2'));assert(!marks.some(m=>/POMPIERS|CIS CENTRE/.test(m)));
 // Les deux médecins traitent des victimes distinctes ; le transport ne vole pas celle d'un VSAV.
 const teams=[{id:'A',kind:'SAMU',call:99,status:'scene'},{id:'B',kind:'SAMU',call:99,status:'scene',medicalTransport:true}],multi={id:99,reconComplete:true,patients:[{severe:true,assignedTo:'VSAV 1'},{severe:true}]};

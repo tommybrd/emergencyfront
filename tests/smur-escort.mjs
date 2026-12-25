@@ -14,7 +14,7 @@ function scenario(id,call,patient){
  game.finishCall(c,vsav);
  assert.equal(smur.escortVehicle,vsav.id,'SMUR escorts the departing VSAV');assert.equal(smur.status,'transport');assert.equal(vsav.escortLead,smur.id);
  let atHospital=false,hidden=false;
- for(let i=0;i<9000&&!(vsav.status==='ready'&&smur.status==='ready');i++){game.advanceSimulation(.25);atHospital||=smur.status==='hospital';hidden||=smur.model.visible===false;}
+ for(let i=0;i<9000&&!(vsav.status==='ready'&&smur.status==='ready');i++){const before=[smur,vsav].map(e=>[e,e.status,e.model.position.clone()]);game.advanceSimulation(.25);for(const [e,was,p]of before)if(was==='transport')assert(p.distanceTo(e.model.position)<25,`${e.id} ne saute pas à l’hôpital : ${e.controlWaiting}`);atHospital||=smur.status==='hospital';hidden||=smur.model.visible===false;}
  assert(atHospital,'SMUR reaches the hospital with the VSAV');assert.equal(vsav.status,'ready');assert.equal(smur.status,'ready');assert.equal(smur.call,null);assert.equal(smur.escortVehicle,null);
  assert(Math.hypot(smur.model.position.x-smur.home[0],smur.model.position.z-smur.home[1])<1,'SMUR back at its CH base');assert(smur.model.visible!==false);
  assert(c.patients[0].deliveredAt);return {c,hidden};

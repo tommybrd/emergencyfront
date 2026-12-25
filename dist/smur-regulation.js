@@ -1,3 +1,4 @@
+import {manyPosts} from './player-role.js';
 // Règles de jeu : les équipes SMUR décident de leur engagement et conservent leur équipage CH.
 // La notification du joueur ouvre une évaluation, jamais un départ forcé.
 export const smurEligible=c=>c&&c.status!=='closed'&&c.siteCompletedAt==null&&(['SUAP','AVP'].includes(c.type)||c.victimsKnown&&c.victimCount>0);
@@ -75,7 +76,8 @@ export function createSmurRegulation({state,engines,dispatch,release,emit}){
    const r=c.smurRequest;let remaining=missing;
    // Médecin SMUR joué : son équipe part de préférence.
    // S'il tient les deux véhicules, ils partent à tour de rôle.
-   const other=state.role==='agres'&&state.agresChoice==='SMUR'?state.lastSmur:null,mine=other?teams().find(e=>e.id!==other)?.id:state.role==='agres'?state.playerEngine:null;
+   const posts=manyPosts(state)?.filter(id=>teams().some(e=>e.id===id)),other=state.role==='agres'&&(state.agresChoice==='SMUR'||posts?.length>1)?state.lastSmur:null;
+   const mine=posts?.includes(c.forPost)?c.forPost:other?teams().find(e=>e.id!==other)?.id:posts?.length?posts[0]:state.role==='agres'?state.playerEngine:null;
    for(const unit of teams().filter(e=>e.status==='ready'&&!e.doctorAway&&e.call==null).sort((a,b)=>Number(b.id===mine)-Number(a.id===mine))){
     if(!remaining)break;
     if(!dispatch(unit,c)){remaining--;r.phase='engaged';r.unitIds=[...new Set([...(r.unitIds||[]),unit.id])];r.unitId=r.unitIds[0];say(c,`${unit.id} engagé sur décision médicale${r.unitIds.length>1?' · renfort médical':''}.`);}

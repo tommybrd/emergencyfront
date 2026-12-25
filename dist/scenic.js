@@ -146,7 +146,7 @@ export function scenicModel(parent,color,{unmarked=false,signal=unmarked?'magnet
  if(signal==='magnet'){
   // Gyrophare aimanté côté conducteur uniquement.
   blueParts.push(box(g,.22,.03,.22,'#14181b',.36,1.7,-.1));led(.36,1.78,-.1,.2,.15,.2);
- }else if(signal==='ramp'){
+ }else if(signal==='ramp'||signal==='bar'){
   // Rampe extra-plate sur presque toute la largeur du pavillon, posée sur deux pieds, module argenté derrière.
   for(const x of[-.62,.62])blueParts.push(box(g,.07,.09,.2,black,x,1.7,-.02));
   blueParts.push(box(g,1.4,.03,.24,'#1d2830',0,1.755,-.02));
@@ -154,10 +154,11 @@ export function scenicModel(parent,color,{unmarked=false,signal=unmarked?'magnet
   const unit=cylinder(g,.075,.095,.13,'#c3c9cd',0,1.785,-.24,14);unit.name='Module central de rampe';blueParts.push(unit);
   blueParts.push(box(g,1.4,.012,.24,new T.MeshStandardMaterial({color:'#5c7ff0',transparent:true,opacity:.4,depthWrite:false}),0,1.838,-.02));
   // Feux bleus de calandre.
-  for(const side of[-1,1])led(side*.3,.49,front+.035,.16,.045,.02);
+  // « bar » : ils sont posés avec les feux de pénétration communs aux engins de secours.
+  if(signal==='ramp')for(const side of[-1,1])led(side*.3,.49,front+.035,.16,.045,.02);
  }
  const light=new T.PointLight('#0754ff',0,15,2),ring=new T.Mesh(new T.RingGeometry(3,3.06,32),mat('#83d3e6'));ring.rotation.x=-Math.PI/2;ring.position.y=.07;light.visible=ring.visible=false;light.position.set(0,2.6,-.9);g.add(light,ring);
- g.userData={kind:'VLCG',bodyStyle:'renault-scenic',length:L,wheels,rollingWheels:true,headlights,beacons,blueParts,frontBlue:[...beacons],rearBlue:[],rearAmber:[],penetrationLights:[],light,ring,rearSurfaceZ:back+.2,platePositions:[[0,.6,front+.045],[0,.7,back-.02]]};
+ g.userData={kind:'VLCG',bodyStyle:'renault-scenic',length:L,wheels,rollingWheels:true,headlights,beacons,blueParts,frontBlue:[...beacons],rearBlue:[],rearAmber:[],penetrationLights:[],penetrationX:.3,penetrationY:.49,penetrationOffset:.02,light,ring,rearSurfaceZ:back+.2,platePositions:[[0,.6,front+.045],[0,.7,back-.02]]};
  return g;
 }
 const BLUE='#2447c4',RED='#e0332c',WHITE='#f5f6f7',INK='#22272e',YELLOW='#eaf21d',MAGENTA='#d6217a';

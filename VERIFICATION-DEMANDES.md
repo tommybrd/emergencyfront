@@ -857,3 +857,13 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Caserne : deux engins qui se suivent passent ensemble, la VLI ou le SMUR en escorte ne reste plus coincé.
 - Calcul des places de stationnement environ dix fois plus rapide au départ.
 - Fausse alerte levée par la police : aucune victime décédée comptée à tort.
+
+## Mes piquets et Scénic CODIS, chef de groupe, SAMU v264 — 25 décembre 2026
+- Poste Agrès : on coche tous les engins voulus, en mélangeant pompiers, SAMU et police ; « Tous / Aucun » par service, au moins un engin.
+- Le premier engin déclenché bipe le joueur ; tenue, tablette et radio suivent son service, les autres piquets partent avec leur équipage.
+- « Prochain départ » fait tourner les services ; avec un piquet pompiers, la police ne prend ni les feux ni deux accidents de suite.
+- Renault Scénic en service : SMUR 1 (SAMU), VL CODIS du chef de salle, et VL chef de groupe au choix dans « Mon profil ».
+- Bandeau : délai de mobilisation arrondi à la minute.
+- Escorte SMUR ou VLI : le convoi franchit ensemble carrefours et passage caserne ; voiture de tête coincée plus de 12 s, l’ambulance passe devant. Plus de téléportation à l’hôpital (défaut présent en v263).
+- Tablette SMUR : « Victime pas encore accessible » quand les pompiers doivent d’abord la dégager.
+- Tests : agres-posts (nouveau), player-roles, smur-post, police-post, nursing-integration, smur-ambulance, player-profile.

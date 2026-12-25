@@ -10,7 +10,7 @@ const {state,engines,agresAction,agresKitAction,agresBody}=game;
 const html=id=>document.getElementById(id).innerHTML,frames=(n,test=()=>false)=>{for(let i=0;i<n&&!test();i++){clock+=50;globalThis.frame(clock);}};
 const quiet=()=>{state.policePlan=[];state.surveillancePlan=[];state.specialistPlan={at:Infinity,key:'x'};state.nextMaintenanceAt=Infinity;};
 // Prise de poste : service puis véhicule.
-{const p=rolePicker('agres',engines,'SMUR 2');assert(/value="samu" checked/.test(p));assert(p.includes('SMUR 1 et SMUR 2'));assert(/data-service-value="samu" value="SMUR"/.test(p));assert(!/<option value="SMUR/.test(p),'pas de choix de véhicule');assert(/value="pompiers" checked/.test(rolePicker('agres',engines)));}
+{const p=rolePicker('agres',engines,'SMUR');for(const id of['SMUR 1','SMUR 2'])assert(new RegExp(`value="${id}" checked`).test(p),id+' coché');assert(!/value="VSAV 1" checked/.test(p));assert(/value="VSAV 1" checked/.test(rolePicker('agres',engines)));}
 assert.equal(callLead({id:1},[{id:'SMUR 1',kind:'SAMU',call:1,status:'scene',sceneSince:1},{id:'VSAV 1',kind:'VSAV',call:1,status:'scene',sceneSince:5}]).id,'VSAV 1','les pompiers commandent l’intervention');
 const open=tab=>{if(game.agresKitState().tab!==tab)agresKitAction('tab',tab);else agresKitAction('');};
 const say=()=>{game.renderRolePanel();};
@@ -20,6 +20,9 @@ function play(id,choice){
  say();assert.match(html('rolePanel'),/Médecin SMUR/);assert.match(html('rolePanel'),/SMUR · SAMU 41/);assert.match(html('rolePanel'),/Le Centre 15 vous engage/);assert.equal(game.agresKitState().outfit,'smur');
  agresAction('next');assert(game.timeLapse.active(),'« Prochain départ » disponible');let now=clock;for(let i=0;i<3000&&game.timeLapse.active();i++){clock+=16;game.timeLapse.tick(clock);}
  assert(own.call!=null,id+' engagé par la régulation');const c=state.calls.find(c=>c.id===own.call);assert(c.patients.every(p=>p.severe),'détresse vitale');
+ // Victime accessible d'emblée : le sauvetage à l'échelle a son propre test.
+ c.elevatedRescue=null;for(const p of c.patients){p.trapped=false;p.aerialRescue=false;}
+
  assert.equal(game.agresKitState().tab,'pager');agresKitAction('go');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,id);
  for(let i=0;i<9000&&own.status!=='scene';i++)game.advanceSimulation(.25);assert.equal(own.status,'scene','arrivé sur les lieux');
  for(let i=0;i<4000&&smurStep(own,c,engines)==='wait';i++)game.advanceSimulation(.25);assert.equal(smurStep(own,c,engines),'exam');
@@ -48,4 +51,5 @@ const home=(own,c)=>{for(let i=0;i<20000&&!(own.status==='ready'&&c.status==='cl
 {quiet();const own=engines.find(e=>e.id==='SMUR 1'),c={id:900,type:'SUAP',name:'Personne inconsciente',catalogId:'sap-inconscient',setting:'home',at:state.minute,status:'active',duration:400,progress:0,severity:1,allowComplications:false};
  chooseRole(state,'agres','SMUR 1');state.calls.push(c);game.onCall(c);Object.assign(own,{call:900,status:'scene',crew:3,path:null});state.agresAboard='SMUR 1';c.reconComplete=true;
  for(let i=0;i<60;i++)game.advanceSimulation(.25);assert.equal(smurStep(own,c,engines),'exam');for(let i=0;i<80;i++)game.advanceSimulation(.25);assert(c.patients[0].medicalProgress>0,'examen lancé sans le joueur');}
+{const {smurSteps}=await import('../dist/smur-post.js');const p={severe:true,trapped:true},own={id:'SMUR 1',kind:'SAMU'};assert.equal(smurSteps(own,{id:1,reconComplete:true,patients:[p]},[own])[0].title,'Victime pas encore accessible');}
 console.log('PASS poste SAMU : choix du service, bip, examen, soins, bilan au Centre 15, escorte, transport ou départ laissé au VSAV');

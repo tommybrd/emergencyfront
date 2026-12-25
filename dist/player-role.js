@@ -1,4 +1,4 @@
-import {SERVICES,POLICE_POSTS,serviceOfId} from './services.js';
+import {SERVICES,POLICE_POSTS,serviceOf,serviceOfId} from './services.js';
 // Trois postes de jeu : ce que le rôle ne gère pas reste confié à l'IA. Sans rôle, le joueur garde toutes les commandes.
 export const ROLES={
  salle:{label:'Chef de salle',short:'Salle',detail:'J’engage tous les moyens.',hands:['qualify','dispatch','police','smur']},
@@ -9,6 +9,11 @@ export const ROLE_KEY='valmont.role';
 export const ANY_ENGINE='tous';
 // Médecin SMUR : il tient les deux véhicules et part avec celui que la régulation engage.
 export const ANY_SMUR='SMUR';
+// « Mes piquets » : plusieurs engins de tous services, listés dans agresPosts ; le premier déclenché devient celui du joueur.
+export const MANY='piquets';
+export const manyPosts=s=>s?.role==='agres'&&s.agresChoice===MANY?s.agresPosts||[]:null;
+const SMUR_POSTS=['SMUR 1','SMUR 2'];
+const POST_ORDER=['VSAV','FPT','VSR','EPA','CCF','VTU'];
 const AGRES_KINDS=['FPT','VSAV','CCF','VTU','EPA','VSR'];
 export const isRole=role=>Object.hasOwn(ROLES,role);
 export const hasRole=s=>isRole(s?.role);
@@ -16,11 +21,34 @@ export const hasRole=s=>isRole(s?.role);
 export const handles=(s,job)=>!hasRole(s)||ROLES[s.role].hands.includes(job);
 export const ownEngine=e=>!e.external&&!e.mutualAid&&!e.localVolunteer;
 export const agresChoices=engines=>engines.filter(e=>ownEngine(e)&&AGRES_KINDS.includes(e.kind));
-// Véhicules proposés par service ; les engins pompiers peuvent aussi rester au choix du CODIS.
-export const serviceEngines=(service,engines)=>service==='police'?POLICE_POSTS:agresChoices(engines);
+// Véhicules proposés par service.
+export const serviceEngines=(service,engines)=>service==='police'?POLICE_POSTS:service==='samu'?SMUR_POSTS.map(id=>({id})):agresChoices(engines).sort((a,b)=>POST_ORDER.indexOf(a.kind)-POST_ORDER.indexOf(b.kind)||a.id.localeCompare(b.id,'fr',{numeric:true}));
+// Choix enregistré ramené à une liste d'engins ; les anciens choix « tous » et « SMUR » restent lus.
+export function postIds(engine,engines){
+ const fire=agresChoices(engines).map(e=>e.id),known=[...fire,...SMUR_POSTS,...POLICE_POSTS.map(p=>p.id)];
+ const ids=engine===ANY_ENGINE?fire:engine===ANY_SMUR?SMUR_POSTS:[engine].flat().filter(id=>known.includes(id));
+ return ids.length?[...ids]:fire;
+}
 export function loadRole(storage=globalThis.localStorage){try{const raw=JSON.parse(storage?.getItem(ROLE_KEY)||'null');return isRole(raw?.role)?{role:raw.role,engine:raw.engine||ANY_ENGINE,...(raw.scene?{scene:true}:{})}:null;}catch{return null;}}
 export function saveRole(role,engine=ANY_ENGINE,storage=globalThis.localStorage,scene=false){try{storage?.setItem(ROLE_KEY,JSON.stringify({role,engine,...(scene?{scene:true}:{})}));}catch{}}
-export function chooseRole(s,role,engine=ANY_ENGINE){if(role!=null&&!isRole(role))return false;s.role=role;s.agresChoice=role==='agres'?engine:null;s.playerEngine=role==='agres'&&engine!==ANY_ENGINE?engine===ANY_SMUR?'SMUR 1':engine:null;return true;}
+export function chooseRole(s,role,engine=ANY_ENGINE){
+ if(role!=null&&!isRole(role))return false;
+ // Un seul engin coché : le joueur le garde toute la garde. Les deux SMUR seuls : le médecin les tient à tour de rôle.
+ if(Array.isArray(engine))engine=engine.length===2&&SMUR_POSTS.every(id=>engine.includes(id))?ANY_SMUR:engine.length===1?engine[0]:engine.length?engine:ANY_ENGINE;
+ const many=Array.isArray(engine),agres=role==='agres';
+ s.role=role;s.agresChoice=agres?many?MANY:engine:null;s.agresPosts=agres&&many?[...engine]:null;
+ // En attente : à la caserne dès qu'un engin pompiers est armé, sinon à l'hôpital ou en patrouille.
+ const idle=many?engine.some(id=>serviceOfId(id)==='pompiers')?null:engine.find(id=>serviceOfId(id)==='samu')||engine[0]:engine===ANY_ENGINE?null:engine===ANY_SMUR?'SMUR 1':engine;
+ s.playerEngine=agres?idle:null;s.postTurns=null;return true;
+}
+// Tour de rôle entre les piquets : celui qui a servi le plus récemment passe en dernier.
+export function markPost(s,id){s.postTurns={...(s.postTurns||{}),[id]:1+Math.max(0,...Object.values(s.postTurns||{}))};}
+export const postTurn=(s,id)=>s.postTurns?.[id]||0;
+export const nextPosts=(s,units)=>{
+ const last=service=>Math.max(...units.filter(e=>serviceOf(e)===service).map(e=>postTurn(s,e.id)));
+ const service=['pompiers','samu','police'].filter(id=>units.some(e=>serviceOf(e)===id)).sort((a,b)=>last(a)-last(b))[0];
+ return units.filter(e=>serviceOf(e)===service).sort((a,b)=>postTurn(s,a.id)-postTurn(s,b.id));
+};
 
 // Seul le chef de salle engage les moyens : le chef de caserne reçoit ses ordres du CODIS, le chef d'agrès aussi.
 export function engageRefusal(s,units){
@@ -64,9 +92,15 @@ const ROLE_ICONS={
 export function rolePicker(selected,engines,engine=ANY_ENGINE,scene=false){
  const posts=[...Object.entries(ROLES),['',{label:'Sans poste',short:'Tout',detail:'Je gère tout moi-même.'}]],current=isRole(selected)?selected:'';
  const card=([id,r])=>`<label class="roleCard"><input type="radio" name="playerRole" value="${id}" aria-label="${r.label} : ${r.detail}" ${current===id?'checked':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ROLE_ICONS[id]}</svg>${r.short}</label>`;
- const service=serviceOfId(engine),name=e=>e.label||e.id;
- const options=id=>serviceEngines(id,engines).map(e=>`<option value="${e.id}" ${engine===e.id?'selected':''}>${name(e)}</option>`).join('');
- const services=`<div class="roleServices" role="radiogroup" aria-label="Service">${Object.entries(SERVICES).map(([id,x])=>`<label><input type="radio" name="playerService" value="${id}" ${id===service?'checked':''}>${x.label}</label>`).join('')}</div>`;
- const selects=Object.keys(SERVICES).map(id=>id==='samu'?`<p data-service="samu">SMUR 1 et SMUR 2</p><input type="hidden" data-service-value="samu" value="${ANY_SMUR}">`:`<select id="roleEngine-${id}" data-service="${id}" data-service-value="${id}" aria-label="Votre engin">${id==='pompiers'?`<option value="${ANY_ENGINE}" ${engine===ANY_ENGINE?'selected':''}>Prochain engin déclenché</option>`:''}${options(id)}</select>`).join('');
- return `<fieldset class="rolePicker" aria-label="Votre poste">${posts.map(card).join('')}${posts.map(([id,r])=>`<p class="roleHint" data-role-hint="${id}">${r.label} : ${r.detail[0].toLowerCase()+r.detail.slice(1)}</p>`).join('')}${services}<div class="roleOption">${selects}<label class="roleScene"><input type="checkbox" id="roleScene" ${scene?'checked':''}> Je mène aussi les interventions</label></div></fieldset>`;
+ const on=postIds(engine,engines);
+ const groups=Object.entries(SERVICES).map(([id,x])=>{const list=serviceEngines(id,engines);return `<div class="rolePosts" data-posts="${id}" role="group" aria-label="${x.label}"><div class="rolePostsHead"><span>${x.label}</span><button type="button" data-posts-all="${id}">${list.every(e=>on.includes(e.id))?'Aucun':'Tous'}</button></div><div class="rolePostList">${list.map(e=>`<label${e.label?` title="${e.label}"`:''}><input type="checkbox" name="playerPost" value="${e.id}" ${on.includes(e.id)?'checked':''}>${e.id}</label>`).join('')}</div></div>`;}).join('');
+ return `<fieldset class="rolePicker" aria-label="Votre poste">${posts.map(card).join('')}${posts.map(([id,r])=>`<p class="roleHint" data-role-hint="${id}">${r.label} : ${r.detail[0].toLowerCase()+r.detail.slice(1)}</p>`).join('')}<div class="rolePostsAll">${groups}<p class="rolePostsError" role="alert" hidden>Choisissez au moins un engin.</p></div><div class="roleOption"><label class="roleScene"><input type="checkbox" id="roleScene" ${scene?'checked':''}> Je mène aussi les interventions</label></div></fieldset>`;
+}
+// Cases des piquets : « Tous / Aucun » par service, et au moins un engin pour commencer.
+export const pickedPosts=root=>[...root.querySelectorAll('[name=playerPost]')].filter(x=>x.checked).map(x=>x.value);
+export function wirePosts(root){
+ const boxes=id=>[...root.querySelectorAll(`[data-posts="${id}"] [name=playerPost]`)],error=root.querySelector('.rolePostsError');
+ const refresh=()=>{for(const b of root.querySelectorAll('[data-posts-all]'))b.textContent=boxes(b.dataset.postsAll).every(x=>x.checked)?'Aucun':'Tous';if(error&&pickedPosts(root).length)error.hidden=true;};
+ for(const b of root.querySelectorAll('[data-posts-all]'))b.onclick=()=>{const list=boxes(b.dataset.postsAll),full=list.every(x=>x.checked);for(const x of list)x.checked=!full;refresh();};
+ for(const x of root.querySelectorAll('[name=playerPost]'))x.onchange=refresh;
 }

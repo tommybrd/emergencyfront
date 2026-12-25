@@ -13,7 +13,7 @@ const html=id=>document.getElementById(id).innerHTML,frames=(n,test=()=>false)=>
 const run=(n,test)=>{for(let i=0;i<n&&!test();i++)game.advanceSimulation(.25);return test();};
 const open=tab=>{if(game.agresKitState().tab!==tab)agresKitAction('tab',tab);else agresKitAction('');};
 const quiet=()=>{state.policePlan=[];state.surveillancePlan=[];state.specialistPlan={at:Infinity,key:'x'};state.nextMaintenanceAt=Infinity;for(const c of state.calls)c.status='closed';state.incoming=[];state.schedule=[];state.next=0;state.shiftEnd=1e9;};
-{const p=rolePicker('agres',engines,'BAC 1');assert(/value="police" checked/.test(p));assert(/value="BAC 1" selected>BAC 1 · anti-criminalité/.test(p));assert(p.includes('GN 1 · Gendarmerie'));assert(!p.includes('municipale'));}
+{const p=rolePicker('agres',engines,'BAC 1');assert(/title="BAC 1 · anti-criminalité"><input[^>]*value="BAC 1" checked/.test(p));assert(!/value="Police 1" checked/.test(p));assert(p.includes('GN 1 · Gendarmerie'));assert(!p.includes('municipale'));}
 function start(id){
  quiet();game.advanceSimulation(.25);chooseRole(state,'agres',id);game.applyRoleView(true);const own=police.units.find(v=>v.id===state.playerEngine);assert(own&&!own.requested,'patrouille permanente');frames(3);
  assert.equal(agresBody().aboard,own.id,'la garde commence à bord');assert(playerRuns(state,own));

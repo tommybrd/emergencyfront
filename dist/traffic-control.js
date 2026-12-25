@@ -26,6 +26,8 @@ export function createTrafficControl(crossings,roads=[]){
  const holds=(record,v)=>record.owner===v||record.shared.has(v);
  // Where the vehicle leaves the zone along its route; null when it has no way out ahead.
  function exitPoint(v,zone){let entered=false;for(const p of routeAhead(v,80)){const inside=zone.contains(...p,2);if(entered&&!inside)return p;entered||=inside;}return null;}
+ // Escorte médicale : l'ambulance et la voiture qui l'accompagne franchissent le carrefour ensemble, même en plein virage.
+ const convoy=(v,o)=>v.status==='transport'&&o.status==='transport'&&(o.escortVehicle===v.id||v.escortVehicle===o.id);
  // A follower directly behind a holder, same heading and same exit, crosses with it as a convoy.
  function follows(v,o,zone){
   if(!v.path||!o.path||Math.cos(v.model.rotation.y-o.model.rotation.y)<.85)return false;
@@ -54,10 +56,10 @@ export function createTrafficControl(crossings,roads=[]){
     record.owner=candidates.find(v=>zone.id==='station'||approachClear(v,active)&&canStep(v,active,obstacles)&&(priority(v)===0||(v.blockedSeconds||0)>=12||minute-(record.since.get(v)??minute)>=ZONE_PATIENCE||passageClear(v,zone,obstacles)))||null;
    }
    // Passage caserne : l'engin juste devant celui qui le tient passe avec lui, sinon ils s'attendraient l'un l'autre.
-   if(zone.id==='station'&&record.owner)for(const holders=[record.owner],i={at:0};i.at<holders.length;i.at++)for(const v of record.queue.keys())if(!holders.includes(v)&&directlyAhead(v,holders[i.at])){holders.push(v);record.shared.add(v);}
+   if(zone.id==='station'&&record.owner)for(const holders=[record.owner],i={at:0};i.at<holders.length;i.at++)for(const v of record.queue.keys())if(!holders.includes(v)&&(convoy(v,holders[i.at])||directlyAhead(v,holders[i.at]))){holders.push(v);record.shared.add(v);}
    if(record.owner&&(zone.id.startsWith('junction-')||zone.id==='forest'))for(const v of [...record.queue.keys()].sort((a,b)=>record.queue.get(a)-record.queue.get(b))){
     const holders=[record.owner,...record.shared];
-    if(!holds(record,v)&&priority(v)<=Math.max(...holders.map(priority))&&holders.some(o=>follows(v,o,zone)))record.shared.add(v);
+    if(!holds(record,v)&&priority(v)<=Math.max(...holders.map(priority))&&holders.some(o=>convoy(v,o)||follows(v,o,zone)))record.shared.add(v);
    }
   }
  }

@@ -57,6 +57,7 @@ export function smurOrders(e,c,engines,busy=false){
 export function smurSteps(e,c,engines){
  const step=smurStep(e,c,engines),p=smurFocus(e,c,engines),pct=Math.round((p?.medicalProgress||0)*100);
  if(step==='wait')return [{title:'Premier bilan des pompiers',body:'Vous prenez le relais ensuite.',current:true}];
+ if(step==='done'&&c.patients?.some(p=>present(p)&&p.severe&&p.trapped))return [{title:'Victime pas encore accessible',body:'Les pompiers la dégagent, vous la prenez en charge ensuite.',current:true}];
  if(step==='done')return [{title:'Prise en charge',body:'Aucune victime grave à soigner.',done:true}];
  const rank={exam:0,work:1,care:1,report:2,choice:3,transport:3}[step],early=step==='work'&&!p.smur?.care;
  const waiting=step==='transport'?(p.smur.choice==='carry'?'Installation dans l’ambulance':'En attente du départ du VSAV'):'';

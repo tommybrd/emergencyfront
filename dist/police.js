@@ -56,7 +56,7 @@ function buildStation(world,station){
 export const policeBeacons=v=>v.beacons??!!v.call;
 // Places de stationnement sur le parvis, face à l'avenue : deux véhicules côte à côte.
 const parkingSlot=(station,i)=>[station.front+5,station.building.z-3.2+i*6.4,Math.PI/2];
-export function createPolice(world,{advance,actors,release,player=()=>null,onPlayerCall=()=>{},onPlayerScene=()=>{},onPlayerBlocks=()=>{},driving=()=>false}){
+export function createPolice(world,{advance,actors,release,player=()=>null,posts=()=>null,accepts=()=>true,onPlayerCall=()=>{},onPlayerScene=()=>{},onPlayerBlocks=()=>{},driving=()=>false}){
  const station=policeStation();buildStation(world,station);
  const patrolRoads=roads.filter(r=>!r.trail&&!r.name.includes('(simulation)')&&Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1])>50),units=[];
  // La gendarmerie du joueur tourne hors de la ville, sur la voie rapide.
@@ -88,8 +88,10 @@ export function createPolice(world,{advance,actors,release,player=()=>null,onPla
  const setStatus=(c,v,status)=>{if(v.requested||v.force!=='PN')setForceStatus(c,v,status);else c.policeStatus=status;};
  function update(s,dt){
   // Pas de patrouille sur les feux de forêt : la piste unique doit rester libre pour les CCF (noria, relève).
-   const needsPolice=pending,own=mine();
-  if(free(own)){const c=s.calls.find(c=>suits(own,c)&&(c.forAgres===own.id||!units.some(o=>o.call===c.id&&!o.opj)));if(c)engage(s,own,c);}
+   const needsPolice=pending;
+  // Une patrouille du joueur, ou l'un de ses piquets de police : la première engagée devient la sienne.
+  for(const v of posts()||[mine()])if(free(v)){const c=s.calls.find(c=>suits(v,c)&&accepts(v,c)&&(c.forAgres===v.id||!units.some(o=>o.call===c.id&&!o.opj)));if(c){engage(s,v,c);break;}}
+  const own=mine();
   // Hors de la ville, la patrouille PN ne sort pas : la brigade de gendarmerie est engagée à la place.
   const rural=c=>policeArea(c)==='rural';
   // Reinforcements cover simultaneous incidents; reuse the pool on later calls.

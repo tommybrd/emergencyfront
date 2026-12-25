@@ -1,4 +1,4 @@
-import {dusterModel} from './duster.js';import {scenicModel} from './scenic.js';import {masterModel} from './master.js';
+import {dusterModel} from './duster.js';import {scenicModel,scenicLivery,SCENIC_SKINS} from './scenic.js';import {masterModel} from './master.js';
 import {equipmentLocker} from './equipment-maneuvers.js';
 import {installVehicleLivery} from './vehicle-livery.js';
 import {applyPersonInsignia} from './crew-insignia.js';
@@ -34,7 +34,16 @@ export function forestResponder(parent,x=0,z=0){
 }
 export function vehicle(parent,kind='FPT',color='#bd292b',options={}){
  if(kind==='VSAV')options={...options,ambulanceModel:'cell'};
+ // Renault Scénic en service : voiture du SMUR, VL du chef de groupe au choix, VL CODIS.
+ const scenic=options.scenic||(kind==='SAMU'&&!options.medicalAmbulance?'SAMU':kind==='VLCG'&&options.commandVehicle==='scenic'?'VLCG':null);
+ if(scenic)return scenicVehicle(parent,kind,scenic,options);
  const g=options.policeCar?scenicModel(parent,color,options):kind==='VTU'&&!options.legacyVan?masterModel(parent,color):kind==='VLCG'&&options.commandVehicle==='duster'?dusterModel(parent):kind==='SAMU'&&options.medicalAmbulance?cellAmbulance(parent,{...options,smur:true}):['PC','VPCE'].includes(kind)?supportTruck(parent,kind,color):(['VLI','SAMU'].includes(kind)||kind==='VLCG'&&color==='#bd292b'&&!options.serviceCar)?pickupModel(parent,kind):kind==='VSAV'?(options.firstAid?truckModel(parent,'PS',color,options):cellAmbulance(parent,options)):['PS','FPT','CCF','EPA','CCGC','VSR','PC','VPCE'].includes(kind)?truckModel(parent,kind,color,options):vanModel(parent,kind,color,options);if(options.signalFront||options.signalRear||options.signalStyle==='round')configureBlueZones(g,kind,options);if(options.signalAmber&&options.signalAmber!=='standard')configureAmber(g,kind,options.signalAmber);if(!options.serviceCar&&kind!=='SAMU'&&(color==='#bd292b'||kind==='VSAV'))stationIdentity(g,kind);if(options.localVolunteer){g.userData.station='CIS Sud';g.traverse(o=>{if(o.userData.signText?.includes('CIS CENTRE')){o.material.map.dispose();o.userData.signText=o.userData.signText.replaceAll('CIS CENTRE','CIS SUD');o.material.map=textTexture(o.userData.signText,o.userData.signStyle);o.material.needsUpdate=true;}if(o.name.includes('CIS Centre'))o.name=o.name.replaceAll('CIS Centre','CIS Sud');});}if(color==='#bd292b'||['VSAV','SAMU','POLICE'].includes(kind)||options.policeCar)installRegistration(g,options.policeCar?'POLICE':kind,options);if(g.userData.platePositions)g.userData.registrationPlates?.forEach((h,i)=>h.position.set(...g.userData.platePositions[i]));if(!options.serviceCar&&kind!=='SAMU'&&(color==='#bd292b'||kind==='VSAV'))installVehicleLivery(g,options.livery);installRollingWheels(g);batchVehicle(g);return g;
+}
+function scenicVehicle(parent,kind,key,options){
+ const g=scenicModel(parent,SCENIC_SKINS[key].color,{signal:'bar'});g.userData.kind=kind;g.name=`Renault Scénic · ${SCENIC_SKINS[key].mark}`;
+ if(kind==='VLCG')g.userData.playerVehicle='scenic';
+ installRegistration(g,kind,options);g.userData.registrationPlates?.forEach((h,i)=>h.position.set(...g.userData.platePositions[i]));
+ installRollingWheels(g);batchVehicle(g);return scenicLivery(g,key);
 }
 export function configureBlueZones(g,kind,options){
  if(g.userData.medicalAmbulance)kind='VSAV';else if(g.userData.firstAid)kind='PS';else if(g.userData.bodyStyle==='hilux-pickup'&&kind!=='SAMU')kind='VLCG';
@@ -692,7 +701,7 @@ function supportTruck(parent,kind,color){
 
 export function configureAmber(g,kind,technology){
  if(g.userData.medicalAmbulance)kind='VSAV';else if(g.userData.firstAid)kind='PS';else if(g.userData.bodyStyle==='hilux-pickup')kind='VLCG';
- const old=g.userData.rearAmber||[],startParts=new Set(g.children),y=g.userData.bodyStyle==='dacia-duster'?1.22:kind==='VLI'?1.8:g.userData.playerVehicle==='car'||kind==='POLICE'?.92:kind==='VLCG'?1.95:kind==='EPA'?1.78:(g.userData.amberMountY??=(old.length?Math.max(...old.map(l=>l.position.y)):2.6)),z=g.userData.rearSurfaceZ!=null?g.userData.rearSurfaceZ-.055:-g.userData.length/2-.12;
+ const old=g.userData.rearAmber||[],startParts=new Set(g.children),y=g.userData.bodyStyle==='renault-scenic'?.92:g.userData.bodyStyle==='dacia-duster'?1.22:kind==='VLI'?1.8:g.userData.playerVehicle==='car'||kind==='POLICE'?.92:kind==='VLCG'?1.95:kind==='EPA'?1.78:(g.userData.amberMountY??=(old.length?Math.max(...old.map(l=>l.position.y)):2.6)),z=g.userData.rearSurfaceZ!=null?g.userData.rearSurfaceZ-.055:-g.userData.length/2-.12;
  for(const part of [...g.children])if(part.userData.amberPart||part.userData.configuredAmber||old.includes(part))g.remove(part);
  const lamps=[];g.userData.rearAmber=lamps;g.userData.signalAmber=technology;
  if(technology==='none')return;

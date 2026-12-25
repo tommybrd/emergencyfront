@@ -1,7 +1,7 @@
 export const PROFILE_KEY='valmont.player-profile.v1';
 export const GRADES={lieutenant:'Lieutenant',captain:'Capitaine',commandant:'Commandant',lieutenantColonel:'Lieutenant-colonel',colonel:'Colonel'};
 export const OUTFITS={station:'Tenue de caserne',command:'Gilet de commandement',fire:'Tenue de feu'};
-export const PLAYER_VEHICLES={van:'Pick-up Hilux',duster:'Dacia Duster'};
+export const PLAYER_VEHICLES={van:'Pick-up Hilux',duster:'Dacia Duster',scenic:'Renault Scénic'};
 export const DEFAULT_PROFILE=Object.freeze({name:'',grade:'captain',outfit:'command',vehicle:'van'});
 
 export function normalizeProfile(value){

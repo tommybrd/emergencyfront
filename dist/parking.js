@@ -68,7 +68,7 @@ export function reserveParking(engine,incident,engines,obstacles=engines.map(e=>
  if(!candidates.length)throw new Error('Aucun emplacement disponible.');
  // Pas d'écart fixe : deux engins se garent aussi près que leurs entrées et sorties réelles le permettent.
  const placed=(model,p)=>({position:{x:p.target[0],z:p.target[1]},rotation:{y:p.yaw},scale:model.scale,userData:model.userData,visible:true});
- const neighbours=reserved.filter(e=>e.parking.exit).map(e=>({e,at:placed(e.model,e.parking),parked:distance([e.model.position.x,e.model.position.z],e.parking.target)<1.5})).filter(n=>n.e.parking.entry&&parkingManeuversClear(n.e.model,n.e.parking,[],true,n.parked));
+ const neighbours=reserved.filter(e=>e.parking.exit).map(e=>({e,at:placed(e.model,e.parking),parked:distance([e.model.position.x,e.model.position.z],e.parking.target)<1.5})).filter(n=>n.e.parking.entry&&n.e.parking.approach&&parkingManeuversClear(n.e.model,n.e.parking,[],true,n.parked));
  const around=[...obstacles,...neighbours.map(n=>n.at)];
  const shares=p=>{const own=[placed(engine.model,p)];return neighbours.every(n=>distance(n.e.parking.target,p.target)>30||parkingManeuversClear(n.e.model,n.e.parking,own,true,n.parked));};
  const choice=candidates.find(p=>parkingManeuversClear(engine.model,p,around,true)&&shares(p))||candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles,true))||candidates.find(p=>parkingManeuversClear(engine.model,p,obstacles));

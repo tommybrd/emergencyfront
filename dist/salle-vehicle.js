@@ -16,13 +16,9 @@ export function salleParking(room=operationsRoom()){
 }
 export function salleSpec(){const p=salleParking();return {id:SALLE_VEHICLE,kind:'VLCS',size:1,home:p.point,baseYaw:p.yaw,external:true,salleOnly:true,base:'CODIS',mobilization:1,name:'Voiture du chef de salle · commandement sur place'};}
 export function salleModel(world){
- const g=vehicle(world,'VLCG','#e9ecea',{serviceCar:true});
+ // Scénic rouge à bandeau jaune « CODIS 41 ».
+ const g=vehicle(world,'VLCG',undefined,{scenic:'CODIS',id:SALLE_VEHICLE});
  Object.assign(g.userData,{kind:'VLCS',playerVehicle:undefined});g.name='VL CODIS · chef de salle';
- // Berline blanche à bande rouge et bleue : aucune confusion avec le VLCG rouge.
- for(const side of[-1,1]){
-  box(g,.02,.16,3.3,'#a3242c',side*.955,.82,-.1);box(g,.02,.06,3.3,'#1d4f91',side*.955,.71,-.1);
-  const plate=sign(g,'CODIS 41',1.3,.26,side*.972,.98,-.15,'#a3242c','#f4efe6');plate.rotation.y=side*Math.PI/2;
- }
  return g;
 }
 export function buildSalleParking(world){

@@ -21,7 +21,7 @@ function initialize(e){
 export const parkedPlayerVehicles=e=>(e?.parkedActors||[]).filter(v=>v.model!==e.model);
 export function syncPlayerVehicle(e,profile){
  if(e?.kind!=='VLCG')return false;initialize(e);
- const wanted=profile?.vehicle==='duster'?'duster':'van';
+ const wanted=['duster','scenic'].includes(profile?.vehicle)?profile.vehicle:'van';
  if(e.model.userData.playerVehicle===wanted||!canChangePlayerVehicle(e))return false;
  const old=e.model,parent=old.parent,position=old.position.clone(),yaw=old.rotation.y;
  const model=vehicle(parent,'VLCG',undefined,{commandVehicle:wanted});

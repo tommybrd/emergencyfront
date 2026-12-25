@@ -7,7 +7,7 @@ import {canRoadRefill,roadRefillStatus} from './road-refill.js';
 import {radioTitle} from './radio-titles.js';
 import {nozzleAllowed,nozzleCount,nozzleLimit,protectsAccident} from './hydraulics.js';
 import {rescueTruck,extricationStatus} from './extrication.js';
-import {ANY_ENGINE,ANY_SMUR,callLead} from './player-role.js';
+import {ANY_ENGINE,ANY_SMUR,callLead,manyPosts} from './player-role.js';
 import {SERVICES,serviceOf,serviceWords} from './services.js';
 import {smurOrders,smurSteps} from './smur-post.js';
 import {policeOrders,policeSteps} from './police-post.js';
@@ -116,12 +116,12 @@ export function sceneOrders(e,c,engines,vsav=null,busy=false){
 // Panneau unique du chef d'agrès : en-tête (engin et phase), fiche de l'intervention, puis étapes.
 // options.next : état du bouton « Prochain départ » ; options.callCard : fiche détaillée préparée par la scène.
 function agresScreen(s,e,c,engines,options={}){
- const phase=agresPhase(e,c),words=serviceWords(e),name=s.agresChoice===ANY_SMUR&&phase==='attente'?'SMUR 1 et 2':e?.id||(s.agresChoice===ANY_ENGINE?'Prochain engin déclenché':s.agresChoice);
+ const phase=agresPhase(e,c),words=serviceWords(e),many=phase==='attente'||!c&&e?.kind==='POLICE'?manyPosts(s):null,name=many?`${many.length} piquets armés`:s.agresChoice===ANY_SMUR&&phase==='attente'?'SMUR 1 et 2':e?.id||(s.agresChoice===ANY_ENGINE?'Prochain engin déclenché':s.agresChoice);
  const head=`<div class="agresHead"><div class="agresHeadTop"><span class="agresEyebrow">${words.post}</span><span class="agresPhase phase-${phase}">${phase==='attente'&&words.waiting||PHASE_LABELS[phase]}</span></div><b class="agresEngine">${escapeHtml(name)}</b></div>`;
  const card=c?(options.callCard||`<section class="agresCall"><div class="agresCallTitle"><span class="incidentIdentifier">I${String(c.id).padStart(2,'0')}</span><b>${escapeHtml(c.name||'')}</b>${c.playerReinforced?'<span class="reinforceBadge" title="Renfort demandé">R</span>':''}</div></section>`):'';
  if(phase==='attente'||!c){
   const n=options.next||{};
-  return head+`<section class="agresWait"><p>${e?.onRound&&e.call!=null?'Tournée poteaux en cours : vous restez disponible.':words.wait}</p>${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'L’heure défile jusqu’au prochain appel pour votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
+  return head+`<section class="agresWait"><p>${e?.onRound&&e.call!=null?'Tournée poteaux en cours : vous restez disponible.':many?'Le premier engin déclenché vous bipe.':words.wait}</p>${many?`<div class="postTags">${many.map(id=>`<span${id===e?.id?' class="on"':''}>${escapeHtml(id)}</span>`).join('')}</div>`:''}${act('next','☎ » Prochain départ',{primary:true,disabled:!!n.blocked,title:n.blocked||'L’heure défile jusqu’au prochain appel pour votre engin'})}${n.blocked?`<small>${escapeHtml(n.blocked)}</small>`:''}</section>`;
  }
  if(phase!=='scene')return head+card;
  if(serviceOf(e)!=='pompiers')return head+card+`<ol class="agresSteps">${(serviceOf(e)==='samu'?smurSteps(e,c,engines):policeSteps(e,c,s.minute)).map(x=>step(x.done,x.title,x.body?`<small>${x.body}</small>`:'',x.current)).join('')}</ol>`;

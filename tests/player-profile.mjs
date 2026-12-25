@@ -45,7 +45,7 @@ returnEngine(cg);assert.equal(cg.status,'ready');assert.equal(cg.model.userData.
 applyPlayerProfile(initial,false);
 
 const step=()=>{state.minute+=.25;tickEngines(.25);for(const e of engines)if(e!==cg)assert(!overlaps(footprint(cg.model),footprint(e.model)),'VLCG overlaps '+e.id);};
-for(const variant of['van','duster']){
+for(const variant of['van','duster','scenic']){
  applyPlayerProfile({...initial,vehicle:variant},false);assert.equal(cg.model.userData.playerVehicle,variant);assert.equal(parkedPlayerVehicles(cg).length,0);
  selectIncident(c.id);assert.equal(engageUnits(['VLCG']),null);
  for(let n=0;n<200&&cg.status==='departing';n++)step();

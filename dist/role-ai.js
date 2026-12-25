@@ -1,6 +1,7 @@
 // L'IA tient les postes que le joueur n'a pas choisis : le CODIS (salle) déclenche tous les centres, les chefs d'agrès mènent les scènes.
 import {roundFree} from './hydrant-care.js';
-import {handles,hasRole,playerRuns,playerAtCall,playerLeads,ANY_ENGINE,agresChoices} from './player-role.js';
+import {handles,hasRole,playerRuns,playerAtCall,playerLeads,ANY_ENGINE,agresChoices,manyPosts} from './player-role.js';
+import {serviceOfId} from './services.js';
 import {assessMeans} from './means-assessment.js';
 import {missingKinds} from './departure-types.js';
 import {planDeparture} from './guard-campaign.js';
@@ -53,7 +54,12 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
  // Chef d'agrès sur un engin précis : le CODIS l'envoie de préférence à un engin équivalent du même centre.
  function preferPlayerEngine(c,ids){
   // forAgres : appel avancé pour cet engin par « Prochain départ », il en fait toujours partie.
-  const wanted=c.forAgres||state.playerEngine;
+  // Plusieurs piquets : le premier qui peut remplacer un engin prévu, si le joueur est libre.
+  const posts=!c.forAgres&&(!state.playerEngine||serviceOfId(state.playerEngine)!=='pompiers')&&manyPosts(state);
+  if(posts){if(ids.some(id=>posts.includes(id)))return ids;for(const id of posts){const swapped=preferEngine(c,ids,id);if(swapped!==ids)return swapped;}return ids;}
+  return preferEngine(c,ids,c.forAgres||state.playerEngine);
+ }
+ function preferEngine(c,ids,wanted){
   if(state.role!=='agres'||!wanted||ids.includes(wanted))return ids;
   const mine=engines.find(e=>e.id===wanted);
   if(!mine||mine.kind==='SAMU'||!roundFree(mine)&&(mine.call!=null||mine.status!=='ready')||engagementError([mine],c,state.freeStaff,state.roster))return ids;
@@ -82,7 +88,7 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
   if(state.role!=='agres')return;
   const mine=engines.find(e=>e.id===state.playerEngine);
   // Le chef d'agrès rentre avec son engin : il n'est libéré qu'une fois l'engin de retour en remise.
-  if(state.agresChoice===ANY_ENGINE&&mine&&mine.call==null&&mine.status==='ready')state.playerEngine=null;
+  if((state.agresChoice===ANY_ENGINE||manyPosts(state)&&mine?.kind!=='SAMU')&&mine&&mine.call==null&&mine.status==='ready')state.playerEngine=null;
   if(state.agresChoice!==ANY_ENGINE||state.playerEngine)return;
   const next=agresChoices(engines).find(e=>e.call!=null&&e.status==='departing'&&!e.onRound);
   if(next)state.playerEngine=next.id;
