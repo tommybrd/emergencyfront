@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const clips=[];
+globalThis.document={addEventListener(){}};
+globalThis.Audio=class{constructor(src){this.src=String(src);this.paused=true;this.ended=false;this.currentTime=0;clips.push(this);}pause(){this.paused=true;}play(){this.paused=false;return Promise.resolve();}};
+globalThis.window={AudioContext:class{constructor(){this.currentTime=0;this.destination={};}createGain(){return{gain:{value:0},connect(){}};}resume(){return Promise.resolve();}}};
+const {syncPoliceSiren,setVolume,toggleSound}=await import('../dist/audio.js');
+const find=name=>clips.find(c=>c.src.endsWith(name)),police=find('/sirene-police.wav'),gendarmerie=find('/sirene-gendarmerie.wav');
+assert(police?.loop&&gendarmerie?.loop,'both law enforcement sirens are loaded and looped');
+setVolume(1);
+syncPoliceSiren(true,.5,false,0);assert(!police.paused&&gendarmerie.paused,'police alone');assert.equal(police.volume,.5);
+syncPoliceSiren(false,0,true,.8);assert(police.paused&&!gendarmerie.paused,'gendarmerie alone');assert.equal(gendarmerie.volume,.8);
+syncPoliceSiren(true,.4,true,.6);assert(!police.paused&&!gendarmerie.paused,'both together');
+syncPoliceSiren(true,NaN,false,0);assert.equal(police.volume,0,'an invalid gain mutes instead of throwing');
+await toggleSound();syncPoliceSiren(true,1,true,1);assert(police.paused&&gendarmerie.paused,'muted game stops both');
+const wav=readFileSync(new URL('../dist/sirene-police.wav',import.meta.url));assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.readUInt16LE(22),1);
+assert(readFileSync(new URL('../THIRD_PARTY_NOTICES.md',import.meta.url),'utf8').includes('sirene-police.wav'),'CC BY credit is kept');
+console.log('PASS police and gendarmerie have distinct sirens');

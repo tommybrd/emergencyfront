@@ -922,3 +922,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Quatrième choix de « Modèle du véhicule » pour le VSAV, d'après la maquette validée : calandre et phares 2019, chevrons de capot, pare-chocs noirs, « URGENCE » en miroir, « SAPEURS-POMPIERS » sur les flancs. Quatre gyroleds, feux de calandre et rampe orange arrière animés ; portes, intérieur et brancard du fourgon.
 - Fabriqué par `tools/vehicules/master-2019.mjs` à partir de `vsav-master.js` ; à relancer après toute modification du fourgon.
 - Fourgon tôlé : le « D » bouché de « VÉHICULE DE SECOURS », côté droit, est réparé.
+
+## Sirène de police v270 — 26 décembre 2026
+
+- La police (PM, PN, BAC) a son propre deux-tons, celui de Théo (CC BY 4.0) ; la gendarmerie garde le sien. Les deux peuvent sonner ensemble.

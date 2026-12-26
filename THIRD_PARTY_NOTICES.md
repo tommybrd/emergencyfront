@@ -53,6 +53,15 @@ Fichier : `dist/sirene-gendarmerie.wav`.
 - [Fiche du son et licence](https://lasonotheque.org/sirene-exterieure-gendarmerie-s0886.html)
 - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr)
 
+## Sirène de police
+
+Fichier : `dist/sirene-police.wav`.
+
+D'après **PACK DEUX TON SUPER REALISTE**, auteur **Théo**, Urgences Mods, sous licence **Creative Commons Attribution 4.0 (CC BY 4.0)** indiquée sur la fiche source. Modifié pour Valmont : seul le deux-tons de police est repris, extrait de l'archive sonore, raccordé et répété en boucle d'environ 11 secondes, volume réduit. Aucun son d'origine de Grand Theft Auto V n'est repris.
+
+- [Fiche du son et licence](https://urgencesmods.fr/mods/sons/pack-deux-ton-super-realiste/)
+- [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+
 ## VSAV Renault Master
 
 Fichiers : `dist/vehicules/vsav-master.js` et `dist/vehicules/vsav-master-2019.js` (même carrosserie ; face avant, feux et marquages dessinés pour Valmont par `tools/vehicules/master-2019.mjs`).

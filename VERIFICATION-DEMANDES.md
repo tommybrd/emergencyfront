@@ -894,3 +894,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : ajouter au jeu la maquette « VSAV Master 2019 » validée par le joueur, sans retirer les autres modèles.
 - Vérifié par test (`tests/vehicle-models.mjs`) : dimensions, roues, phares, gyroleds, feux de calandre, huit modules orange, inscriptions, portes, livrée et choix des gyrophares ; mission VSAV complète rejouée avec ce modèle.
 - Vérifié à l'image : face avant, flancs, arrière, portes ouvertes, livrée « Rouge uni », et choix du modèle depuis Réglages › Caserne.
+
+## Sirène de police v270 — 26 décembre 2026
+
+- Demande : récupérer les sons d'Urgences Mods pour plus de réalisme. 32 archives examinées ; seul le deux-tons de police de Théo est intégré (licence claire, enregistrement absent des autres packs, notes mesurées à 437 et 582 Hz).
+- Vérifié par test (`tests/police-siren.mjs`) : police et gendarmerie jouent chacune leur son, ensemble ou séparément, et se coupent avec le son du jeu.
