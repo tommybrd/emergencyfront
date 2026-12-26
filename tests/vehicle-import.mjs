@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import './game-environment.mjs';
+import * as T from '../dist/vendor/three.module.js';
+import {vehicle} from '../dist/models.js';
+import {readGlb,writeGlb} from '../tools/vehicules/glb.mjs';
+import {convert} from '../tools/vehicules/convert.mjs';
+// Notre propre VTU Master sert de fichier d'essai : déplacé, tourné, agrandi et à faces doublées, comme un export SketchUp.
+const g=vehicle(new T.Group(),'VTU');g.updateMatrixWorld(true);
+const hidden=new Set([g.userData.ring]);const groups=new Map(),v=new T.Vector3();
+g.traverse(o=>{if(!o.isMesh||hidden.has(o)||[].concat(o.material)[0].transparent)return;const color=[].concat(o.material)[0].color,key=color.getHexString(),geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry,a=geo.attributes.position,out=groups.get(key)||{color,data:[]};groups.set(key,out);for(let n=0;n<(o.isInstancedMesh?o.count:1);n++){const m=o.matrixWorld.clone();if(o.isInstancedMesh){const own=new T.Matrix4();o.getMatrixAt(n,own);m.multiply(own);}const tri=[];for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m);tri.push([-v.z*2+40,v.y*2+3,v.x*2-7]);}for(let i=0;i+2<tri.length;i+=3)out.data.push(...tri[i],...tri[i+1],...tri[i+2],...tri[i],...tri[i+2],...tri[i+1]);}});
+const list=[...groups.values()],file=writeGlb(list.map((x,i)=>({name:`m${i}`,positions:new Float32Array(x.data),mat:i})),list.map((x,i)=>({name:`c${i}`,pbrMetallicRoughness:{baseColorFactor:[x.color.r,x.color.g,x.color.b,1]}})));
+const plain=convert(readGlb(file),{turn:90}),L=plain.box.size[2]/2,r=convert(readGlb(file),{turn:90,length:L}),real=new T.Box3();
+g.traverse(o=>{if(o.isMesh&&!hidden.has(o))real.expandByObject(o);});
+if(process.env.DETAIL)console.log(JSON.stringify(r.report));
+assert(r.report.trianglesUtiles<=r.report.trianglesLus/2,'les faces doublées sont retirées');
+assert(Math.abs(r.box.min[1])<1e-6&&Math.abs(r.box.mid[0])<1e-6&&Math.abs(r.box.mid[2])<1e-6,'posé au sol et centré');
+assert.equal(r.wheels.length,4,'quatre roues isolées');
+for(const w of r.wheels)assert(Math.abs(w.radius-.36)<.02,`rayon ${w.radius}`);
+assert(r.wheels.filter(w=>w.mid[2]>0).length===2&&r.wheels.filter(w=>w.mid[0]>0).length===2,'deux essieux, deux côtés');
+const known=[...g.userData.beacons].map(o=>new T.Box3().setFromObject(o).getCenter(new T.Vector3())),shift=real.getCenter(new T.Vector3());
+for(const p of known)assert(r.lamps.some(l=>Math.min(Math.abs(l.mid[0]-(p.x-shift.x)),Math.abs(l.mid[0]+(p.x-shift.x)))<.12&&Math.abs(l.mid[2]-(p.z-shift.z))<.12),`feu bleu retrouvé en z ${p.z.toFixed(2)}`);
+assert.throws(()=>readGlb(new Uint8Array(40)),/pas un GLB/);
+console.log(`PASS import GLB : ${r.report.trianglesLus} → ${r.report.trianglesUtiles} triangles, 4 roues et ${r.lamps.length} feux bleus isolés`);
