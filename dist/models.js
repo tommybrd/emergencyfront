@@ -3,6 +3,7 @@ import {equipmentLocker} from './equipment-maneuvers.js';
 import {installVehicleLivery} from './vehicle-livery.js';
 import {applyPersonInsignia} from './crew-insignia.js';
 import {installRollingWheels} from './wheel-motion.js';
+import {importedVehicle,modelReady,mountImportedPlate} from './vehicle-models.js';
 import {registerWalker} from './walk-animation.js';
 import * as T from 'three';
 import {DEFAULT_PROFILE} from './player-profile.js';
@@ -37,7 +38,7 @@ export function vehicle(parent,kind='FPT',color='#bd292b',options={}){
  // Renault Scénic en service : voiture du SMUR, VL du chef de groupe au choix, VL CODIS.
  const scenic=options.scenic||(kind==='SAMU'&&!options.medicalAmbulance?'SAMU':kind==='VLCG'&&options.commandVehicle==='scenic'?'VLCG':null);
  if(scenic)return scenicVehicle(parent,kind,scenic,options);
- const g=options.policeCar?scenicModel(parent,color,options):kind==='VTU'&&!options.legacyVan?masterModel(parent,color):kind==='VLCG'&&options.commandVehicle==='duster'?dusterModel(parent):kind==='SAMU'&&options.medicalAmbulance?cellAmbulance(parent,{...options,smur:true}):['PC','VPCE'].includes(kind)?supportTruck(parent,kind,color):(['VLI','SAMU'].includes(kind)||kind==='VLCG'&&color==='#bd292b'&&!options.serviceCar)?pickupModel(parent,kind):kind==='VSAV'?(options.firstAid?truckModel(parent,'PS',color,options):cellAmbulance(parent,options)):['PS','FPT','CCF','EPA','CCGC','VSR','PC','VPCE'].includes(kind)?truckModel(parent,kind,color,options):vanModel(parent,kind,color,options);if(options.signalFront||options.signalRear||options.signalStyle==='round')configureBlueZones(g,kind,options);if(options.signalAmber&&options.signalAmber!=='standard')configureAmber(g,kind,options.signalAmber);if(!options.serviceCar&&kind!=='SAMU'&&(color==='#bd292b'||kind==='VSAV'))stationIdentity(g,kind);if(options.localVolunteer){g.userData.station='CIS Sud';g.traverse(o=>{if(o.userData.signText?.includes('CIS CENTRE')){o.material.map.dispose();o.userData.signText=o.userData.signText.replaceAll('CIS CENTRE','CIS SUD');o.material.map=textTexture(o.userData.signText,o.userData.signStyle);o.material.needsUpdate=true;}if(o.name.includes('CIS Centre'))o.name=o.name.replaceAll('CIS Centre','CIS Sud');});}if(color==='#bd292b'||['VSAV','SAMU','POLICE'].includes(kind)||options.policeCar)installRegistration(g,options.policeCar?'POLICE':kind,options);if(g.userData.platePositions)g.userData.registrationPlates?.forEach((h,i)=>h.position.set(...g.userData.platePositions[i]));if(!options.serviceCar&&kind!=='SAMU'&&(color==='#bd292b'||kind==='VSAV'))installVehicleLivery(g,options.livery);installRollingWheels(g);batchVehicle(g);return g;
+ const g=options.policeCar?scenicModel(parent,color,options):kind==='VTU'&&!options.legacyVan?masterModel(parent,color):kind==='VLCG'&&options.commandVehicle==='duster'?dusterModel(parent):kind==='SAMU'&&options.medicalAmbulance?cellAmbulance(parent,{...options,smur:true}):['PC','VPCE'].includes(kind)?supportTruck(parent,kind,color):(['VLI','SAMU'].includes(kind)||kind==='VLCG'&&color==='#bd292b'&&!options.serviceCar)?pickupModel(parent,kind):kind==='VSAV'?(options.firstAid?truckModel(parent,'PS',color,options):modelReady(options.model3d)?importedVehicle(parent,options.model3d):cellAmbulance(parent,options)):['PS','FPT','CCF','EPA','CCGC','VSR','PC','VPCE'].includes(kind)?truckModel(parent,kind,color,options):vanModel(parent,kind,color,options);if(options.signalFront||options.signalRear||options.signalStyle==='round')configureBlueZones(g,kind,options);if(options.signalAmber&&options.signalAmber!=='standard')configureAmber(g,kind,options.signalAmber);if(!options.serviceCar&&kind!=='SAMU'&&(color==='#bd292b'||kind==='VSAV'))stationIdentity(g,kind);if(options.localVolunteer){g.userData.station='CIS Sud';g.traverse(o=>{if(o.userData.signText?.includes('CIS CENTRE')){o.material.map.dispose();o.userData.signText=o.userData.signText.replaceAll('CIS CENTRE','CIS SUD');o.material.map=textTexture(o.userData.signText,o.userData.signStyle);o.material.needsUpdate=true;}if(o.name.includes('CIS Centre'))o.name=o.name.replaceAll('CIS Centre','CIS Sud');});}if(color==='#bd292b'||['VSAV','SAMU','POLICE'].includes(kind)||options.policeCar)installRegistration(g,options.policeCar?'POLICE':kind,options);if(g.userData.platePositions)g.userData.registrationPlates?.forEach((h,i)=>h.position.set(...g.userData.platePositions[i]));if(g.userData.model3d)mountImportedPlate(g);if(!options.serviceCar&&kind!=='SAMU'&&(color==='#bd292b'||kind==='VSAV'))installVehicleLivery(g,options.livery);installRollingWheels(g);batchVehicle(g);return g;
 }
 function scenicVehicle(parent,kind,key,options){
  const g=scenicModel(parent,SCENIC_SKINS[key].color,{signal:'bar'});g.userData.kind=kind;g.name=`Renault Scénic · ${SCENIC_SKINS[key].mark}`;
@@ -50,6 +51,7 @@ export function configureBlueZones(g,kind,options){
  const old=g.userData.blueLayout||(g.userData.blueLayout=(g.userData.beacons||[]).map(p=>({position:p.position.clone(),geometry:p.geometry}))),length=g.userData.length,front=old.filter(p=>p.position.z>=0),rear=old.filter(p=>p.position.z<0);
  const build=(zone,lamps)=>{
   const choice=options['signal'+zone]||options.signalStyle||'standard',technology=['FPT','EPA'].includes(kind)&&zone==='Rear'&&choice!=='none'&&!choice.startsWith('round')?'round-single':kind==='CCF'&&choice!=='none'&&!choice.startsWith('round')?'round':choice;if(technology==='none')return [];
+  const native=g.userData.nativeBlue?.[zone];if(native&&technology==='standard'){g.add(...native.parts);return native.lamps;}
   const defaults=technology==='standard';if(defaults&&!lamps.length)return [];
   const round=technology.startsWith('round')||defaults&&lamps.length&&lamps.every(p=>p.geometry.type==='CylinderGeometry');
   let y=lamps.length?Math.max(...lamps.map(p=>p.position.y)):(old.length?Math.max(...old.map(p=>p.position.y)):2.8);
@@ -65,6 +67,7 @@ export function configureBlueZones(g,kind,options){
   else if(g.userData.bodyStyle==='dacia-duster'){mount=1.85;z=zone==='Front'?.21:-1.25;}
   else if(kind==='VLCG'){mount=2.205;z=zone==='Front'?.1:-1.45;}
   if(kind==='FPT'&&zone==='Rear'){mount=3.19;z=-length/2+.08;}if(kind==='EPA'&&zone==='Rear'){mount=2.12;z=-length/2+.1;}
+  if(g.userData.blueMounts){mount=g.userData.blueMounts[zone].y;z=g.userData.blueMounts[zone].z;}
   if(mount!==null)y=mount+(slim?(round?.115:.07):round?.155:.11);
   const rig=new T.Group();rig.name='Gyrophares '+(zone==='Front'?'avant':'arrière');g.add(rig);const lights=[];
   const material=()=>new T.MeshStandardMaterial({color:'#1856bd',emissive:'#0754ff',emissiveIntensity:0,roughness:.2});
@@ -83,13 +86,14 @@ function stationIdentity(g,kind){
  if(g.userData.medicalAmbulance)kind='VSAV';else if(g.userData.firstAid)kind='PS';
  const heavy=['PS','FPT','CCF','EPA','CCGC','VSR','PC','VPCE'].includes(kind),raise=kind==='CCF'?.38:0;
  const master=g.userData.bodyStyle==='renault-master';const x=master?1.035:heavy?1.305:kind==='VSAV'?1.135:g.userData.bodyStyle==='service-car'?.99:['VLI','VLCG'].includes(kind)&&g.userData.bodyStyle!=='hilux-pickup'?.98:1.09,y=master?1.12:heavy?1.54+raise:kind==='VSAV'?1.15:.98,z=master?1.42:heavy?(['PS','CCF','FPT','VSR'].includes(kind)?g.userData.length/2-2.15:g.userData.length/2-.65):kind==='VSAV'?1.05:.48;
+ const spot=g.userData.identityAt;
  for(const side of[-1,1]){
-  const badge=new T.Group();badge.name='Écusson CIS Centre';badge.userData.liveryDecal=true;badge.position.set(side*x,y,z);badge.rotation.y=side*Math.PI/2;g.add(badge);
+  const badge=new T.Group();badge.name='Écusson CIS Centre';badge.userData.liveryDecal=true;badge.position.set(side*(spot?.x??x),spot?.y??y,spot?.z??z);badge.rotation.y=side*Math.PI/2;g.add(badge);
   panel(badge,[[-.16,.2,0],[.16,.2,0],[.15,-.09,0],[0,-.22,0],[-.15,-.09,0]],'#edcc75');
   panel(badge,[[-.135,.17,.004],[.135,.17,.004],[.127,-.075,.004],[0,-.19,.004],[-.127,-.075,.004]],'#203e50');
   panel(badge,[[-.11,-.03,.008],[-.035,.055,.008],[.02,-.005,.008],[.075,.09,.008],[.11,-.03,.008]],'#d4dddb');
   panel(badge,[[0,-.13,.012],[.06,-.05,.012],[.025,.045,.012],[-.015,-.01,.012],[-.05,-.065,.012]],'#e45038');
-  const name=sign(g,'CIS CENTRE',heavy?.95:.73,.12,side*(x+.006),y-.34,z,null,'#fff0d0');name.rotation.y=side*Math.PI/2;name.name='Inscription CIS Centre';
+  const name=sign(g,'CIS CENTRE',heavy?.95:.73,.12,side*((spot?.x??x)+.006),spot?.nameY??y-.34,spot?.z??z,null,'#fff0d0');name.rotation.y=side*Math.PI/2;name.name='Inscription CIS Centre';
  }
  g.userData.station='CIS Centre';
 }
@@ -493,7 +497,7 @@ function premierSecoursBody(g,front,back,bodyFront,color){
  g.userData.rearSurfaceZ=back-.04;g.userData.penetrationY=1.84;g.userData.penetrationOffset=.055;
 }
 // Intérieur de cellule sanitaire, vu par les portes arrière ouvertes (caisse creusée).
-function ambulanceInterior(g,{x0,x1,y0,y1,back,depth}){
+export function ambulanceInterior(g,{x0,x1,y0,y1,back,depth}){
  const group=new T.Group();group.name='Intérieur cellule sanitaire';g.add(group);
  const w=x1-x0,h=y1-y0,cx=(x0+x1)/2,cy=(y0+y1)/2,zb=back+depth,zc=back+depth/2,wall='#ffffff',metal='#b9c1bc';
  box(group,w,.035,depth,'#59666a',cx,y0+.018,zc).name='Plancher antidérapant';
@@ -661,7 +665,7 @@ export function dressCaptain(g,profile=DEFAULT_PROFILE){
 
 export function addPenetrationLights(model){if(model.userData.playerVehicle==='car'||model.userData.penetrationLights?.length)return;const truck=model.userData.firstAid||['FPT','VSR','CCF','EPA','CCGC','PC','VPCE'].includes(model.userData.kind),front=model.userData.length/2,y=model.userData.penetrationY??(truck?(model.userData.kind==='CCF'?2.06:1.68):1.17),base=model.userData.penetrationOffset??(truck?.12:.052);const px=model.userData.penetrationX??.55;model.userData.penetrationLights=[-1,1].map(side=>{box(model,.28,.14,.04,'#20282b',side*px,y,front+base);return box(model,.21,.09,.035,new T.MeshStandardMaterial({color:'#1856bd',emissive:'#0754ff',emissiveIntensity:.03,roughness:.23}),side*px,y,front+base+.02);});}
 
-export function addAmbulanceDoors(model){if(model.userData.kind!=='VSAV'&&!model.userData.medicalAmbulance)return;if(model.userData.firstAid){premierSecoursDoors(model);return;}const smur=model.userData.medicalAmbulance,back=-model.userData.length/2;box(model,2.05,.42,.025,'#14222a',0,1.04,back-.11);box(model,1.95,.08,.35,'#aeb9ba',0,.8,back-.22);model.userData.rearDoors=[-1,1].map(side=>{const pivot=new T.Group();pivot.position.set(side*1.04,1.7,back-.16);model.add(pivot);const x=-side*.515;box(pivot,1.02,1.78,.075,smur?'#efee25':'#d32628',x,0,0);box(pivot,.96,1.70,.025,'#edf0eb',x,0,.052).name='Garniture intérieure blanche';box(pivot,.16,.055,.04,'#72817d',x,-.18,.075);box(pivot,.78,.52,.035,'#263e48',x,.48,-.055);box(pivot,.92,.05,.025,smur?'#154c9e':'#eaf21d',x,.86,-.05);for(let i=0;i<3;i++){const stripe=box(pivot,.15,.68,.03,smur?'#154c9e':'#eaf21d',x-.29+i*.29,-.36,-.06);reflectiveBands(stripe,x-.495,x+.495,-.87,.87,-side,Array.from({length:9},(_,n)=>n-4).filter(n=>(n+4)%3===i).map(n=>n*.43-1.04),.215,-.041);stripe.name='Chevron réfléchissant porte';}box(pivot,.07,.22,.045,'#20282b',-side*.91,-.08,-.08);for(const y of[-.55,.55])box(pivot,.1,.2,.12,'#b7c0c0',0,y,-.02);if(smur){const mark=sign(pivot,side===-1?'SAMU 41':'SMUR 2',.88,.21,x,.12,-.075,null,'#154c9e');mark.rotation.y=Math.PI;}else{pivot.userData.kind='VSAV';installVehicleLivery(pivot,model.userData.livery);}return{pivot,side};});}
+export function addAmbulanceDoors(model){if(model.userData.kind!=='VSAV'&&!model.userData.medicalAmbulance||model.userData.model3d)return;if(model.userData.firstAid){premierSecoursDoors(model);return;}const smur=model.userData.medicalAmbulance,back=-model.userData.length/2;box(model,2.05,.42,.025,'#14222a',0,1.04,back-.11);box(model,1.95,.08,.35,'#aeb9ba',0,.8,back-.22);model.userData.rearDoors=[-1,1].map(side=>{const pivot=new T.Group();pivot.position.set(side*1.04,1.7,back-.16);model.add(pivot);const x=-side*.515;box(pivot,1.02,1.78,.075,smur?'#efee25':'#d32628',x,0,0);box(pivot,.96,1.70,.025,'#edf0eb',x,0,.052).name='Garniture intérieure blanche';box(pivot,.16,.055,.04,'#72817d',x,-.18,.075);box(pivot,.78,.52,.035,'#263e48',x,.48,-.055);box(pivot,.92,.05,.025,smur?'#154c9e':'#eaf21d',x,.86,-.05);for(let i=0;i<3;i++){const stripe=box(pivot,.15,.68,.03,smur?'#154c9e':'#eaf21d',x-.29+i*.29,-.36,-.06);reflectiveBands(stripe,x-.495,x+.495,-.87,.87,-side,Array.from({length:9},(_,n)=>n-4).filter(n=>(n+4)%3===i).map(n=>n*.43-1.04),.215,-.041);stripe.name='Chevron réfléchissant porte';}box(pivot,.07,.22,.045,'#20282b',-side*.91,-.08,-.08);for(const y of[-.55,.55])box(pivot,.1,.2,.12,'#b7c0c0',0,y,-.02);if(smur){const mark=sign(pivot,side===-1?'SAMU 41':'SMUR 2',.88,.21,x,.12,-.075,null,'#154c9e');mark.rotation.y=Math.PI;}else{pivot.userData.kind='VSAV';installVehicleLivery(pivot,model.userData.livery);}return{pivot,side};});}
 
 function supportTruck(parent,kind,color){
  const g=new T.Group();parent.add(g);g.name=kind==='PC'?'Poste de commandement':'Porteur avec berce alimentation';
@@ -719,7 +723,7 @@ export function configureAmber(g,kind,technology){
   technology='wide';
  }
  if(technology.startsWith('round')){
-  const top=g.userData.bodyStyle==='renault-scenic'?1.7:g.userData.bodyStyle==='dacia-duster'?1.78:g.userData.playerVehicle==='car'||kind==='POLICE'?1.57:['VLI','SAMU'].includes(kind)?2.085:kind==='VLCG'?2.10:kind==='EPA'?2.12:kind==='CCF'?3.4:['PS','PC','VPCE','FPT','VSR'].includes(kind)?kind==='VPCE'?2.84:3.35:kind==='VSAV'?3.08:2.82;
+  const top=g.userData.amberTop??(g.userData.bodyStyle==='renault-scenic'?1.7:g.userData.bodyStyle==='dacia-duster'?1.78:g.userData.playerVehicle==='car'||kind==='POLICE'?1.57:['VLI','SAMU'].includes(kind)?2.085:kind==='VLCG'?2.10:kind==='EPA'?2.12:kind==='CCF'?3.4:['PS','PC','VPCE','FPT','VSR'].includes(kind)?kind==='VPCE'?2.84:3.35:kind==='VSAV'?3.08:2.82);
   for(const x of technology==='round-single'?[0]:[-.85,.85]){cylinder(g,.17,.18,.045,'#273238',x,top,g.userData.playerVehicle==='car'||kind==='POLICE'?-.7:z+.48,14);lamps.push(cylinder(g,.145,.16,.19,material(),x,top+.12,g.userData.playerVehicle==='car'||kind==='POLICE'?-.7:z+.48,16));}
  }else if(kind==='VSAV'){const width=technology==='short'?.8:1.3;box(g,width,.085,.03,'#273238',0,y,z+.055);for(let i=0;i<8;i++)lamps.push(box(g,width/8-.027,.055,.04,material(),-width/2+width*(i+.5)/8,y,z+.035));}
  else{const width=technology==='short'?1.05:2.05;box(g,width,.21,.13,'#273238',0,y,z);for(let i=0;i<8;i++)lamps.push(box(g,width/8-.027,.12,.05,material(),-width/2+width*(i+.5)/8,y,z-.08));}

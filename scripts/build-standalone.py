@@ -4,7 +4,7 @@ import base64
 import json
 import re
 
-IMPORT = re.compile(r'''/\*[\s\S]*?\*/|//[^\n]*|(?P<prefix>\b(?:from|import)\s*)(?P<quote>['"])(?P<specifier>[^'"\n]+)(?P=quote)''')
+IMPORT = re.compile(r'''/\*[\s\S]*?\*/|//[^\n]*|(?P<prefix>\b(?:from\s*|import\s*\(\s*|import\s*))(?P<quote>['"])(?P<specifier>[^'"\n]+)(?P=quote)''')
 
 
 def build(root):

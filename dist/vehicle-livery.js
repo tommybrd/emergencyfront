@@ -10,7 +10,7 @@ export function installVehicleLivery(model,skin='service'){
  const parts=[];
  model.traverse(o=>{
   const decal=o.userData.liveryDecal&&o.name!=='Plaque de flotte';
-  const repaint=o.isMesh&&!o.material?.map&&paint.has(o.material?.color?.getHexString())&&!o.material?.emissive?.getHex()&&o.geometry?.type!=='CylinderGeometry';
+  const repaint=o.userData.marking||o.isMesh&&!o.material?.map&&paint.has(o.material?.color?.getHexString())&&!o.material?.emissive?.getHex()&&o.geometry?.type!=='CylinderGeometry';
   if(decal||repaint)parts.push({object:o,visible:o.visible,material:o.material,decal:!!decal});
  });
  model.userData.liveryParts=parts;model.userData.plainLiveryMaterial=redMaterials.get(red);

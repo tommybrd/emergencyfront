@@ -4,7 +4,7 @@ Mise à jour : 19 octobre 2026. Cette liste remplace les anciennes listes histor
 
 ## Décisions à conserver
 
-- VSAV cellule unique ; variantes Renault fourgon et MAN retirées du choix et anciennes configurations converties.
+- VSAV cellule par défaut ; depuis la v265, modèles 3D convertis au choix par engin (« Composer les CIS »), à la demande du joueur.
 - VSAV cellule, VLCG et famille CCF : références graphiques validées. Voir [les bases graphiques](VEHICLE-BASELINES.md).
 - Personnaliser surtout la décoration, le thème, les gyrophares et les accessoires ; conserver les silhouettes validées.
 - Une intervention bloquée doit pouvoir être abandonnée simplement, sans immobiliser la garde ni créer une fausse réussite.
@@ -893,3 +893,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Escorte SMUR ou VLI : le convoi franchit ensemble carrefours et passage caserne ; voiture de tête coincée plus de 12 s, l’ambulance passe devant. Plus de téléportation à l’hôpital (défaut présent en v263).
 - Tablette SMUR : « Victime pas encore accessible » quand les pompiers doivent d’abord la dégager.
 - Tests : agres-posts (nouveau), player-roles, smur-post, police-post, nursing-integration, smur-ambulance, player-profile.
+
+## Modèle 3D au choix par véhicule, VSAV Renault Master v265 — 26 décembre 2026
+
+- « Composer les CIS » propose un champ « Modèle du véhicule » pour chaque engin qui a plusieurs modèles. Le VSAV en a deux : la cellule Valmont (par défaut) et le Renault Master fourgon tôlé.
+- Le choix est propre à chaque place, enregistré avec la composition et dans la sauvegarde de garde ; un engin sorti change à son retour en remise.
+- Master : portes arrière articulées, intérieur et brancard, plaques, feux de calandre, rampe orange, livrée et gyrophares réglables.
+- Fabrication : `tools/vehicules/exporter.mjs` et une recette par véhicule. Le fichier d'origine n'est jamais publié ; aucun logo de service réel n'est repris.
+- Reste : étendre aux autres engins (FPT, CCF, EPA, VSR) après l'essai du joueur.

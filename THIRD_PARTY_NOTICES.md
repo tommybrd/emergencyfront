@@ -53,6 +53,15 @@ Fichier : `dist/sirene-gendarmerie.wav`.
 - [Fiche du son et licence](https://lasonotheque.org/sirene-exterieure-gendarmerie-s0886.html)
 - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr)
 
+## VSAV Renault Master
+
+Fichier : `dist/vehicules/vsav-master.js`.
+
+D'après **Nouveaux VSAV SDMIS 69**, auteur **Kive365**, 3D Warehouse, sous **General Model License** : usage permis dans une œuvre combinée, sans redistribution du modèle seul. Géométrie allégée, recolorée, découpée et intégrée au jeu ; textures et logos d'origine non repris. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code.
+
+- [Fiche du modèle](https://3dwarehouse.sketchup.com/model/uace2868d-1c6a-4519-9f2e-91cda25287f7)
+- [Conditions de 3D Warehouse](https://3dwarehouse.sketchup.com/tos/)
+
 ## Polices
 
 La feuille de style demande Barlow Condensed, IBM Plex Mono et Inter auprès de Google Fonts. Les fichiers de polices ne sont pas redistribués dans ce dépôt. [Catalogue Google Fonts](https://fonts.google.com/).

@@ -867,3 +867,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Escorte SMUR ou VLI : le convoi franchit ensemble carrefours et passage caserne ; voiture de tête coincée plus de 12 s, l’ambulance passe devant. Plus de téléportation à l’hôpital (défaut présent en v263).
 - Tablette SMUR : « Victime pas encore accessible » quand les pompiers doivent d’abord la dégager.
 - Tests : agres-posts (nouveau), player-roles, smur-post, police-post, nursing-integration, smur-ambulance, player-profile.
+
+## Modèle 3D au choix par véhicule, VSAV Renault Master v265 — 26 décembre 2026
+
+- Demande : choisir le modèle de chaque véhicule dans les paramètres, avec le Master converti comme premier essai.
+- Vérifié dans le jeu : choix depuis Réglages › Caserne › Composer les CIS, application immédiate en remise, départ, chargement du brancard portes ouvertes, transport et retour.
+- Vérifié par test (`tests/vehicle-models.mjs`) : dimensions, roues, feux, portes, plaques, livrée, choix des gyrophares, enregistrement par place, application différée d'un engin sorti, repli sur la cellule si le modèle n'est pas chargé.
+- Affichage : 167 appels de dessin pour le Master contre 637 pour la cellule dans la même vue, avec davantage de triangles.
