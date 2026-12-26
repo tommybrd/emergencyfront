@@ -901,3 +901,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Master : portes arrière articulées, intérieur et brancard, plaques, feux de calandre, rampe orange, livrée et gyrophares réglables.
 - Fabrication : `tools/vehicules/exporter.mjs` et une recette par véhicule. Le fichier d'origine n'est jamais publié ; aucun logo de service réel n'est repris.
 - Reste : étendre aux autres engins (FPT, CCF, EPA, VSR) après l'essai du joueur.
+
+## Mode hors ligne v266 — 26 décembre 2026
+
+- La liste du mode hors ligne ne contient plus `.nojekyll`, absent du site publié : ce seul fichier faisait échouer toute la mise en cache.

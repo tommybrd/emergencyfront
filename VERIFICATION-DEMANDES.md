@@ -874,3 +874,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Vérifié dans le jeu : choix depuis Réglages › Caserne › Composer les CIS, application immédiate en remise, départ, chargement du brancard portes ouvertes, transport et retour.
 - Vérifié par test (`tests/vehicle-models.mjs`) : dimensions, roues, feux, portes, plaques, livrée, choix des gyrophares, enregistrement par place, application différée d'un engin sorti, repli sur la cellule si le modèle n'est pas chargé.
 - Affichage : 167 appels de dessin pour le Master contre 637 pour la cellule dans la même vue, avec davantage de triangles.
+
+## Mode hors ligne v266 — 26 décembre 2026
+
+- Défaut trouvé en contrôlant la v265 en ligne : `.nojekyll` répondait 404 et bloquait la mise en cache hors ligne. Retiré de la liste ; les 190 autres fichiers répondent.

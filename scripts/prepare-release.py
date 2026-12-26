@@ -12,7 +12,7 @@ def prepare(root):
     dist = root / 'dist'
     if not (dist / 'index.html').is_file() or not (root / 'THIRD_PARTY_NOTICES.md').is_file():
         raise ValueError('Racine du dépôt public Valmont introuvable.')
-    assets = sorted(p for p in dist.rglob('*') if p.is_file() and p.name != 'sw.js')
+    assets = sorted(p for p in dist.rglob('*') if p.is_file() and p.name != 'sw.js' and not p.name.startswith('.'))  # GitHub Pages ne publie pas les fichiers cachés
     digest = hashlib.sha256()
     for path in assets:
         digest.update(path.relative_to(root).as_posix().encode())
