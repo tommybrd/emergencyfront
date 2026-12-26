@@ -56,12 +56,12 @@ export function importedVehicle(parent,id){
   const joint=box(pivot,.012,1.76,.2,'#14191c',-side*(hinge-.006),0,.012);joint.name='Joint central';joint.rotation.x=.073;
   return{pivot,side};
  });
- const rearAmber=Array.from({length:8},(_,i)=>{const lamp=box(g,.13,.032,.03,new T.MeshStandardMaterial({color:'#dc971f',emissive:'#ffa415',emissiveIntensity:.03,roughness:.23}),-.539+i*.154,2.4,-2.72);lamp.userData.amberPart=true;return lamp;});
  for(const o of g.children)o.position.y+=LIFT;
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.9,.8);const ring=new T.Mesh(new T.RingGeometry(4,4.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
  g.userData={kind:'VSAV',bodyStyle:'renault-master-vsav',model3d:id,modelOrigin:'kive365-3dwarehouse',length,wheels,rollingWheels:true,headlights,beacons:[...frontBlue,...rearBlue],frontBlue,rearBlue,blueParts:[...frontBlue,...rearBlue,...bases],
   nativeBlue:{Front:{lamps:frontBlue,parts:[...frontBlue,bases[0]]},Rear:{lamps:rearBlue,parts:[...rearBlue,bases[1]]}},blueMounts:{Front:{y:2.46+LIFT,z:.75},Rear:{y:2.45+LIFT,z:-2.4}},
-  rearAmber,amberMountY:2.4+LIFT,amberTop:2.46+LIFT,rearSurfaceZ:-2.665,rearDoors,identityAt:{x:1.108,y:1.05+LIFT,z:1.24,nameY:.768+LIFT},penetrationY:.94+LIFT,penetrationX:.42,penetrationOffset:-.105,
+  // Fidèle au modèle : aucun feu absent de l'original ; la rampe orange reste possible par « Composer les CIS ».
+  rearAmber:[],amberMountY:2.4+LIFT,amberTop:2.46+LIFT,rearSurfaceZ:-2.665,rearDoors,identityAt:{x:1.108,y:1.05+LIFT,z:1.24,nameY:.768+LIFT},penetrationLights:[],noPenetrationLights:true,
   platePositions:[[0,.42+LIFT,front+.02],[.44,.83+LIFT,-2.835]],light,ring};
  return g;
 }

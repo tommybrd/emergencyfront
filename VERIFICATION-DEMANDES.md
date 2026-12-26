@@ -878,3 +878,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Mode hors ligne v266 — 26 décembre 2026
 
 - Défaut trouvé en contrôlant la v265 en ligne : `.nojekyll` répondait 404 et bloquait la mise en cache hors ligne. Retiré de la liste ; les 190 autres fichiers répondent.
+
+## Master sans feux de calandre v267 — 26 décembre 2026
+
+- Demande : ne pas ajouter au Master de feux absents du modèle d'origine. Vérifié par `tests/vehicle-models.mjs` et sur l'image du véhicule.
