@@ -882,3 +882,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Master sans feux de calandre v267 — 26 décembre 2026
 
 - Demande : ne pas ajouter au Master de feux absents du modèle d'origine. Vérifié par `tests/vehicle-models.mjs` et sur l'image du véhicule.
+
+## VSAV Renault Master cellule et intérieur détaillé v268 — 26 décembre 2026
+
+- Demande : convertir le « VSAV SDIS 78 » et l'« interieur vsav » envoyés par le joueur.
+- Vérifié dans le jeu : départ, chargement portes ouvertes sans brancard en double, hôpital, retour en remise.
+- Vérifié par test (`tests/vehicle-models.mjs`) : roues, 16 modules de rampe, feux de calandre, portes, intérieur masqué portes fermées, plaques, livrée.

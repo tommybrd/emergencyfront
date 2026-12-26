@@ -909,3 +909,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Master sans feux de calandre v267 — 26 décembre 2026
 
 - Feux bleus de calandre et rampe orange arrière retirés : un modèle converti garde les gyrophares de son original (deux à l'avant, rampe arrière). La rampe orange reste possible par le réglage « Signalisation orange arrière ». Règle à suivre pour les prochains engins.
+
+## VSAV Renault Master cellule et intérieur détaillé v268 — 26 décembre 2026
+
+- Troisième choix de « Modèle du véhicule » pour le VSAV : Renault Master cellule. Rampes avant et arrière et feux de calandre du modèle d'origine ; portes arrière articulées, warnings sur les feux réels, livrée « Rouge uni » et choix des gyrophares.
+- Intérieur sanitaire détaillé (brancard, siège, tiroirs, sacs) : dessiné seulement portes ouvertes ; le brancard de la cellule disparaît quand l'équipage l'a sorti.
+- Le nom et la plaque du service d'origine ne sont pas repris ; pictogramme 18 / 112 redessiné.
+- Fiches de montage par modèle dans `dist/vehicle-models.js` (`SPECS`) pour ajouter les prochains engins.

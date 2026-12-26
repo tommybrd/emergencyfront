@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {person,box} from './models.js';
+import {showInterior} from './vehicle-models.js';
 import {placeStretcherBearer,stretcherGrip,stretcherEnd,turnToward} from './stretcher-crew.js';
 export const HOSPITAL_DOORS=[-135,-131,-121,-111];
 const clamp=x=>Math.max(0,Math.min(1,x)),up=new T.Vector3(0,1,0);
@@ -15,7 +16,7 @@ export function updateReception(e,stretcher,team,minute){
  const unloading=clamp((p-.2)/.22),handover=clamp((p-.55)/.35);
  stretcher.position.copy(p<.42?inside.clone().lerp(rear,unloading):rear.clone().lerp(door,handover));stretcher.position.y=.1;
  stretcher.rotation.y=turnToward(e.model.rotation.y,Math.atan2(door.x-rear.x,door.z-rear.z),clamp((p-.42)/.13));stretcher.visible=p>=.2&&p<.92;
- e.model.userData.rearDoors?.forEach(({pivot,side})=>pivot.rotation.y=-side*1.75*Math.min(clamp(p/.16),clamp((.78-p)/.16)));
+ const opening=Math.min(clamp(p/.16),clamp((.78-p)/.16));e.model.userData.rearDoors?.forEach(({pivot,side})=>pivot.rotation.y=-side*1.75*opening);showInterior(e.model,opening,p>=.2);
  r.stage=p<.2?'approach':p<.42?'unloading':p<.55?'handover':p<.92?'receiving':'complete';
  const toward=door.clone().sub(rear).setY(0).normalize(),side=new T.Vector3(toward.z,0,-toward.x);
  const standby=(i,extra=0)=>rear.clone().addScaledVector(toward,-2.4-extra).addScaledVector(side,i===0?-1.85:1.85).setY(0);

@@ -24,12 +24,13 @@ export function pack(parts,colorOf){
 }
 export function build(model,recipe){
  const r=convert(model,recipe.convert),mat=t=>r.mat(t.mat);
- const light=(list,locked=()=>false)=>{const by=new Map();for(const t of list){const g=t.node.split('/')[2]||'';if(!by.has(g))by.set(g,[]);by.get(g).push(t);}return [...by].flatMap(([g,l])=>simplify(l,recipe.limit(g),locked));};
- let body=recipe.cut(light(r.body.filter(t=>!recipe.drop(t,mat(t))),t=>mat(t).image!==null||recipe.locked(t,mat(t))));
+ const light=(list,locked=()=>false)=>{const by=new Map();for(const t of list){const g=recipe.group?recipe.group(t):t.node.split('/')[2]||'';if(!by.has(g))by.set(g,[]);by.get(g).push(t);}return [...by].flatMap(([g,l])=>simplify(l,recipe.limit(g),locked));};
+ const move=t=>{const d=recipe.shift?.(t,mat(t));return d?{...t,p:t.p.map((v,i)=>v+d[i%3])}:t;},tag=recipe.tag||(t=>t);
+ const body=recipe.cut(light(r.body.filter(t=>!recipe.drop(t,mat(t))),t=>mat(t).image!==null&&!recipe.flat||recipe.locked(t,mat(t))).map(t=>tag(move(t),mat(t))));
  const parts=new Map();for(const t of body){const k=recipe.part(t,mat(t));if(!parts.has(k))parts.set(k,[]);parts.get(k).push(t);}
  r.wheels.forEach((w,i)=>parts.set('roue'+i,light(w.tris)));
  for(const [name,list]of recipe.lamps(r.lamps))parts.set(name,light(list));
- const data=pack(parts,t=>recipe.color(mat(t))||hex(mat(t).color));
+ const data=pack(parts,t=>t.paint||recipe.color(mat(t))||hex(mat(t).color));
  return {id:recipe.id,size:r.box.size.map(v=>+v.toFixed(3)),wheels:r.wheels.map(w=>[...w.mid,w.radius].map(v=>+v.toFixed(4))),...data};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

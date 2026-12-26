@@ -62,6 +62,16 @@ D'après **Nouveaux VSAV SDMIS 69**, auteur **Kive365**, 3D Warehouse, sous **Ge
 - [Fiche du modèle](https://3dwarehouse.sketchup.com/model/uace2868d-1c6a-4519-9f2e-91cda25287f7)
 - [Conditions de 3D Warehouse](https://3dwarehouse.sketchup.com/tos/)
 
+## VSAV Renault Master cellule et intérieur
+
+Fichiers : `dist/vehicules/vsav-sdis78.js`, `dist/vehicules/interieur-vsav.js`.
+
+D'après **VSAV SDIS 78**, auteur **Joachim**, et **interieur vsav**, auteur **steve le skieur**, 3D Warehouse, sous **General Model License** : usage permis dans une œuvre combinée, sans redistribution des modèles seuls. Géométrie allégée, recolorée, découpée et intégrée au jeu ; textures, marques, plaque et nom de service d'origine non repris. Les fichiers téléchargés ne sont pas dans ce dépôt. Ces modèles ne sont pas couverts par la licence du code.
+
+- [Fiche du véhicule](https://3dwarehouse.sketchup.com/model/6bb54ea033a8c23827844c67522140e6/VSAV-SDIS-78)
+- [Fiche de l'intérieur](https://3dwarehouse.sketchup.com/model/b7a3a9c4-b452-4b8b-82b6-516f66f7e436/interieur-vsav)
+- [Conditions de 3D Warehouse](https://3dwarehouse.sketchup.com/tos/)
+
 ## Polices
 
 La feuille de style demande Barlow Condensed, IBM Plex Mono et Inter auprès de Google Fonts. Les fichiers de polices ne sont pas redistribués dans ce dépôt. [Catalogue Google Fonts](https://fonts.google.com/).

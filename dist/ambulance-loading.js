@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {updateReception} from './hospital-reception.js';
+import {showInterior} from './vehicle-models.js';
 import {placeStretcherBearer,stretcherGrip,stretcherEnd,turnToward,stretcherApproach} from './stretcher-crew.js';
 const clamp=x=>Math.max(0,Math.min(1,x)),up=new T.Vector3(0,1,0);
 export function updateLoading(e,stretcher,team,origin,minute=0){
@@ -8,7 +9,7 @@ export function updateLoading(e,stretcher,team,origin,minute=0){
  const loading=e.status==='scene'&&e.patientAssigned&&e.patientTransportRequired!==false;
  const p=e.patientProgress||0;
  const opening=loading?Math.min(clamp((p-.64)/.1),clamp((1-p)/.06)):0;
- e.model.userData.rearDoors?.forEach(({pivot,side})=>pivot.rotation.y=-side*1.75*opening);
+ e.model.userData.rearDoors?.forEach(({pivot,side})=>pivot.rotation.y=-side*1.75*opening);showInterior(e.model,opening,p<.94);
  if(!loading||p<=.5){team.forEach(person=>stretcherGrip(person,false));return;}
  const back=-e.model.userData.length/2,point=z=>new T.Vector3(0,0,z).applyAxisAngle(up,e.model.rotation.y).add(e.model.position),rear=point(back-2),inside=point(back+1);
  const boarding=clamp((p-.82)/.12),walk=stretcherApproach(e.model,origin,clamp((p-.5)/.28));stretcher.position.copy(p<.82?walk.position:rear.clone().lerp(inside,boarding));stretcher.position.y=.1+boarding*.24;

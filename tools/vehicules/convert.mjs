@@ -15,7 +15,7 @@ const hsl=([r,g,b])=>{const a=Math.max(r,g,b),i=Math.min(r,g,b),d=a-i,l=(a+i)/2,
 const srgb=c=>c.map(v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055);
 export const materialInfo=(json,i)=>{const m=json.materials?.[i]||{},p=m.pbrMetallicRoughness||{},c=p.baseColorFactor||[1,1,1,1],tex=p.baseColorTexture?.index;return {name:m.name||`matière ${i}`,color:m.srgb?c.slice(0,3):srgb(c.slice(0,3)),alpha:c[3]??1,image:tex===undefined?null:json.textures[tex].source};};
 const isBlue=m=>{const [h,s]=hsl(m.color);return m.image===null&&h>=195&&h<=255&&s>=.45;};
-// options : length (longueur réelle), turn (0, 90, 180, 270° autour de la verticale), drop(piece,index)
+// options : lamps:false (la recette isole elle-même les feux), length (longueur réelle), turn (0, 90, 180, 270° autour de la verticale), drop(piece,index)
 export function convert(glb,options={}){
  const {list,skipped}=glb.list?glb:triangles(glb),raw=list.length;let tris=dedupe(list);const mats=(glb.json.materials||[]).map((_,i)=>materialInfo(glb.json,i)),mat=i=>mats[i]||{name:'sans matière',color:[.8,.8,.8],alpha:1,image:null};
  let b=box(tris);const turn=options.turn??(b.size[0]>b.size[2]?90:0),a=turn*Math.PI/180,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));
@@ -31,6 +31,7 @@ export function convert(glb,options={}){
  for(const p of all){
   const w=wheels.find(w=>Math.hypot(p.mid[1]-w.mid[1],p.mid[2]-w.mid[2])<w.radius*.95&&p.size[1]<=w.radius*2.04&&p.size[2]<=w.radius*2.04&&Math.abs(p.mid[0]-w.mid[0])<w.width);
   if(w){w.tris.push(...p.tris);continue;}
+  if(options.lamps===false){body.push(...p.tris);continue;}
   const blue=p.tris.filter(t=>isBlue(mat(t.mat)));
   if(blue.length>p.tris.length*.5&&p.size[0]<2.1&&p.size[1]<.6&&p.size[2]<.8&&p.mid[1]>b.size[1]*.25){lamps.push({mid:p.mid,size:p.size,tris:p.tris,zone:p.mid[1]<b.size[1]*.6?'pénétration':p.mid[2]>0?'avant':'arrière'});continue;}
   // Rampe de toit : seuls les éléments bleus s'allument, le support reste sur la caisse.

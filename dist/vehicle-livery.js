@@ -5,7 +5,7 @@ export const normalizeLivery=value=>Object.hasOwn(LIVERIES,value)?value:'service
 const paint=new Set(['e7e83e','e9ed35','dfea35','e7df42','e5ed38','eaf21d','e5eb2e','b5b82f','b5ad28','dfec36']);
 const redMaterials=new Map();
 export function installVehicleLivery(model,skin='service'){
- const red=model.userData.bodyStyle==='hilux-pickup'?'#cb3030':model.userData.kind==='VSAV'?'#cf292d':'#bd292b';
+ const red=model.userData.bodyRed||(model.userData.bodyStyle==='hilux-pickup'?'#cb3030':model.userData.kind==='VSAV'?'#cf292d':'#bd292b');
  if(!redMaterials.has(red)){const m=new T.MeshStandardMaterial({color:red,roughness:.65,side:T.DoubleSide});m.userData.shared=true;redMaterials.set(red,m);}
  const parts=[];
  model.traverse(o=>{

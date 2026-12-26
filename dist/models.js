@@ -88,12 +88,12 @@ function stationIdentity(g,kind){
  const master=g.userData.bodyStyle==='renault-master';const x=master?1.035:heavy?1.305:kind==='VSAV'?1.135:g.userData.bodyStyle==='service-car'?.99:['VLI','VLCG'].includes(kind)&&g.userData.bodyStyle!=='hilux-pickup'?.98:1.09,y=master?1.12:heavy?1.54+raise:kind==='VSAV'?1.15:.98,z=master?1.42:heavy?(['PS','CCF','FPT','VSR'].includes(kind)?g.userData.length/2-2.15:g.userData.length/2-.65):kind==='VSAV'?1.05:.48;
  const spot=g.userData.identityAt;
  for(const side of[-1,1]){
-  const badge=new T.Group();badge.name='Écusson CIS Centre';badge.userData.liveryDecal=true;badge.position.set(side*(spot?.x??x),spot?.y??y,spot?.z??z);badge.rotation.y=side*Math.PI/2;g.add(badge);
+  const badge=new T.Group();badge.name='Écusson CIS Centre';badge.userData.liveryDecal=true;const at={...spot,...(side<0?spot?.left:null)};badge.position.set(side*(at.x??x),at.y??y,at.z??z);badge.rotation.y=side*Math.PI/2;g.add(badge);
   panel(badge,[[-.16,.2,0],[.16,.2,0],[.15,-.09,0],[0,-.22,0],[-.15,-.09,0]],'#edcc75');
   panel(badge,[[-.135,.17,.004],[.135,.17,.004],[.127,-.075,.004],[0,-.19,.004],[-.127,-.075,.004]],'#203e50');
   panel(badge,[[-.11,-.03,.008],[-.035,.055,.008],[.02,-.005,.008],[.075,.09,.008],[.11,-.03,.008]],'#d4dddb');
   panel(badge,[[0,-.13,.012],[.06,-.05,.012],[.025,.045,.012],[-.015,-.01,.012],[-.05,-.065,.012]],'#e45038');
-  const name=sign(g,'CIS CENTRE',heavy?.95:.73,.12,side*((spot?.x??x)+.006),spot?.nameY??y-.34,spot?.z??z,null,'#fff0d0');name.rotation.y=side*Math.PI/2;name.name='Inscription CIS Centre';
+  const name=sign(g,'CIS CENTRE',heavy?.95:.73,.12,side*((at.x??x)+.006),at.nameY??y-.34,at.z??z,null,'#fff0d0');name.rotation.y=side*Math.PI/2;if(at.nameScale)name.scale.multiplyScalar(at.nameScale);name.name='Inscription CIS Centre';
  }
  g.userData.station='CIS Centre';
 }

@@ -3,7 +3,7 @@ import './game-environment.mjs';
 import * as T from '../dist/vendor/three.module.js';
 import {fleet} from '../dist/sim.js';
 import {vehicle,addAmbulanceDoors,addPenetrationLights} from '../dist/models.js';
-import {VEHICLE_MODELS,modelChoices,normalizeModel,loadVehicleModels,modelReady,modelSettled} from '../dist/vehicle-models.js';
+import {VEHICLE_MODELS,modelChoices,normalizeModel,loadVehicleModels,modelReady,modelSettled,showInterior} from '../dist/vehicle-models.js';
 import {defaultComposition,normalizeComposition,saveComposition,loadComposition,composedFleet,CATALOG} from '../dist/station-config.js';
 import {applyStationComposition} from '../dist/station-live.js';
 import {installBlueLedEffects,updateBlueLedEffects,installAmberEffects} from '../dist/rotary-beacons.js';
@@ -30,6 +30,16 @@ const markings=[];g.traverse(o=>{if(o.userData.marking)markings.push(o);});asser
 const round=make({signalFront:'round-double',signalRear:'none',signalAmber:'none'});assert(round.userData.frontBlue.every(l=>l.geometry.type==='CylinderGeometry')&&round.userData.frontBlue.length===2);assert.equal(round.userData.rearBlue.length,0);assert.equal(round.userData.rearAmber.length,0);assert(!round.children.some(o=>o.name==='Rampe arrière'));
 assert.equal(u.rearAmber.length,0,'Pas de rampe orange d’origine');assert.equal(make({signalAmber:'wide'}).userData.rearAmber.length,8,'Rampe orange ajoutée au choix');const same=make({signalFront:'standard',signalRear:'standard',signalAmber:'standard'});assert.equal(same.userData.beacons.length,10);assert(same.children.some(o=>o.name==='Rampe arrière'));
 console.log('PASS VSAV Master : dimensions, roues, feux, portes, plaques, livrée et choix des gyrophares');
+// Renault Master cellule : rampes et feux de calandre d'origine, intérieur partagé chargé avec le modèle.
+assert(!modelReady('vsav-sdis78')&&!modelReady('interieur-vsav'));assert(await loadVehicleModels([{model3d:'vsav-sdis78'}]));assert(modelReady('vsav-sdis78')&&modelReady('interieur-vsav'));
+const c=make({model3d:'vsav-sdis78'}),cu=c.userData;assert.equal(cu.bodyStyle,'renault-master-cellule');assert.equal(cu.wheels.length,4);assert(cu.wheels.every(w=>Math.abs(w.position.y-.1-w.userData.wheelRadius)<.03),'Roues posées au sol');
+assert.equal(cu.frontBlue.length,8);assert.equal(cu.rearBlue.length,8);assert.equal(cu.penetrationLights.length,2,'Feux de calandre présents sur le modèle');assert(cu.penetrationLights.every(l=>l.position.z>2.8&&l.position.y<1.1));assert.equal(cu.rearAmber.length,0);
+const lit=new Set();for(let t=0;t<8000;t+=20){updateBlueLedEffects(c,true,t);cu.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&lit.add(i));}assert.equal(lit.size,16,'Tous les modules des rampes clignotent');
+for(const {pivot,side}of cu.rearDoors){pivot.rotation.y=-side*1.75;pivot.updateMatrixWorld(true);assert(new T.Box3().setFromObject(pivot).min.z<-3.4);pivot.rotation.y=0;}
+assert(!cu.interior.visible,'Intérieur non dessiné portes fermées');showInterior(c,.5,true);assert(cu.interior.visible&&!cu.cot.visible,'Le brancard sorti ne reste pas dans la cellule');showInterior(c,.5,false);assert(cu.cot.visible);showInterior(c,0,false);assert(!cu.interior.visible);showInterior(g,1,true);
+assert.equal(cu.registrationPlates[1].parent.name,'Porte arrière Master');applyVehicleLivery(c,'plain');assert.equal(cu.plainLiveryMaterial.color.getHexString(),'c71712');let shown=0;c.traverse(o=>{if(o.name==='Pictogramme 18 / 112'&&o.visible)shown++;});assert.equal(shown,0);applyVehicleLivery(c,'service');
+assert.equal(make({model3d:'vsav-sdis78',signalFront:'round-double',signalRear:'none'}).userData.beacons.length,2);
+console.log('PASS VSAV Master cellule : rampes, calandre, intérieur, brancard, portes et livrée');
 const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},rows=defaultComposition(fleet),i=rows.findIndex(r=>r.type==='VSAV'),j=rows.findIndex(r=>r.type==='FPTL');
 rows[i]={...rows[i],model3d:'vsav-master'};rows[j]={...rows[j],model3d:'vsav-master'};assert(!saveComposition(rows,fleet,storage).error);
 const kept=loadComposition(fleet,storage);assert.equal(kept[i].model3d,'vsav-master');assert.equal(kept[j].model3d,undefined);assert.equal(normalizeComposition([{type:'VSAV'}],fleet)[0].model3d,undefined);

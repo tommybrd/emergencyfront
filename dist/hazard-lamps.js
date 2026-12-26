@@ -25,7 +25,7 @@ function install(model){
  for(const head of model.userData.headlights||[]){
   head.geometry.computeBoundingBox();head.updateMatrix();box.copy(head.geometry.boundingBox).applyMatrix4(head.matrix);box.getCenter(center);box.getSize(size);
   const side=Math.sign(center.x)||1,x=center.x+side*Math.min(.12,size.x*.3),y=center.y-size.y/2-.09;
-  lamps.push(lamp(model,x,y,box.max.z,side,1),lamp(model,x,y,rearFace(model,x,y,length),side,-1));
+  lamps.push(lamp(model,x,y,box.max.z,side,1),model.userData.hazardRear?lamp(model,side*model.userData.hazardRear.x,model.userData.hazardRear.y,model.userData.hazardRear.z,side,-1):lamp(model,x,y,rearFace(model,x,y,length),side,-1));
  }
  return lamps;
 }
