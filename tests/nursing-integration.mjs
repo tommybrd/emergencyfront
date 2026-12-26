@@ -7,7 +7,7 @@ const {assignCrew,releaseCrew}=await import('../dist/crew.js');
 const {smurResponder}=await import('../dist/models.js');
 state.schedule=[];state.shiftEnd=100000;
 const nurse=engines.find(e=>e.kind==='VLI'),vsav=engines.find(e=>e.id==='VSAV 1'),smur=engines.find(e=>e.kind==='SAMU');
-assert.equal(nurse.model.userData.bodyStyle,'hilux-pickup');assert.equal(nurse.model.userData.length,engines.find(e=>e.kind==='VLCG').model.userData.length);
+assert.equal(nurse.model.userData.bodyStyle,'hilux-pickup');assert.equal(nurse.model.userData.length,5.2);assert.equal(engines.find(e=>e.kind==='VLCG').model.userData.bodyStyle,'renault-kangoo');
 assert.equal(smur.id,'SMUR 1');assert.equal(smur.model.userData.bodyStyle,'renault-scenic');assert.equal(smur.model.userData.kind,'SAMU');assert(smur.external);const smurMarks=smur.model.children.filter(o=>/SAMU/.test(o.userData.signText||''));assert(smurMarks.length>=4,'marquage SAMU sur les deux flancs, le capot et l’arrière');assert.equal(smurMarks.filter(o=>o.userData.signText==='SMUR · SAMU 41').length,2);assert.equal(smur.model.userData.penetrationLights.length,2);
 for(const team of engines.filter(e=>e.kind==='SAMU')){team.status='doctorTransit';team.doctorAway=true;}
 assignCrew(state,vsav);assert(!vsav.crewIds.includes(12));releaseCrew(state,vsav);

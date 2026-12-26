@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import './game-environment.mjs';
+import * as T from '../dist/vendor/three.module.js';
+import {vehicle,addPenetrationLights} from '../dist/models.js';
+import {loadVehicleModels,modelFor,modelReady} from '../dist/vehicle-models.js';
+import {installBlueLedEffects,updateBlueLedEffects,installAmberEffects,updateAmberEffects,installRotaryBeacons} from '../dist/rotary-beacons.js';
+import {updateHazardLamps} from '../dist/hazard-lamps.js';
+import {applyVehicleLivery} from '../dist/vehicle-livery.js';
+import {applyServiceSignals,loadServiceSignals} from '../dist/service-signals.js';
+import {createAerialVisuals} from '../dist/aerial-visuals.js';
+import {initAerial,aerialReachable,AERIAL} from '../dist/aerial-operations.js';
+import {installSceneLighting,updateSceneLighting} from '../dist/scene-lighting.js';
+import {updateRoadSign} from '../dist/road-sign.js';
+import {rollWheels} from '../dist/wheel-motion.js';
+const IDS={VLCG:'vlcg-kangoo-ze45',VSR:'vsr-midlum-francoisg',CCF:'ccfm-losol3d',EPA:'epa-bspp-vmodding'};
+const make=(kind,options={})=>{const g=vehicle(new T.Scene(),kind,undefined,{id:kind+' 1',...options});installRotaryBeacons(g);installBlueLedEffects(g);installAmberEffects(g);addPenetrationLights(g);g.updateMatrixWorld(true);return g;};
+// Qui reçoit quel modèle : le léger et le 8 000 L gardent leur silhouette, le choix « dessiné » reste possible.
+for(const [kind,id]of Object.entries(IDS)){assert.equal(modelFor({kind}),id);assert(!modelReady(id));}
+assert.equal(modelFor({kind:'CCF',lightForest:true}),'origine');assert.equal(modelFor({kind:'CCF',tankCapacity:8000}),'origine');assert.equal(modelFor({kind:'CCF',longChassis:true}),'origine');assert.equal(modelFor({type:'CCFL'}),'origine');assert.equal(modelFor({type:'CCF'}),IDS.CCF);assert.equal(modelFor({kind:'FPT'}),'origine');assert.equal(modelFor({kind:'EPA',model3d:'origine'}),'origine');
+// Fichiers absents : les modèles dessinés servent de secours.
+assert.deepEqual(Object.keys(IDS).map(k=>make(k).userData.bodyStyle),['hilux-pickup','road-rescue','off-road-cage','single-cab-aerial']);
+assert(await loadVehicleModels(Object.keys(IDS).map(kind=>({kind}))));
+const expected={VLCG:['renault-kangoo',4,0,0,4.3],VSR:['renault-midlum-vsr',4,2,9,8.95],CCF:['renault-midlum-ccfm',4,1,0,6.87],EPA:['renault-d-epa',4,1,0,9.81]};
+for(const [kind,[style,front,rear,amber,length]]of Object.entries(expected)){
+ const g=make(kind),u=g.userData;assert.equal(u.bodyStyle,style);assert.equal(u.kind,kind);assert.deepEqual([u.frontBlue.length,u.rearBlue.length,u.rearAmber.length,u.penetrationLights.length],[front,rear,amber,0],kind);assert(Math.abs(u.length-length)<.05);
+ assert(u.wheels.length===4&&u.wheels.every(w=>Math.abs(w.position.y-.1-w.userData.wheelRadius)<.02));rollWheels(g,1);assert(u.wheels.every(w=>w.rotation.x>1));
+ const seen=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(g,true,t);u.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&seen.add(i));}assert.equal(seen.size,front+rear);updateBlueLedEffects(g,false,0);assert(u.beacons.every(l=>l.material.emissiveIntensity<.1));
+ updateHazardLamps(g,true,0);assert(u.hazardLamps.length>=4&&u.hazardLamps.every(l=>l.mesh.visible));updateHazardLamps(g,false,0);
+ assert.equal(u.station,'CIS Centre');assert.equal(u.registrationPlates.length,2);assert(u.registrationPlates[0].position.z>0&&u.registrationPlates[1].position.z<0);assert(u.headlights.length===2&&u.headlights.every(l=>l.position.z>1.5));
+ const skins=[];g.traverse(o=>{if(o.userData.marking)skins.push(o);});assert.equal(skins.length,{VLCG:1,VSR:1,CCF:0,EPA:2}[kind]);applyVehicleLivery(g,'plain');assert(skins.every(o=>o.material===u.plainLiveryMaterial));applyVehicleLivery(g,'service');assert(skins.every(o=>o.material.map));
+}
+// Une composition enregistrée garde les feux du modèle ; un autre choix les remplace, socle et capot compris.
+const kept=make('CCF',{signalFront:'round',signalRear:'round',signalAmber:'standard'});assert.deepEqual([kept.userData.beacons.length,kept.children.filter(o=>o.name==='Capot de rampe').length],[5,2]);
+const aerialKept=make('EPA',{signalFront:'standard',signalRear:'round-single'});assert.equal(aerialKept.userData.beacons.length,5);
+const vsr=make('VSR',{signalFront:'none',signalRear:'round-double',signalAmber:'none'});assert.deepEqual([vsr.userData.frontBlue.length,vsr.userData.rearBlue.length,vsr.userData.rearAmber.length],[0,2,0]);assert(!vsr.children.some(o=>/^(Capot|Balisage|Feu bleu)/.test(o.name)));
+const amber=make('VSR');updateAmberEffects(amber,true,'alternate',0,false);assert(amber.userData.rearAmber.some(l=>l.material.emissiveIntensity>1));
+// Kangoo du chef de groupe : le pick-up reste au choix, et les réglages VLCG s'y appliquent.
+assert.equal(make('VLCG').userData.playerVehicle,'van');const hilux=make('VLCG',{commandVehicle:'hilux'});assert.deepEqual([hilux.userData.bodyStyle,hilux.userData.playerVehicle],['hilux-pickup','hilux']);
+const config=loadServiceSignals(),kangoo=make('VLCG');applyServiceSignals(kangoo,'van',config);assert.equal(kangoo.userData.beacons.length,4);config.van.signalFront='round-single';applyServiceSignals(kangoo,'van',config);assert.equal(kangoo.userData.beacons.length,1);config.van.signalFront='standard';applyServiceSignals(kangoo,'van',config);assert.equal(kangoo.userData.beacons.length,4);
+// VSR : panneau de signalisation caché tant qu'il est replié.
+const road={kind:'VSR',model:make('VSR'),status:'scene'};updateRoadSign(road,1);assert(!road.model.userData.roadSign.pivot.visible);road.roadSignDeployed=true;updateRoadSign(road,2);assert(road.model.userData.roadSign.pivot.visible);
+// EPA : repos fidèle au modèle, puis échelle dirigée vers la cible, nacelle au point visé et gyrophare solidaire de la tourelle.
+const world=new T.Scene(),model=vehicle(world,'EPA',undefined,{id:'EPA'});installBlueLedEffects(model);const e={id:'EPA',kind:'EPA',model,status:'scene',call:1,hoses:[]};initAerial(e);installSceneLighting(world,e);
+const visuals=createAerialVisuals(world,[e]),state={calls:[{id:1,actionPoint:[0,0]}]},rig=model.userData.aerialRig,at=o=>o.getWorldPosition(new T.Vector3()),lamp=model.userData.rearBlue[0],home=lamp.position.clone();
+visuals.update(state,0);assert(rig.sections.filter(s=>s.visible).length===3&&rig.stabilizers.every(s=>!s.leg.visible));const box=new T.Box3().setFromObject(rig.basket.children[0]);assert(Math.abs(box.max.z-4.9)<.05,'Nacelle repliée au-dessus de la cabine');assert(!e.zoneLightRig.mount.visible);
+for(const target of [[0,14,16],[18,9,4],[-12,20,-10]]){
+ Object.assign(e.aerial,{mode:'attack',phase:'attack',target,extension:1,stabilizers:1,connection:0});assert(aerialReachable(e,target));visuals.update(state,1);model.updateMatrixWorld(true);
+ assert(at(rig.basket).distanceTo(new T.Vector3(...target))<.05,'Nacelle à la cible : '+at(rig.basket).toArray());assert(rig.sections.every(s=>s.visible)&&rig.stabilizers.every(s=>s.leg.visible));
+ const axis=new T.Vector3(...model.userData.aerialOrigin),out=lamp.position.clone().sub(axis).setY(0).normalize(),aim=new T.Vector3(target[0]-axis.x,0,target[2]-axis.z).normalize();assert(out.dot(aim)<-.95,'Gyrophare à l’arrière de la tourelle');
+}
+assert(!aerialReachable(e,[0,3,3]));e.zoneLighting=true;updateSceneLighting(e,1);assert(e.zoneLightRig.mount.visible);
+Object.assign(e.aerial,{mode:null,phase:'idle',extension:0,stabilizers:0,target:null});e.status='ready';visuals.update(state,2);assert(lamp.position.distanceTo(home)<1e-6&&rig.sections.filter(s=>s.visible).length===3);
+model.userData.routineLadder=1;visuals.update(state,3);assert(rig.stabilizers.every(s=>s.leg.visible)&&at(rig.basket).y>8);assert(AERIAL.reach===30);
+console.log('PASS Kangoo VLCG, VSR et CCFM Midlum, EPA Renault D : feux, livrée, secours dessiné, choix, échelle, stabilisateurs et panneau');

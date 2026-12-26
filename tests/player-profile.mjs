@@ -22,7 +22,7 @@ const cg=engines.find(e=>e.kind==='VLCG'),player=state.roster.find(p=>p.role==='
 assert.equal(engines.filter(e=>!e.external).length,14);assert.equal(engines.filter(e=>e.kind==='VLCG').length,1);
 assert.equal(state.freeStaff,11);assert.equal(player.name,'Léa Martin');assert.equal(player.grade,'commandant');assert.equal(player.role,'captain');
 assert.equal(cg.name,'Commandant Léa Martin · chef de centre');
-assert.equal(cg.model.userData.bodyStyle,'hilux-pickup');
+assert.equal(cg.model.userData.bodyStyle,'renault-kangoo');
 assert.deepEqual(Object.keys(cg.playerVehicles),['van']);assert.equal(parkedPlayerVehicles(cg).length,0);
 assert.deepEqual([cg.model.position.x,cg.model.position.z],cg.home);
 assert(profileForm(initial,true).includes('value="duster"'));

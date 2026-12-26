@@ -166,7 +166,7 @@ let timeLapse=null;const hemi=new T.HemisphereLight('#e7eee0','#666d54',2);world
 state.citySeed??=resumeGuard?.citySeed??Math.floor(Math.random()*4294967296);
 const defenseOverlay=createDefenseSectors(world);
 const southFleet=composedFleet(volunteerFleet,loadComposition(volunteerFleet),fleet);
-await loadVehicleModels([...(resumeGuard?.specs||composedFleet(fleet,loadComposition(fleet))),...southFleet,{force:'PN'}]);
+await loadVehicleModels([...(resumeGuard?.specs||composedFleet(fleet,loadComposition(fleet))),...southFleet,{kind:'VLCG'},{force:'PN'}]);
 const district=withRandom(state.citySeed,()=>neighborhood(world)),savedSpecs=resumeGuard?.specs||null,engineSpecs=savedSpecs?[...savedSpecs,...medicalSupportFleet.filter(s=>!savedSpecs.some(e=>e.id===s.id)),...southFleet.filter(s=>!savedSpecs.some(e=>e.home.join(':')===s.home.join(':')))]:[...composedFleet(fleet,loadComposition(fleet)),...medicalSupportFleet,...southFleet],engines=[...engineSpecs.filter(spec=>spec.kind!=='VLCS'),salleSpec()].map(spec=>{const model=spec.kind==='VLCS'?salleModel(world):vehicle(world,spec.kind,undefined,{...spec,commandVehicle:spec.kind==='VLCG'?(spec.commandVehicle||state.playerProfile.vehicle):undefined});model.visible=spec.localVolunteer||!spec.mutualAid;model.position.set(spec.home[0],.2,spec.home[1]);model.rotation.y=spec.baseYaw??(spec.external?Math.PI:0);return{...spec,commandVehicle:spec.kind==='VLCG'?model.userData.playerVehicle:undefined,model,status:'ready',crew:0,call:null,path:null,segment:1,progress:0,workStarted:0,beacons:false};});
 for(const building of district.buildings)batchStatic(building);
 batchStatic(district.root,[...district.doors.map(d=>d.root),district.gate.root,...district.buildings,district.beach.visitors,district.beach.water.root,...district.roofs,...district.lamps,...district.citizens.map(c=>c.model),...district.traffic.map(c=>c.model),...district.hydrants]);
@@ -565,7 +565,7 @@ function tickAerialWater(dt){for(const c of state.calls)decayFoam(c,dt*state.spe
  transferAerialFlow(engines);
 }
 let pendingStationRows=null,pendingSouthRows=null;
-function configureServiceSignals(config){for(const [key,model]of Object.entries(engines.find(e=>e.kind==='VLCG').playerVehicles))applyServiceSignals(model,['duster','scenic'].includes(key)?'van':key,config);for(const v of police.units)applyServiceSignals(v.model,'police',config);for(const e of engines.filter(e=>e.kind==='SAMU'))applyServiceSignals(e.model,'samu',config);}
+function configureServiceSignals(config){for(const [key,model]of Object.entries(engines.find(e=>e.kind==='VLCG').playerVehicles))applyServiceSignals(model,['duster','scenic','hilux'].includes(key)?'van':key,config);for(const v of police.units)applyServiceSignals(v.model,'police',config);for(const e of engines.filter(e=>e.kind==='SAMU'))applyServiceSignals(e.model,'samu',config);}
 function configureStation(rows){pendingStationRows=rows;return refreshStation();}
 function refreshStation(){const a=refreshStationGroup(false),b=refreshStationGroup(true);return {changed:a.changed+b.changed,pending:a.pending+b.pending};}
 function refreshStationGroup(local){

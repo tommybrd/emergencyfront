@@ -34,7 +34,7 @@ for(let n=0;n<3;n++){
  agresKitAction('go');frames(900,()=>agresBody().aboard===e.id);assert.equal(agresBody().aboard,e.id);
  assert(run(12000,()=>e.status==='scene'),e.id+' sur les lieux');
  // Pendant l'intervention, un autre piquet déclenché part sans le joueur.
- if(e.kind==='SAMU'){const other=engines.find(x=>x.id==='VSAV 2');if(other.status==='ready'&&other.call==null){const c2={id:930,type:'SUAP',catalogId:'sap-malaise-commerce',name:'Malaise',setting:'sidewalk',scene:'patient',requires:'VSAV',casualties:'single',severity:0,at:state.minute,status:'waiting',duration:12,progress:0,allowComplications:false};state.calls.push(c2);game.onCall(c2);run(400,()=>other.call===930);assert.equal(other.call,930,'le CODIS préfère le piquet armé');assert.equal(state.playerEngine,e.id);assert(run(2000,()=>other.status!=='departing'),'il part avec son équipage');}}
+ if(e.kind==='SAMU'){const other=engines.find(x=>x.id==='VSAV 2');if(other.status==='ready'&&other.call==null){const c2={id:930,type:'SUAP',catalogId:'sap-malaise-commerce',name:'Malaise',setting:'sidewalk',scene:'patient',requires:'VSAV',casualties:'single',severity:0,at:state.minute,status:'waiting',duration:12,progress:0,allowComplications:false};/* L'appel peut tomber au sud : on immobilise le VSAV Sud pour ne tester que la préférence du Centre. */const sud=engines.find(x=>x.id==='VSAV Sud'),was=sud.status;if(was==='ready')sud.status='maintenance';state.calls.push(c2);game.onCall(c2);run(400,()=>other.call===930);if(was==='ready')sud.status=was;assert.equal(other.call,930,'le CODIS préfère le piquet armé');assert.equal(state.playerEngine,e.id);assert(run(2000,()=>other.status!=='departing'),'il part avec son équipage');}}
  if(e.kind!=='POLICE'){for(const x of state.calls)x.status='closed';game.returnEngine(e,true);for(let i=0;i<30000&&e.status!=='ready';i++)game.advanceSimulation(.25);assert.equal(e.status,'ready');run(4);if(e.kind==='VSAV')assert.equal(state.playerEngine,null,'libre au retour');}
 }
 assert.deepEqual(seen,['VSAV 2','SMUR 2','BAC 1']);assert.deepEqual(outfits.slice(1),['smur','bac']);
@@ -42,6 +42,8 @@ assert.deepEqual(seen,['VSAV 2','SMUR 2','BAC 1']);assert.deepEqual(outfits.slic
 {
  quiet();run(4);chooseRole(state,'agres',['FPTSR','Police 1']);state.agresAboard=null;run(4);
  const c={id:931,type:'AVP',name:'Collision entre deux voitures',catalogId:'avp-collision',duration:4000,victimCount:1,allowComplications:false,status:'waiting',progress:0,at:state.minute};state.calls.push(c);game.onCall(c);
+ // La désincarcération est tirée au sort : on l'impose pour que l'appel réclame toujours le FPTSR.
+ c.extrication||={patient:0,progress:0,approach:0,packing:0,unitId:null,done:false};
  assert(run(2000,()=>state.playerEngine));assert.equal(state.playerEngine,'FPTSR','l’engin pompiers d’abord');
 }
 console.log('PASS mes piquets : choix multiple, tour de rôle VSAV / SMUR / BAC, personnage replacé, autres piquets avec leur équipage');

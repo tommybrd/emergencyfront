@@ -952,4 +952,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Police municipale, BAC et gendarmerie gardent le Scénic, qui sert aussi de secours si le fichier ne se charge pas.
 - Le balisage orange s'allume quand la patrouille est sur les lieux.
 - Licence CC BY-NC : à remplacer si le jeu devenait payant ou financé par la publicité.
-- EPA, CCF, VSR et VLCG d'Urgences Mods : en attente de l'accord des auteurs, rien n'est converti.
+
+## EPA, CCFM, VSR et VLCG réalistes v275 — 26 décembre 2026
+
+- Quatre modèles importés (`dist/vehicules/`) : EPA Renault D (VModding x ITXZ), CCFM Renault Midlum (Losol3D), VSR Renault Midlum (François.G), Renault Kangoo du chef de groupe (ZE45_GaminG).
+- EPA : tourelle, plans, nacelle et stabilisateurs du modèle, reliés aux manœuvres. Le gyrophare arrière tourne avec la tourelle.
+- Feux fidèles aux modèles : seul le VSR a un balisage orange.
+- Le CCF léger et le 8 000 L gardent leur silhouette. Les modèles dessinés restent au choix (EPA, CCF, VSR) et servent de secours si un fichier ne se charge pas ; le pick-up Hilux reste au choix pour le VLCG.
+- Accord des auteurs géré par l'éditeur du site.

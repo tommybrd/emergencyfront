@@ -89,3 +89,27 @@ Les autres références de la simulation sont consultables dans `dist/sources.ht
 Fichier : `dist/vehicules/police-5008-alkis.js`.
 
 D'après **Peugeot 5008 Police nationale**, publié par **Alkis** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/peugeot-5008-police-nationale-non-els-reflect/) ; crédits de la fiche : Skyrix (modèle d'origine), Alkis (avant et modifications), .Kenny (texture), Kilian et Alkis (rampe Mercura Vega 3D), Dan with da van et Alkis (Feniex Fusion). Licence **Creative Commons Attribution, pas d'utilisation commerciale 4.0 (CC BY-NC 4.0)**. Modifié pour Valmont : géométrie allégée, livrée réduite, feux et roues adaptés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code et ne peut pas servir à un usage commercial.
+
+## EPA (VModding x ITXZ)
+
+Fichier : `dist/vehicules/epa-bspp-vmodding.js`.
+
+D'après **EPA(N) BSPP**, publié par **VModding x ITXZ** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/non-els-epan-bspp-by-vmodding-x-itxz/). Accord d'utilisation géré par l'éditeur du site. Modifié pour Valmont : géométrie allégée, livrée adaptée, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## CCFM (Losol3D)
+
+Fichier : `dist/vehicules/ccfm-losol3d.js`.
+
+D'après **CCFM Sapeurs-pompiers**, publié par **Losol3D** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/ccfm-sapeurs-pompiers-els/). Accord d'utilisation géré par l'éditeur du site. Modifié pour Valmont : géométrie allégée, livrée adaptée, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## VSR (François.G)
+
+Fichier : `dist/vehicules/vsr-midlum-francoisg.js`.
+
+D'après **Renault Midlum 300, fourgon de secours routier**, publié par **François.G** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-midlum-300-fourgon-de-secours-routiers-sapeurs-pompiers-add-onels/). Accord d'utilisation géré par l'éditeur du site. Modifié pour Valmont : géométrie allégée, livrée adaptée, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## VLCG (ZE45_GaminG)
+
+Fichier : `dist/vehicules/vlcg-kangoo-ze45.js`.
+
+D'après **Renault Kangoo 2014 VLSP BSPP**, publié par **ZE45_GaminG** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-kangoo-2014-vlsp-bspp-no-els-addon-v2/) ; modèle 3D de base : Hum3D. Accord d'utilisation géré par l'éditeur du site. Modifié pour Valmont : géométrie allégée, livrée adaptée, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.

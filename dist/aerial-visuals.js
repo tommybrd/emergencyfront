@@ -30,9 +30,9 @@ export function createAerialVisuals(world,engines){
   for(const c of state.calls){const victim=victims?.get(c.id)?.model;if(victim&&c.elevatedRescue&&!c.elevatedRescue.done){victim.position.set(...c.elevatedRescue.upper);victim.position.y+=.35;}}
   for(const [e,r]of records){
    const a=e.aerial,c=state.calls.find(c=>c.id===(e.call??e.lastCall)),rescue=a?.mode==='rescue',active=!!a?.mode,legacy=!active&&e.status==='scene'&&e.ladderDeployed;
-   const {rig,feed,riser,jet,nozzle,operator,medic,worker,reel,stretcher,patient,bearers}=r;
+   const {rig,feed,riser,jet,nozzle,operator,medic,worker,reel,stretcher,patient,bearers}=r,near=rig.retracted||AERIAL.minReach,aside=rig.side||1.06;
    applyEngineInsignia(operator,e,1);applyEngineInsignia(worker,e,0);const ambulance=engines.find(v=>v.kind==='VSAV'&&v.call===e.call&&v.status==='scene');applyEngineInsignia(medic,ambulance,0);bearers.forEach((p,i)=>applyEngineInsignia(p,ambulance,i));const deployed=active?a.stabilizers:legacy?1:0;
-   rig.stabilizers.forEach(({leg,side})=>{leg.visible=deployed>0;leg.position.x=side*(.6+Math.min(1,deployed/.65)*1.45);leg.position.y=(1-clamp((deployed-.65)/.35))*.45;});
+   rig.stabilizers.forEach(({leg,side,place})=>{if(place){place(deployed);return;}leg.visible=deployed>0;leg.position.x=side*(.6+Math.min(1,deployed/.65)*1.45);leg.position.y=(1-clamp((deployed-.65)/.35))*.45;});
    const p=e.model.position,yaw=e.model.rotation.y;
    origin.set(...aerialOrigin(e.model)).applyAxisAngle(up,yaw).add(p);
    let fraction=active?a.extension:legacy?1:0;
@@ -41,25 +41,26 @@ export function createAerialVisuals(world,engines){
     target.set(...goal);
     if(rescue&&['lower','handover','pack'].includes(a.phase))target.lerp(new T.Vector3(...a.lower),a.phase==='lower'?a.progress:1);
     direction.subVectors(target,origin);
-    const length=Math.max(6.85,Math.min(AERIAL.reach,direction.length())),elevation=Math.atan2(direction.y,Math.hypot(direction.x,direction.z));
+    // Pied d'échelle en retrait de l'axe de tourelle, à l'opposé de la cible, sur le modèle importé.
+    const setback=rig.setback||0,floor=rig.floor||0,flat=Math.hypot(direction.x,direction.z)+setback,length=Math.max(near,Math.min(AERIAL.reach+setback,Math.sqrt(Math.max(0,flat*flat+direction.y*direction.y-floor*floor)))),elevation=Math.atan2(direction.y,flat)-Math.atan2(floor,length);
     const lift=clamp(fraction/.55),extend=clamp((fraction-.35)/.65);
     rig.turret.rotation.y=angle(Math.atan2(direction.x,direction.z)-yaw)*lift;
     rig.pivot.rotation.x=-elevation*lift;
-    const extension=(length-6.85)*extend;rig.sections.forEach((s,i)=>s.position.z=extension*i/4);
-    rig.basket.position.set(0,0,6.85+extension);rig.basket.rotation.x=-rig.pivot.rotation.x;
-   }else{rig.turret.rotation.y=0;rig.pivot.rotation.x=0;rig.sections.forEach(s=>s.position.z=0);rig.basket.position.set(0,-.15,6.85);rig.basket.rotation.x=0;}
+    const extension=(length-near)*extend;rig.sections.forEach((s,i)=>{s.position.z=extension*i/4;if(s.userData.spare)s.visible=extension>.05;});
+    rig.basket.position.set(0,rig.floor||0,near+extension);rig.basket.rotation.x=-rig.pivot.rotation.x;
+   }else{rig.turret.rotation.y=0;rig.pivot.rotation.x=0;rig.sections.forEach(s=>{s.position.z=0;if(s.userData.spare)s.visible=false;});rig.basket.position.set(...(rig.rest||[0,-.15,6.85]));rig.basket.rotation.x=0;}
    const check=!active&&!legacy&&e.status==='ready'?(e.model.userData.routineLadder||0):0;
-   if(check){rig.stabilizers.forEach(({leg,side})=>{leg.visible=true;leg.position.x=side*(.6+check*1.45);leg.position.y=(1-check)*.45;});const lift=Math.max(0,(check-.3)/.7);rig.pivot.rotation.x=-lift*.95;rig.sections.forEach((section,i)=>section.position.z=lift*i*.65);rig.basket.position.set(0,0,6.85+lift*2.6);rig.basket.rotation.x=-rig.pivot.rotation.x;}
-   e.model.updateMatrixWorld(true);rig.basket.getWorldPosition(tip);
+   if(check){rig.stabilizers.forEach(({leg,side,place})=>{if(place){place(check);return;}leg.visible=true;leg.position.x=side*(.6+check*1.45);leg.position.y=(1-check)*.45;});const lift=Math.max(0,(check-.3)/.7);rig.pivot.rotation.x=-lift*.95;rig.sections.forEach((section,i)=>{section.position.z=lift*i*.65;if(section.userData.spare)section.visible=lift>.05;});rig.basket.position.set(0,rig.floor||0,near+lift*2.6);rig.basket.rotation.x=-rig.pivot.rotation.x;}
+   rig.follow?.(rig.turret.rotation.y);e.model.updateMatrixWorld(true);rig.basket.getWorldPosition(tip);
    operator.visible=active&&!rescue&&a.extension>0||legacy;medic.visible=rescue&&a.extension>0;
-   stretcher.position.set(1.06,.38,0);stretcher.rotation.set(0,0,0);stretcher.visible=rescue&&['raise','load','lower','handover'].includes(a.phase);bearers.forEach(p=>p.visible=false);
+   stretcher.position.set(aside,.38,0);stretcher.rotation.set(0,0,0);stretcher.visible=rescue&&['raise','load','lower','handover'].includes(a.phase);bearers.forEach(p=>p.visible=false);
    patient.visible=stretcher.visible&&['lower','handover'].includes(a.phase)||rescue&&a.phase==='load'&&a.progress>=.8;
    const victim=victims?.get(c?.id)?.model;
    if(c?.elevatedRescue&&!c.elevatedRescue.done&&victim){
     victim.position.set(...c.elevatedRescue.upper);victim.position.y+=.35;
     victim.visible=!(rescue&&(a.phase==='load'&&a.progress>=.8||['lower','handover'].includes(a.phase)));if(rescue&&a.phase==='load'){stretcher.updateWorldMatrix(true,false);const bed=stretcher.localToWorld(new T.Vector3(0,.35,0));victim.position.lerp(bed,Math.min(1,a.progress/.8));victim.rotation.x=-Math.PI/2*Math.min(1,a.progress/.8);}
    }else if(c?.elevatedRescue?.done&&victim){victim.rotation.x=0;victim.position.set(c.actionPoint[0],.6,c.actionPoint[1]);}
-   if(rescue&&a.phase==='handover'){const dest=new T.Vector3(a.lower[0],1.05,a.lower[2]),start=rig.basket.localToWorld(new T.Vector3(1.06,.38,0)),at=start.lerp(dest,a.progress);stretcher.position.copy(rig.basket.worldToLocal(at.clone()));bearers.forEach((p,i)=>{p.visible=true;p.position.copy(at);p.position.y=.2;p.position.x+=(i?1:-1)*.65;p.rotation.y=0;p.children[1].rotation.x=Math.sin(t*5+i)*.22;p.children[2].rotation.x=-p.children[1].rotation.x;});}
+   if(rescue&&a.phase==='handover'){const dest=new T.Vector3(a.lower[0],1.05,a.lower[2]),start=rig.basket.localToWorld(new T.Vector3(aside,.38,0)),at=start.lerp(dest,a.progress);stretcher.position.copy(rig.basket.worldToLocal(at.clone()));bearers.forEach((p,i)=>{p.visible=true;p.position.copy(at);p.position.y=.2;p.position.x+=(i?1:-1)*.65;p.rotation.y=0;p.children[1].rotation.x=Math.sin(t*5+i)*.22;p.children[2].rotation.x=-p.children[1].rotation.x;});}
    // One operator on the basket and one at the base / connecting the supply.
    worker.visible=active||legacy;reel.visible=active&&a.connection>0&&a.connection<1;operator.position.set(-.2,0,0);medic.position.set(-.25,0,0);
    worker.position.set(2.3,0,-2.6).applyAxisAngle(up,yaw).add(p);worker.position.y=.1;

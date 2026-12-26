@@ -923,3 +923,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : prendre le Peugeot 5008 d'Alkis comme voiture d'intervention de la Police nationale.
 - Vérifié par test (`tests/police-car.mjs`) : dimensions, LED sous le capot de rampe, feux de calandre, balisage, clignotants, réglages des feux, autres forces inchangées, secours Scénic.
 - Vérifié à l'image : avant, arrière, côté, dessus, feux de jour et de nuit.
+
+## EPA, CCFM, VSR et VLCG réalistes v275 — 26 décembre 2026
+
+- Demande : intégrer les quatre modèles d'Urgences Mods choisis, accord des auteurs confirmé par le demandeur.
+- Vérifié par test (`tests/imported-engines.mjs`) : feux, clignotants, roues, plaques, livrée, réglages des feux, modèle de secours, nacelle à moins de 5 cm de la cible, stabilisateurs, panneau du VSR.
+- Vérifié à l'image : avant, arrière, nuit, échelle déployée, cour du centre dans le jeu.
+- Non vérifié : fluidité sur téléphone.

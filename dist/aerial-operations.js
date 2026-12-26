@@ -21,7 +21,7 @@ export const aerialOrigin=model=>model.userData?.aerialOrigin||[0,3.6,-2.75];
 export function aerialReachable(e,target){
  if(!target)return false;
  const yaw=e.model.rotation.y,p=e.model.position,[,oy,oz]=aerialOrigin(e.model),origin=[p.x+Math.sin(yaw)*oz,p.y+oy,p.z+Math.cos(yaw)*oz];
- const reach=Math.hypot(target[0]-origin[0],target[1]-origin[1],target[2]-origin[2]);return reach>=AERIAL.minReach&&reach<=AERIAL.reach;
+ const reach=Math.hypot(target[0]-origin[0],target[1]-origin[1],target[2]-origin[2]);const rig=e.model.userData?.aerialRig,near=rig?.retracted?rig.retracted-rig.setback:AERIAL.minReach;return reach>=near&&reach<=AERIAL.reach;
 }
 function legacyRescue(e,c){return c?.complication?.status==='active'&&c.complication.choice==='aerial'&&c.complication.unitId===e.id;}
 // Le fourgon alimente la nacelle depuis sa citerne ; un poteau raccordé prend le relais quand la tonne est vide.
