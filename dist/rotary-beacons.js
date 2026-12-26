@@ -16,11 +16,13 @@ let haloTexture;
 function halo(){if(haloTexture)return haloTexture;const size=32,data=new Uint8Array(size*size*4).fill(255);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const r=Math.hypot((x+.5-size/2)/(size/2),(y+.5-size/2)/(size/2));data[(y*size+x)*4+3]=Math.round(Math.pow(Math.max(0,1-r),2.2)*255);}haloTexture=new T.DataTexture(data,size,size);haloTexture.magFilter=T.LinearFilter;haloTexture.needsUpdate=true;return haloTexture;}
 export function lampGlow(color,size,opacity=.8){const s=new T.Sprite(new T.SpriteMaterial({map:halo(),color,transparent:true,opacity,depthWrite:false,toneMapped:false}));s.scale.set(size,size*.8,1);return s;}
 // Une LED allumée garde sa teinte : sans ce réglage, le rendu cinéma la tire vers le blanc.
+// Module étroit : halo à sa taille, posé devant la face qui éclaire (`userData.halo` : largeur, hauteur, avancée).
+const fitHalo=(glow,lamp)=>{const h=lamp.userData.halo;if(!h)return;glow.position.copy(lamp.position);glow.position.z+=h[2];glow.scale.set(h[0],h[1],1);};
 const vivid=lamp=>{lamp.material.toneMapped=false;lamp.material.needsUpdate=true;};
 export function installBlueLedEffects(model){
  if(model.userData.blueLedEffects)return;
  const group=new T.Group();group.name='Halos LED bleus';model.add(group);
- const lamps=(model.userData.beacons||[]).filter(l=>l.geometry?.type!=='CylinderGeometry').map((lamp,i)=>{vivid(lamp);lamp.material.emissive.set('#0a3cff');const glow=lampGlow('#0a3cff',.7,0);glow.position.copy(lamp.position);glow.position.y+=.02;if(lamp.userData.glowWidth){glow.scale.set(lamp.userData.glowWidth,.7,1);glow.position.y+=.06;}group.add(glow);return{lamp,glow,side:lamp.position.x<0?0:1,index:i};});
+ const lamps=(model.userData.beacons||[]).filter(l=>l.geometry?.type!=='CylinderGeometry').map((lamp,i)=>{vivid(lamp);lamp.material.emissive.set('#0a3cff');const glow=lampGlow('#0a3cff',.7,0);glow.position.copy(lamp.position);glow.position.y+=.02;if(lamp.userData.glowWidth){glow.scale.set(lamp.userData.glowWidth,.7,1);glow.position.y+=.06;}fitHalo(glow,lamp);group.add(glow);return{lamp,glow,side:lamp.position.x<0?0:1,index:i};});
  for(const rear of[false,true]){const row=lamps.filter(l=>(l.lamp.position.z<0)===rear).sort((a,b)=>a.lamp.position.x-b.lamp.position.x);const wide=row.length>=6&&row.at(-1).lamp.position.x-row[0].lamp.position.x>=1.15;row.forEach((l,i)=>{l.rank=i;l.count=row.length;l.wide=wide;l.offset=rear?370:0;});}
  model.userData.blueLedEffects={group,lamps,offset:(blueRigSerial++*733)%7680};
 }
@@ -44,7 +46,7 @@ import {amberLit} from './signalling.js';
 export function installAmberEffects(model){
  if(model.userData.amberEffects||!model.userData.rearAmber?.length)return;
  const group=new T.Group();group.name='Lumière de la rampe orange';model.add(group);const center=new T.Vector3();
- const lamps=model.userData.rearAmber.map(lamp=>{vivid(lamp);const glow=lampGlow('#ff7a00',.8,0);glow.position.copy(lamp.position);glow.position.z-=.065;glow.scale.set(.8,.7,1);group.add(glow);center.add(lamp.position);return{lamp,glow};});center.divideScalar(lamps.length);
+ const lamps=model.userData.rearAmber.map(lamp=>{vivid(lamp);const glow=lampGlow('#ff7a00',.8,0);glow.position.copy(lamp.position);glow.position.z-=.065;glow.scale.set(.8,.7,1);fitHalo(glow,lamp);group.add(glow);center.add(lamp.position);return{lamp,glow};});center.divideScalar(lamps.length);
  const beam=new T.SpotLight('#ff8b0b',0,15,.9,.8,1.7),target=new T.Object3D();beam.position.copy(center);beam.position.z-=.25;target.position.set(center.x,.1,center.z-7);group.add(beam,target);beam.target=target;beam.castShadow=false;beam.visible=false;
  const rotators=model.userData.signalAmber?.startsWith('round')?rotaryItems(group,model.userData.rearAmber,'#ff9d16',model):[];
  model.userData.amberEffects={group,lamps,beam,rotators};

@@ -917,3 +917,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demandes : clignotants dans les phares ; gyrophares trop blancs ; LED de la rampe arrière sous le capot bleu ; ne garder que le VSAV d'Alkis.
 - Vérifié par test : `tests/hazard-lamps.mjs` (18 engins, chaque clignotant reste dans son optique) et `tests/vehicle-models.mjs` (LED sous le capot, couleur franche, anciennes sauvegardes).
 - Vérifié à l'image : tous les engins, avant et arrière, jour ; VSAV aussi de nuit.
+
+## Peugeot 5008 de la Police nationale v274 — 26 décembre 2026
+
+- Demande : prendre le Peugeot 5008 d'Alkis comme voiture d'intervention de la Police nationale.
+- Vérifié par test (`tests/police-car.mjs`) : dimensions, LED sous le capot de rampe, feux de calandre, balisage, clignotants, réglages des feux, autres forces inchangées, secours Scénic.
+- Vérifié à l'image : avant, arrière, côté, dessus, feux de jour et de nuit.

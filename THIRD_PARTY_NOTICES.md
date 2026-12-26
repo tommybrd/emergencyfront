@@ -83,3 +83,9 @@ Les noms et paramètres du catalogue jouable sont adaptés pour le jeu. Les réf
 - [SDIS 31, règlement opérationnel 2012, annexe 2](https://www.sdis31.fr/sites/default/files/atoms/files/ro_2012.pdf#page=43), référence historique.
 
 Les autres références de la simulation sont consultables dans `dist/sources.html`. La ville est fictive et aucun fond de carte externe n'est inclus.
+
+## Peugeot 5008 Police nationale (Alkis)
+
+Fichier : `dist/vehicules/police-5008-alkis.js`.
+
+D'après **Peugeot 5008 Police nationale**, publié par **Alkis** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/peugeot-5008-police-nationale-non-els-reflect/) ; crédits de la fiche : Skyrix (modèle d'origine), Alkis (avant et modifications), .Kenny (texture), Kilian et Alkis (rampe Mercura Vega 3D), Dan with da van et Alkis (Feniex Fusion). Licence **Creative Commons Attribution, pas d'utilisation commerciale 4.0 (CC BY-NC 4.0)**. Modifié pour Valmont : géométrie allégée, livrée réduite, feux et roues adaptés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code et ne peut pas servir à un usage commercial.

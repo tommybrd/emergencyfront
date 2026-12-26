@@ -945,3 +945,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Gyrophares et rampes : couleur franche hors du rendu cinéma, halo en fondu normal. Ils ne virent plus au blanc.
 - VSAV d'Alkis : LED d'origine du modèle sous le capot bleu translucide, clignotants d'origine jusqu'aux rétroviseurs.
 - Un seul modèle pour tous les VSAV ; les trois autres et leur intérieur sont retirés. Une ancienne sauvegarde revient au modèle d'Alkis. La cellule dessinée par le jeu reste le secours de chargement et sert au SMUR.
+
+## Peugeot 5008 de la Police nationale v274 — 26 décembre 2026
+
+- Les voitures de la Police nationale sont des Peugeot 5008 (`dist/vehicules/police-5008-alkis.js`, d'après Alkis) : rampe à huit modules bleus et cinq orange, deux feux bleus dans la calandre, clignotants d'origine.
+- Police municipale, BAC et gendarmerie gardent le Scénic, qui sert aussi de secours si le fichier ne se charge pas.
+- Le balisage orange s'allume quand la patrouille est sur les lieux.
+- Licence CC BY-NC : à remplacer si le jeu devenait payant ou financé par la publicité.
+- EPA, CCF, VSR et VLCG d'Urgences Mods : en attente de l'accord des auteurs, rien n'est converti.

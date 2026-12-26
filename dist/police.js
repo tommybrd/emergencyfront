@@ -8,7 +8,7 @@ import {roads,streetRoute,block,nearestRoad} from './roads.js';
 import {smoothRoute} from './route3d.js';
 import {reserveParking} from './parking.js';
 import {clearMove,clearPlacement} from './vehicle-spacing.js';
-import {installBlueLedEffects,updateBlueLedEffects,updateRotaryBeacons,updateAmberEffects} from './rotary-beacons.js';
+import {installBlueLedEffects,installAmberEffects,updateBlueLedEffects,updateRotaryBeacons,updateAmberEffects} from './rotary-beacons.js';
 // Trois forces : rôles et délais de concours relèvent de l'équilibrage de jeu.
 export const FORCES={
  PM:{label:'Police municipale',role:'Circulation, stationnement, périmètre simple',color:'#f1f3f4',ink:'#1f3f7a',text:'POLICE MUNICIPALE',mark:'POLICE',band:'#1f4f9c',bandInk:'#ffffff',stripe:'#e2c12d',uniform:'#1f3a66'},
@@ -63,10 +63,10 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
  const expressRoads=patrolRoads.filter(r=>r.express),beat=v=>v.force==='GN'&&expressRoads.length?expressRoads:patrolRoads;
  function addPatrol(force='PN'){
   const i=units.length,info=FORCES[force];
-  // Renault Scénic IV : rampe et feux de calandre fournis par le modèle, gyrophare magnétique seul pour la BAC.
-  const model=vehicle(world,'VLCG',SCENIC_SKINS[force]?.color||info.color,{policeCar:true,unmarked:!!info.unmarked,id:force+':'+i});model.userData.kind='POLICE';model.userData.force=force;model.name=info.label;
-  applyServiceSignals(model,'police');installBlueLedEffects(model);
-  if(!info.unmarked)scenicLivery(model,force);
+  // Peugeot 5008 pour la Police nationale, Renault Scénic IV pour les autres forces : rampe et feux de calandre fournis par le modèle, gyrophare magnétique seul pour la BAC.
+  const model=vehicle(world,'VLCG',SCENIC_SKINS[force]?.color||info.color,{policeCar:true,force,unmarked:!!info.unmarked,id:force+':'+i});model.userData.kind='POLICE';model.userData.force=force;model.name=info.label;
+  applyServiceSignals(model,'police');installBlueLedEffects(model);installAmberEffects(model);
+  if(!info.unmarked&&model.userData.bodyStyle==='renault-scenic')scenicLivery(model,force);
   const beatRoads=beat({force}),road=beatRoads[i*5%beatRoads.length],dx=road.b[0]-road.a[0],dz=road.b[1]-road.a[1],d=Math.hypot(dx,dz);model.position.set((road.a[0]+road.b[0])/2-dz/d*2.1,.2,(road.a[1]+road.b[1])/2+dx/d*2.1);model.rotation.y=Math.atan2(dx,dz);
   const officers=[person(world,0,0,info.uniform),person(world,0,0,info.uniform)];officers.forEach(p=>p.visible=false);
   const n=units.filter(v=>v.force===force).length+1;

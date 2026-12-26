@@ -3,11 +3,11 @@ import * as T from 'three';
 export const VEHICLE_MODELS=Object.freeze({VSAV:Object.freeze({'vsav-master-alkis':'Renault Master VSAV · Alkis'})});
 export const modelChoices=type=>VEHICLE_MODELS[type]||null;
 // Sans choix du joueur, l'engin prend ce modèle.
-const DEFAULT_MODELS=Object.freeze({VSAV:'vsav-master-alkis'});
+const DEFAULT_MODELS=Object.freeze({VSAV:'vsav-master-alkis','POLICE-PN':'police-5008-alkis'});
 export const normalizeModel=(type,value)=>value&&VEHICLE_MODELS[type]&&Object.hasOwn(VEHICLE_MODELS[type],value)?value:DEFAULT_MODELS[type]||'origine';
 // Modèle d'un engin ou d'une ligne de « Composer les CIS » ; la cellule de premiers secours garde le sien.
-export const modelFor=spec=>spec?.firstAid?'origine':normalizeModel(spec?.type||spec?.kind,spec?.model3d);
-const loaders={'vsav-master-alkis':()=>import('./vehicules/vsav-master-alkis.js')};
+export const modelFor=spec=>spec?.firstAid?'origine':normalizeModel(spec?.force?'POLICE-'+spec.force:spec?.type||spec?.kind,spec?.model3d);
+const loaders={'police-5008-alkis':()=>import('./vehicules/police-5008-alkis.js'),'vsav-master-alkis':()=>import('./vehicules/vsav-master-alkis.js')};
 const ready=new Map(),failed=new Set();
 // Charge seulement les modèles demandés. En cas d'échec réseau, l'engin garde le modèle d'origine.
 export async function loadVehicleModels(rows){
@@ -64,17 +64,33 @@ const SPECS={'vsav-master-alkis':{
  blueMounts:{Front:{y:2.62,z:.52},Rear:{y:2.62,z:-2.2}},amberMountY:2.62,amberTop:2.68,rearSurfaceZ:-2.7,
  identity:{x:1.045,y:1,z:-.74,scale:.62,nameY:1,nameZ:-1.06,nameScale:.66},plates:[.42,.44,.83,-2.73],
 }};
+// Pièces communes aux véhicules importés.
+const rollers=(g,source)=>source.data.wheels.map(([x,y,z,radius])=>{const rig=new T.Group();rig.name='Roue complète · pneu et jante';rig.position.set(x,y,z);rig.userData.wheelRadius=radius;g.add(rig);part(rig,source,'roue','Pneu et jante').rotation.y=x>0?0:Math.PI;return rig;});
+const headlamps=(g,source)=>['phareGauche','phareDroit'].map(name=>{const o=middle(source,name);return at(part(g,source,name,'Phare',{origin:o,material:new T.MeshStandardMaterial({color:'#a7b2b6',emissive:'#fff1b3',emissiveIntensity:0,roughness:.25,side:T.DoubleSide})}),o);});
+const lampsOf=(g,source,prefix,label,build)=>Object.keys(source.data.parts).filter(k=>k.startsWith(prefix)).map(name=>{const o=middle(source,name);return at(part(g,source,name,label,{origin:o,material:build(),tinted:true}),o);});
+const cap=(g,source,name)=>{const m=part(g,source,name,'Capot de rampe',{material:tint()});m.castShadow=false;return m;};
+const windows=(g,source)=>{const m=part(g,source,'vitres','Vitres',{material:glazing()});m.castShadow=m.receiveShadow=false;};
+// Peugeot 5008 de la Police nationale : rampe de toit à LED bleues, cinq modules orange tournés vers l'arrière, deux feux bleus dans la calandre.
+export function importedPolice(parent){
+ const id='police-5008-alkis',source=ready.get(id),g=new T.Group(),[,,length]=source.data.size,front=length/2;g.name='Peugeot 5008 · Police nationale';parent.add(g);
+ part(g,source,'corps','Carrosserie 5008');part(g,source,'marquage','Livrée Police nationale',{material:skin(source)});windows(g,source);
+ const wheels=rollers(g,source),headlights=headlamps(g,source),blue=led('#0a3cff'),roof=lampsOf(g,source,'feuAvant','Feu bleu',blue),grille=lampsOf(g,source,'calandre','Feu de calandre',blue),rearAmber=lampsOf(g,source,'orange','Balisage orange',led('#ff6a00')),beacons=[...roof,...grille],bar=[part(g,source,'socleAvant','Rampe de toit'),cap(g,source,'capotAvant')];
+ for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=[.42,.3,-.1];}roof.forEach(l=>l.userData.halo=[.5,.38,l.position.z>-.35?.16:-.12]);for(const l of grille)l.userData.halo=[.4,.32,.1];
+ for(const name of Object.keys(source.data.parts).filter(k=>/^(cligno|signature)/.test(k)))part(g,source,name,name.startsWith('signature')?'Signature lumineuse':'Clignotant').userData.indicator=true;
+ const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.3,-.35);const ring=new T.Mesh(new T.RingGeometry(3,3.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
+ g.userData={kind:'VLCG',bodyStyle:'peugeot-5008',modelOrigin:'alkis-urgencesmods',length,wheels,rollingWheels:true,headlights,beacons,frontBlue:beacons,rearBlue:[],blueParts:[...beacons,...bar],nativeBlue:{Front:{lamps:beacons,parts:[...beacons,...bar]},Rear:{lamps:[],parts:[]}},blueMounts:{Front:{y:1.68,z:-.35},Rear:{y:1.68,z:-1.5}},
+  rearAmber,amberMountY:1.68,amberTop:1.7,rearSurfaceZ:-front+.2,penetrationLights:[],noPenetrationLights:true,platePositions:[[0,.55,front+.01],[0,.6,-front+.08]],light,ring};
+ return g;
+}
 // VSAV importé : portes arrière articulées, intérieur et feux gérés comme sur la cellule d'origine.
 export function importedVehicle(parent,id){
  const source=ready.get(id),spec=SPECS[id],{data}=source,g=new T.Group(),length=data.size[2],front=length/2,{hinge,rear,door}=spec;g.name=spec.name;parent.add(g);
- const painted=data.image?{marking:true,material:skin(source)}:{marking:true};
+ const painted={marking:true,material:skin(source)};
  part(g,source,'corps','Carrosserie Master');part(g,source,'marquage','Marquages Master',painted);
- if(data.parts.vitres){const m=part(g,source,'vitres','Vitres',{material:glazing()});m.castShadow=m.receiveShadow=false;}
- const wheels=data.wheels.map(([x,y,z,radius],i)=>{const rig=new T.Group();rig.name='Roue complète · pneu et jante';rig.position.set(x,y,z);rig.userData.wheelRadius=radius;g.add(rig);if(data.parts['roue'+i])part(rig,source,'roue'+i,'Pneu et jante',{origin:[x,y,z]});else part(rig,source,'roue','Pneu et jante').rotation.y=x>0?0:Math.PI;return rig;});
- const headlights=['phareGauche','phareDroit'].map(name=>{const o=middle(source,name);return at(part(g,source,name,'Phare',{origin:o,material:new T.MeshStandardMaterial({color:'#a7b2b6',emissive:'#fff1b3',emissiveIntensity:0,roughness:.25,side:T.DoubleSide})}),o);});
+ windows(g,source);
+ const wheels=rollers(g,source),headlights=headlamps(g,source);
  // Feux bleus : le montage d'origine du modèle, remplaçable par les choix de « Composer les CIS ».
- const lamps=(prefix,label='Feu bleu',build=spec.lamp)=>Object.keys(data.parts).filter(k=>k.startsWith(prefix)).map(name=>{const o=middle(source,name),material=build();return at(part(g,source,name,label,{origin:o,material,tinted:material.vertexColors}),o);});
- const frontBlue=lamps('feuAvant'),rearBlue=lamps('feuArriere'),rearAmber=lamps('orange','Balisage orange',spec.amberLamp),base=(name,label,zone)=>{const cover=part(g,source,spec.covers[zone],'Capot de rampe',{material:tint()});cover.castShadow=false;return[part(g,source,name,label),cover];},bases={Front:base('socleAvant','Embases des gyrophares','Front'),Rear:base('socleArriere','Rampe arrière','Rear')};
+ const frontBlue=lampsOf(g,source,'feuAvant','Feu bleu',spec.lamp),rearBlue=lampsOf(g,source,'feuArriere','Feu bleu',spec.lamp),rearAmber=lampsOf(g,source,'orange','Balisage orange',spec.amberLamp),base=(name,label,zone)=>[part(g,source,name,label),cap(g,source,spec.covers[zone])],bases={Front:base('socleAvant','Embases des gyrophares','Front'),Rear:base('socleArriere','Rampe arrière','Rear')};
  for(const l of [...frontBlue,...rearBlue])l.userData.glowWidth=l.position.z>0?.7:1.15;for(const name of Object.keys(data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
  for(const lamp of rearAmber)lamp.userData.amberPart=true;
  spec.interior(g);const {interior,cot}=g.userData;
