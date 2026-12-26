@@ -10,6 +10,8 @@ import {DEFAULT_PROFILE} from './player-profile.js';
 import {batchVehicle,batchStatic} from './batching.js';
 import {disposeObject} from './dispose.js';
 const mats=new Map(),panelMats=new Map();export const mat=(color,roughness=.75,metalness=0)=>{const key=color+':'+roughness+':'+metalness;if(!mats.has(key))mats.set(key,Object.assign(new T.MeshStandardMaterial({color,roughness,metalness}),{userData:{shared:true}}));return mats.get(key);};
+// Clignotant dessiné sur le modèle : c'est lui qui s'allume avec les feux de détresse.
+const indicator=(mesh,on)=>{if(on)mesh.userData.indicator=true;return mesh;};
 export function box(parent,w,h,d,color,x=0,y=0,z=0){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),typeof color==='object'?color:mat(color));mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
 export function cylinder(parent,r1,r2,h,color,x=0,y=0,z=0,n=12){const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,n),typeof color==='object'?color:mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 export function textTexture(text,{background='#cf372a',color='#ffffff',size=64,width=512,height=128}={}){const c=document.createElement('canvas');c.width=width;c.height=height;const x=c.getContext('2d');if(background){x.fillStyle=background;x.fillRect(0,0,width,height);}x.fillStyle=color;x.font=`bold ${size}px Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,width/2,height/2,width-16);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
@@ -245,7 +247,7 @@ export function utilityRear(parent,back,red,yellow){
   box(g,.07,.22,.045,black,side*.1,1.48,face-.105);
   for(const y of[1.04,2.24]){box(g,.12,.1,.09,metal,side*.89,y,face-.08);box(g,.035,.15,.1,metal,side*.935,y,face-.08);}
   box(g,.16,.77,.08,black,side*.99,1.17,face-.025);
-  for(const [y,color]of[[1.43,'#d93b32'],[1.22,'#e89b36'],[1.02,'#ede9cf'],[.84,'#d93b32']])box(g,.115,.14,.035,color,side*.99,y,face-.08);
+  for(const [y,color]of[[1.43,'#d93b32'],[1.22,'#e89b36'],[1.02,'#ede9cf'],[.84,'#d93b32']])indicator(box(g,.115,.14,.035,color,side*.99,y,face-.08),color==='#e89b36');
  }
  box(g,2.05,.17,.27,black,0,.63,back-.15);box(g,1.64,.065,.34,metal,0,.73,back-.28);
  for(let i=-5;i<=5;i++)box(g,.018,.008,.28,'#667779',i*.14,.767,back-.28);
@@ -426,7 +428,7 @@ for(const z of(rescue?[cabBack+.25]:[front-1.14,cabBack+.48]))box(g,.07,.06,.2,r
 // Marchepied : il s'arrête avant le garde-boue de la roue avant, quitte à être plus court ou reculé.
 const archEdge=front-1.24-((ccf?.88:tyre)+(epa?.12:.23))-.04,stepFront=Math.min(stepZ+.34,archEdge),stepBack=Math.min(stepZ-.34,stepFront-.42),stepLength=stepFront-stepBack,stepMid=(stepFront+stepBack)/2;
 truckMirror(g,side,front,raise);box(g,.35,.08,stepLength,silver,side*1.3,.89+raise,stepMid).name='Marchepied de cabine';box(g,.31,.08,stepLength-.07,silver,side*1.3,1.09+raise,stepMid);}
-box(g,1.35,.45,.05,rubber,0,1.58+raise,front+.055);for(let i=0;i<3;i++)box(g,1.24,.025,.06,silver,0,1.42+raise+i*.12,front+.085);frontBumper(g,2.48,.99+raise,.36,front+.1,ccf?rubber:'#d4dad7');for(const side of[-1,1]){headlights.push(box(g,.43,.25,.06,new T.MeshStandardMaterial({color:'#ecebdd',emissive:'#fff1b3',emissiveIntensity:0}),side*.91,1.1+raise,front+.32));box(g,.15,.13,.07,'#c3913c',side*1.13,1.1+raise,front+.32);}chevronPanel(g,1.15,1.82+raise,2.0+raise,front+.035,yellow);
+box(g,1.35,.45,.05,rubber,0,1.58+raise,front+.055);for(let i=0;i<3;i++)box(g,1.24,.025,.06,silver,0,1.42+raise+i*.12,front+.085);frontBumper(g,2.48,.99+raise,.36,front+.1,ccf?rubber:'#d4dad7');for(const side of[-1,1]){headlights.push(box(g,.43,.25,.06,new T.MeshStandardMaterial({color:'#ecebdd',emissive:'#fff1b3',emissiveIntensity:0}),side*.91,1.1+raise,front+.32));indicator(box(g,.15,.13,.07,'#c3913c',side*1.13,1.1+raise,front+.32),true);}chevronPanel(g,1.15,1.82+raise,2.0+raise,front+.035,yellow);
 const bodyFront=cabBack-.18,bodyLength=bodyFront-back,bodyZ=(bodyFront+back)/2;
 if(tanker){const tank=cylinder(g,1.16,1.16,bodyLength-.35,color,0,2.28,bodyZ,12);tank.rotation.x=Math.PI/2;for(const z of[bodyZ-1.8,bodyZ+1.8]){const strap=cylinder(g,1.18,1.18,.14,silver,0,2.28,z,12);strap.rotation.x=Math.PI/2;}cylinder(g,.4,.4,.15,silver,0,3.5,bodyZ,12);for(const side of[-1,1]){const label=sign(g,'CCGC • 12 000 L',4,.4,side*1.19,2.35,bodyZ,color,'#fff3d3');label.rotation.y=side*Math.PI/2;box(g,.05,.15,bodyLength-.2,yellow,side*1.2,1.65,bodyZ);}}else{(firstAid?premierSecoursShell(g,back,bodyLength,bodyZ,color):box(g,2.4,ccf?1.65:epa?.85:2.0,bodyLength,color,0,(ccf?1.95:epa?1.48:2.04)+raise,bodyZ));box(g,2.55,.14,bodyLength+.1,firstAid?white:silver,0,(ccf?2.85:epa?1.98:3.12)+raise,bodyZ);
 for(const side of[-1,1]){const x=side*1.225;if(ccf){box(g,.12,.48,bodyLength-.35,yellow,x,1.5+raise,bodyZ);box(g,.08,1.1,bodyLength*.45,color,x,2.08+raise,bodyZ-.43);const plaque=sign(g,options.longChassis?'CCFS • SAPEURS-POMPIERS':'SAPEURS-POMPIERS',bodyLength-.2,.25,x+side*.04,2.65+raise,bodyZ,color,'#f5f2dc');plaque.rotation.y=side*Math.PI/2;box(g,.07,.09,bodyLength,yellow,x,1.15+raise,bodyZ);box(g,.07,.09,bodyLength,yellow,x,2.68+raise,bodyZ);equipmentLocker(g,{side,z:bodyFront-.46,width:.72,height:1.14,y:1.9+raise,color:silver,frame:color});}else if(!firstAid){const lockers=epa?[{z:back+3.85,width:1.15},{z:back+2.7,width:.95},{z:back+.3,width:.45}]:Array.from({length:3},(_,i)=>({z:back+(i+.5)*bodyLength/3,width:bodyLength/3-.12}));for(const locker of lockers)equipmentLocker(g,{side,z:locker.z,width:locker.width,height:epa?.62:1.57,y:epa?1.51:2.1,color:rescue||epa?yellow:silver,frame:color});if(epa){for(const [z,span]of[[-.95,2.95],[-3.91,.42]])box(g,.07,.06,span,yellow,x+side*.02,1.17,z);}else box(g,.07,.06,bodyLength,yellow,x+side*.02,1.17,bodyZ);box(g,.07,.06,bodyLength,yellow,x+side*.02,epa?1.86:3.02,bodyZ);if(rescue){const plaque=sign(g,'SECOURS ROUTIER',bodyLength-.3,.24,x+side*.12,2.83,bodyZ,color,'#f5edb7');plaque.rotation.y=side*Math.PI/2;}}}
@@ -547,7 +549,7 @@ export function hoseReel(parent){
 
 function vsrRear(g,back,color,yellow){
  const face=back-.055,black='#253137',metal='#b8c3c4';box(g,2.34,2.03,.045,color,0,2.02,face);
- for(const side of[-1,1]){const stripe=box(g,1,1,1,yellow);reflectiveBands(stripe,side<0?-1.15:0,side<0?0:1.15,.98,3.03,-side,Array.from({length:14},(_,i)=>-1.7+i*.34),.17,face-.035);for(const [y,c]of[[2.62,'#d83129'],[2.43,'#e0a336'],[2.24,'#e4eadc']])box(g,.16,.14,.04,c,side*1.02,y,face-.08);}
+ for(const side of[-1,1]){const stripe=box(g,1,1,1,yellow);reflectiveBands(stripe,side<0?-1.15:0,side<0?0:1.15,.98,3.03,-side,Array.from({length:14},(_,i)=>-1.7+i*.34),.17,face-.035);for(const [y,c]of[[2.62,'#d83129'],[2.43,'#e0a336'],[2.24,'#e4eadc']])indicator(box(g,.16,.14,.04,c,side*1.02,y,face-.08),y===2.43);}
  box(g,1.25,.76,.035,yellow,0,1.72,face-.07);for(let i=0;i<6;i++)box(g,1.18,.012,.02,'#b5ad28',0,1.44+i*.11,face-.1);box(g,.11,.32,.055,black,0,1.7,face-.13);box(g,2.42,.11,.45,metal,0,.91,back-.22);g.userData.rearOverhang=.55;
 }
 // Échelle : face arrière en trois blocs, plateau en tôle larmée, échelles d'accès et vérins (d'après photos).
@@ -559,7 +561,7 @@ function aerialRear(g,back,bodyFront,color,yellow,silver){
   for(const y of[.86,1.06])box(rear,.4,.045,.17,'#7b8587',side*.83,y,face-.1);
   box(rear,.13,.84,.02,yellow,side*1.135,1.19,face-.03);
   const edge=box(rear,1,1,1,red);edge.name='Chevrons réfléchissants ajustés';reflectiveBands(edge,side<0?-1.2:1.07,side<0?-1.07:1.2,.77,1.61,-side,Array.from({length:18},(_,i)=>i*.24-1.2),.12,face-.045);
-  for(const [y,c]of[[1.32,'#d83129'],[.88,'#ff9d16']]){const lamp=cylinder(rear,.055,.055,.03,c,side*.46,y,face-.05,14);lamp.rotation.x=Math.PI/2;}
+  for(const [y,c]of[[1.32,'#d83129'],[.88,'#ff9d16']]){const lamp=cylinder(rear,.055,.055,.03,c,side*.46,y,face-.05,14);lamp.rotation.x=Math.PI/2;indicator(lamp,y===.88);}
   // Accès au plateau et vérins de calage repliés dans les bas de caisse.
   box(rear,.05,.86,.46,black,side*1.205,1.2,back+5.08);for(const dz of[-.2,.2])box(rear,.05,.92,.045,silver,side*1.265,1.2,back+5.08+dz);for(let i=0;i<4;i++)box(rear,.07,.035,.4,silver,side*1.275,.86+i*.23,back+5.08);
   for(const z of[back+.34,bodyFront-1.52]){box(rear,.05,.24,.42,black,side*1.205,.86,z);box(rear,.05,.16,.3,silver,side*1.235,.86,z);box(rear,.06,.05,.36,yellow,side*1.245,.75,z);}
@@ -592,7 +594,7 @@ function aerialTurntable(turret,color,yellow,silver){
 function pumpRear(g,back,color,lightPump){
  const group=new T.Group();group.name='Pompe et dévidoirs arrière';g.add(group);const face=back-.045,yellow='#e5ed38',metal='#b7c0c0',black='#253137';
  box(group,2.32,2.0,.035,color,0,2.02,face);
- for(const side of[-1,1]){const stripe=box(group,1,1,1,yellow);reflectiveBands(stripe,side<0?-1.15:.84,side<0?-.84:1.15,1.05,3.0,-side,Array.from({length:15},(_,i)=>i*.32-1.8),.16,face-.023);box(group,.27,.43,.065,black,side*1.02,2.52,face-.045);for(const [y,c]of[[2.63,'#d83129'],[2.51,'#e0a336'],[2.39,'#e4eadc']])box(group,.22,.095,.035,c,side*1.02,y,face-.09);}
+ for(const side of[-1,1]){const stripe=box(group,1,1,1,yellow);reflectiveBands(stripe,side<0?-1.15:.84,side<0?-.84:1.15,1.05,3.0,-side,Array.from({length:15},(_,i)=>i*.32-1.8),.16,face-.023);box(group,.27,.43,.065,black,side*1.02,2.52,face-.045);for(const [y,c]of[[2.63,'#d83129'],[2.51,'#e0a336'],[2.39,'#e4eadc']])indicator(box(group,.22,.095,.035,c,side*1.02,y,face-.09),y===2.51);}
  // Coffre arrière identique aux coffres latéraux : rideau à lames, étagères et tuyaux visibles à l'ouverture.
  equipmentLocker(g,{rear:back-.03,y:2.36,width:1.6,height:1.12,color:metal,frame:color});
  box(group,1.65,.64,.06,black,0,1.44,face-.047);

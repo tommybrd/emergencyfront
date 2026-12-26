@@ -911,3 +911,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : prendre ce modèle comme VSAV, fidèle à l'original pour les gyrophares, puis le publier.
 - Vérifié par test (`tests/vehicle-models.mjs`) : 4 feux bleus, 3 feux orange, aucun feu de calandre, roues au sol, portes, brancard, livrée « Rouge uni », modèle par défaut et retour au modèle dessiné par le jeu.
 - Vérifié à l'image : avant, arrière, portes ouvertes, nuit, et VSAV en remise dans la caserne.
+
+## Feux et modèle unique de VSAV v273 — 26 décembre 2026
+
+- Demandes : clignotants dans les phares ; gyrophares trop blancs ; LED de la rampe arrière sous le capot bleu ; ne garder que le VSAV d'Alkis.
+- Vérifié par test : `tests/hazard-lamps.mjs` (18 engins, chaque clignotant reste dans son optique) et `tests/vehicle-models.mjs` (LED sous le capot, couleur franche, anciennes sauvegardes).
+- Vérifié à l'image : tous les engins, avant et arrière, jour ; VSAV aussi de nuit.

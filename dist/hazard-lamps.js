@@ -1,38 +1,44 @@
 import * as T from 'three';
+import {lampGlow} from './rotary-beacons.js';
 
-// Feux de détresse : quatre clignotants orange aux angles de l'engin, créés au premier allumage.
+// Feux de détresse : ce sont les clignotants du véhicule lui-même qui s'allument, dans ses optiques.
+// Aucun feu n'est ajouté à côté : sans clignotant dessiné, l'extrémité du phare ou du feu arrière clignote.
 export const HAZARD_PERIOD=760;
 export const hazardLit=now=>now%HAZARD_PERIOD<HAZARD_PERIOD*.55;
-const box=new T.Box3(),center=new T.Vector3(),size=new T.Vector3(),origin=new T.Vector3(),direction=new T.Vector3();
+let lens=null;
+const material=()=>lens??=Object.assign(new T.MeshBasicMaterial({color:'#ff8a0a',toneMapped:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-10}),{userData:{shared:true}});
+const bounds=mesh=>{mesh.geometry.computeBoundingBox();return mesh.geometry.boundingBox;};
+const centre=(model,mesh)=>model.worldToLocal(mesh.localToWorld(bounds(mesh).getCenter(new T.Vector3())));
 
-function lamp(model,x,y,z,side,forward){
- const material=new T.MeshStandardMaterial({color:'#d9660a',emissive:'#ff6a00',emissiveIntensity:0,roughness:.3});
- const lens=new T.Mesh(new T.BoxGeometry(.2,.13,.07),material);lens.name='Feu de détresse';lens.position.set(x,y,z);model.add(lens);
- const glow=new T.Mesh(new T.CircleGeometry(.19,18),new T.MeshBasicMaterial({color:'#ff7a00',transparent:true,opacity:.38,depthWrite:false,side:T.DoubleSide}));
- glow.position.set(x+side*.02,y,z+forward*.05);glow.visible=false;model.add(glow);
- return {lens,glow};
+// Bout avant ou arrière de l'optique : le halo s'y place, même si la pièce englobe un répétiteur de rétroviseur.
+function tip(model,mesh,forward){
+ const p=mesh.geometry.attributes.position,v=new T.Vector3(),points=[];for(let i=0;i<p.count;i++)points.push(model.worldToLocal(mesh.localToWorld(v.fromBufferAttribute(p,i))).clone());
+ const edge=Math.max(...points.map(q=>q.z*forward)),near=points.filter(q=>q.z*forward>edge-.3);return near.reduce((s,q)=>s.add(q),new T.Vector3()).divideScalar(near.length);
 }
-// La face arrière se lit sur la carrosserie : les modèles n'ont pas tous le même repère de longueur.
-function rearFace(model,x,y,length){
- const solids=[];model.traverse(m=>{if(m.isMesh&&m.visible&&m.material?.isMeshStandardMaterial)solids.push(m);});
- model.updateWorldMatrix(true,true);
- origin.set(x,y,-length).applyMatrix4(model.matrixWorld);direction.set(0,0,1).transformDirection(model.matrixWorld);
- const hit=new T.Raycaster(origin,direction,0,length).intersectObjects(solids,false)[0];
- return hit?hit.distance-length-.03:-length/2-.02;
+// Même surface que la pièce d'origine, allumée par-dessus.
+function overlay(mesh){const m=new T.Mesh(mesh.geometry,material());m.scale.setScalar(mesh.geometry.type==='BoxGeometry'?1.02:1);return m;}
+// Tiers extérieur d'un phare ou d'un feu.
+function outerThird(mesh,side){
+ const b=bounds(mesh),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),m=new T.Mesh(new T.BoxGeometry(s.x*.34,s.y*1.02,s.z*1.04),material());m.position.set(c.x+side*s.x*.335,c.y,c.z);return m;
 }
 function install(model){
- const lamps=[],length=model.userData.length||6;
- for(const head of model.userData.headlights||[]){
-  head.geometry.computeBoundingBox();head.updateMatrix();box.copy(head.geometry.boundingBox).applyMatrix4(head.matrix);box.getCenter(center);box.getSize(size);
-  const side=Math.sign(center.x)||1,x=center.x+side*Math.min(.12,size.x*.3),y=center.y-size.y/2-.09;
-  lamps.push(lamp(model,x,y,box.max.z,side,1),model.userData.hazardRear?lamp(model,side*model.userData.hazardRear.x,model.userData.hazardRear.y,model.userData.hazardRear.z,side,-1):lamp(model,x,y,rearFace(model,x,y,length),side,-1));
- }
+ model.updateWorldMatrix(true,true);const lamps=[],covered=new Set(),u=model.userData;
+ const add=(parent,mesh,side,forward)=>{
+  mesh.name='Clignotant allumé';mesh.visible=false;parent.add(mesh);mesh.updateWorldMatrix(true,false);covered.add(side+'|'+forward);
+  const at=tip(model,mesh,forward),glow=lampGlow('#ff8a1a',.5);glow.position.set(at.x+side*.03,at.y,at.z+forward*.1);glow.visible=false;model.add(glow);lamps.push({mesh,glow});
+ };
+ const drawn=[];model.traverse(o=>{if(o.isMesh&&o.userData.indicator)drawn.push(o);});
+ for(const mesh of drawn){const c=centre(model,mesh);add(mesh,overlay(mesh),Math.sign(c.x)||1,Math.sign(c.z)||1);}
+ for(const head of u.headlights||[]){const side=Math.sign(centre(model,head).x)||1;if(!covered.has(side+'|1'))add(head,outerThird(head,side),side,1);}
+ // À défaut de feu arrière dessiné, les deux modules extrêmes du balisage orange d'origine.
+ const rear=(u.rearAmber||[]).filter(l=>l.parent).map(l=>({l,c:centre(model,l)})).sort((a,b)=>a.c.x-b.c.x);
+ if(rear.length>1)for(const [side,{l}]of[[-1,rear[0]],[1,rear.at(-1)]])if(!covered.has(side+'|-1'))add(l,overlay(l),side,-1);
  return lamps;
 }
 export function updateHazardLamps(model,on,now){
  let lamps=model.userData.hazardLamps;
  if(!on&&!lamps)return;
  lamps??=model.userData.hazardLamps=install(model);
- const lit=on&&hazardLit(now);
- for(const {lens,glow} of lamps){lens.visible=on;lens.material.emissiveIntensity=lit?1.8:0;glow.visible=lit;}
+ const lit=!!on&&hazardLit(now);
+ for(const {mesh,glow}of lamps)mesh.visible=glow.visible=lit;
 }

@@ -44,7 +44,7 @@ export function dusterModel(parent){
   // Y-shaped corner lamps wrapping onto the flank.
   const tail=new T.MeshStandardMaterial({color:'#ff2b2b',emissive:'#d1060d',emissiveIntensity:.9}),smoke='#2b1416';
   box(g,.22,.3,.045,smoke,side*.73,1.06,back-.07);box(g,.05,.26,.26,smoke,side*(w-.01),1.07,back+.12);
-  box(g,.05,.22,.012,tail,side*.77,1.06,back-.098);box(g,.18,.035,.012,tail,side*.67,1.15,back-.098);box(g,.18,.035,.012,tail,side*.67,.97,back-.098);box(g,.012,.035,.2,tail,side*(w+.02),1.15,back+.12);
+  box(g,.05,.22,.012,tail,side*.77,1.06,back-.098);box(g,.18,.035,.012,tail,side*.67,1.15,back-.098);box(g,.18,.035,.012,tail,side*.67,.97,back-.098).userData.indicator=true;box(g,.012,.035,.2,tail,side*(w+.02),1.15,back+.12);
  }
  box(g,1.83,.26,.22,yellow,0,.76,front);box(g,1.32,.25,.04,black,0,.78,front+.13);box(g,1.78,.18,.16,black,0,.55,front+.04);
  box(g,1.03,.13,.04,black,0,1.04,front+.055);

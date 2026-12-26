@@ -118,13 +118,13 @@ export function scenicModel(parent,color,{unmarked=false,signal=unmarked?'magnet
   drape(g,'fascia',[[s*.4,.12],[s*.62,.08],[s*.9,.1],[s*.9,.46],[s*.8,.42],[s*.62,.25],[s*.4,.17]],'#101417',{lift:1,name:'Optique'});
   headlights.push(drape(g,'fascia',[[s*.5,.155],[s*.87,.17],[s*.87,.36],[s*.8,.34],[s*.64,.225],[s*.5,.18]],lens,{lift:3,name:'Phare'}));
   for(let i=0;i<3;i++)drape(g,'fascia',[[s*.8,.2+i*.05],[s*.87,.215+i*.05],[s*.87,.225+i*.05],[s*.8,.21+i*.05]],'#101417',{lift:5});
-  drape(g,'fascia',[[s*.62,.1],[s*.87,.115],[s*.87,.145],[s*.62,.13]],'#e0701f',{lift:3});
+  drape(g,'fascia',[[s*.62,.1],[s*.87,.115],[s*.87,.145],[s*.62,.13]],'#e0701f',{lift:3}).userData.indicator=true;
   // Antibrouillards cernés de chrome.
   drape(g,'nose',[[s*.56,.44],[s*.86,.47],[s*.86,.57],[s*.62,.53]],black,{lift:1});
   drape(g,'nose',[[s*.54,.54],[s*.87,.585],[s*.87,.6],[s*.54,.56]],chrome,{lift:2});
   // Feux arrière : grande équerre rouge qui descend du montant et s'étire sur le hayon.
   const red=new T.MeshStandardMaterial({color:'#c2151d',emissive:'#a3080d',emissiveIntensity:.55,roughness:.2,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-6});
-  drape(g,on,[[u(-1.86),.965],[u(-2.235),.93],[u(-2.235),1.07],[u(-2.03),1.07]],red,{lift:2,name:'Feu arrière'});
+  drape(g,on,[[u(-1.86),.965],[u(-2.235),.93],[u(-2.235),1.07],[u(-2.03),1.07]],red,{lift:2,name:'Feu arrière'}).userData.indicator=true;
   drape(g,'tail',[[s*.42,.95],[s*.92,.92],[s*.92,1.09],[s*.55,1.06]],red,{lift:2,name:'Feu arrière'});
   hull(g,[[-2.0,1.05],[-2.19,1.04],[-2.16,1.2],[-2.09,1.42],[-2.06,1.42]],.09,red,{center:s*.875,steps:1,bevel:.006});
   drape(g,'tail',[[s*.5,.985],[s*.82,.97],[s*.82,1.0],[s*.54,1.01]],'#f1e4dc',{lift:4});

@@ -62,7 +62,7 @@ D'après `FireHouseAlarm.wav` de **Bip FR V1.0.0**, auteur **AgEnT-007**, Urgenc
 - [Fiche du son et licence](https://urgencesmods.fr/mods/sons/bip-fr-pour-lspdfr-firecallouts/)
 - [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr)
 
-## VSAV Renault Master par défaut (Alkis)
+## VSAV Renault Master (Alkis)
 
 Fichier : `dist/vehicules/vsav-master-alkis.js`.
 
@@ -70,25 +70,6 @@ D'après **Renault Master VSAV SDIS 13**, publié par **Alkis** sur Urgences Mod
 
 - [Fiche du modèle et licence](https://urgencesmods.fr/mods/vehicules/renault-master-vsav-reflect-non-els-fivem/)
 - [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr)
-
-## VSAV Renault Master
-
-Fichiers : `dist/vehicules/vsav-master.js` et `dist/vehicules/vsav-master-2019.js` (même carrosserie ; face avant, feux et marquages dessinés pour Valmont par `tools/vehicules/master-2019.mjs`).
-
-D'après **Nouveaux VSAV SDMIS 69**, auteur **Kive365**, 3D Warehouse, sous **General Model License** : usage permis dans une œuvre combinée, sans redistribution du modèle seul. Géométrie allégée, recolorée, découpée et intégrée au jeu ; textures et logos d'origine non repris. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code.
-
-- [Fiche du modèle](https://3dwarehouse.sketchup.com/model/uace2868d-1c6a-4519-9f2e-91cda25287f7)
-- [Conditions de 3D Warehouse](https://3dwarehouse.sketchup.com/tos/)
-
-## VSAV Renault Master cellule et intérieur
-
-Fichiers : `dist/vehicules/vsav-sdis78.js`, `dist/vehicules/interieur-vsav.js`.
-
-D'après **VSAV SDIS 78**, auteur **Joachim**, et **interieur vsav**, auteur **steve le skieur**, 3D Warehouse, sous **General Model License** : usage permis dans une œuvre combinée, sans redistribution des modèles seuls. Géométrie allégée, recolorée, découpée et intégrée au jeu ; textures, marques, plaque et nom de service d'origine non repris. Les fichiers téléchargés ne sont pas dans ce dépôt. Ces modèles ne sont pas couverts par la licence du code.
-
-- [Fiche du véhicule](https://3dwarehouse.sketchup.com/model/6bb54ea033a8c23827844c67522140e6/VSAV-SDIS-78)
-- [Fiche de l'intérieur](https://3dwarehouse.sketchup.com/model/b7a3a9c4-b452-4b8b-82b6-516f66f7e436/interieur-vsav)
-- [Conditions de 3D Warehouse](https://3dwarehouse.sketchup.com/tos/)
 
 ## Polices
 

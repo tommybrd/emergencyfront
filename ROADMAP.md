@@ -938,3 +938,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Nouveau modèle par défaut des VSAV (CIS Centre et CIS Sud) : `dist/vehicules/vsav-master-alkis.js`, livrée en image, cellule et brancard du modèle, rampe arrière bleue avec trois feux orange. Pas de feux de calandre : le modèle n'en a pas.
 - Les autres modèles restent au choix dans « Composer les CIS » ; le modèle dessiné par le jeu sert de secours si le fichier ne se charge pas.
 - Licence CC BY-NC : à remplacer si le jeu devenait payant ou financé par la publicité.
+
+## Feux dans les optiques, un seul modèle de VSAV v273 — 26 décembre 2026
+
+- Feux de détresse (`dist/hazard-lamps.js`) : les clignotants dessinés sur le véhicule s'allument (`userData.indicator`). Sans clignotant dessiné, c'est le bout du phare, ou le module extrême du balisage orange à l'arrière. Plus aucun bloc ajouté à côté.
+- Gyrophares et rampes : couleur franche hors du rendu cinéma, halo en fondu normal. Ils ne virent plus au blanc.
+- VSAV d'Alkis : LED d'origine du modèle sous le capot bleu translucide, clignotants d'origine jusqu'aux rétroviseurs.
+- Un seul modèle pour tous les VSAV ; les trois autres et leur intérieur sont retirés. Une ancienne sauvegarde revient au modèle d'Alkis. La cellule dessinée par le jeu reste le secours de chargement et sert au SMUR.
