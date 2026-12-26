@@ -926,3 +926,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Sirène de police v270 — 26 décembre 2026
 
 - La police (PM, PN, BAC) a son propre deux-tons, celui de Théo (CC BY 4.0) ; la gendarmerie garde le sien. Les deux peuvent sonner ensemble.
+
+## Sirènes de police et de gendarmerie v271 — 26 décembre 2026
+
+- Police (PM, PN, BAC) et gendarmerie : deux-tons de Guncharted78 (CC BY-NC-ND 4.0), choisis à l'écoute par le joueur. Fichiers inchangés, boucle et volume gérés par le jeu.
+- Si le jeu devenait payant ou financé par la publicité, ces deux sons et l'alarme incendie seraient à remplacer.
+- Alarme d'évacuation dans les bâtiments publics (centre commercial, bureaux) : elle sonne dès l'appel, selon la distance, et s'arrête à la fin de la reconnaissance (`dist/building-alarm.js`).

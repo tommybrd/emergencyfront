@@ -9,8 +9,19 @@ const oneShot=new Audio(new URL('./deux-tons.mp3',import.meta.url));oneShot.prel
 const smurToneUrl=new URL('./deux-tons-smur.wav',import.meta.url);
 const smurTone=new Audio(smurToneUrl);smurTone.preload='auto';smurTone.volume=volume;
 const smurOneShot=new Audio(smurToneUrl);smurOneShot.preload='auto';smurOneShot.loop=false;smurOneShot.volume=volume;
-const gendarmerieTone=new Audio(new URL('./sirene-gendarmerie.wav',import.meta.url));gendarmerieTone.preload='auto';gendarmerieTone.loop=true;gendarmerieTone.volume=volume;
-const policeTone=new Audio(new URL('./sirene-police.wav',import.meta.url));policeTone.preload='auto';policeTone.loop=true;policeTone.volume=volume;
+// Deux-tons d'une seconde environ, joués tels quels en boucle : Web Audio évite le blanc entre deux tours. Le volume est réglé ici, jamais dans les fichiers.
+function loopClip(url,level){
+ let buffer=null,loading=null,source=null,output=null,spare=null,value=0;
+ const load=()=>{loading??=fetch(url).then(r=>r.arrayBuffer()).then(data=>ctx.decodeAudioData(data)).then(b=>{buffer=b;}).catch(()=>{spare=new Audio(url);spare.loop=true;spare.volume=value;});};
+ return {
+  get paused(){return spare?spare.paused:!source;},
+  get volume(){return value;},
+  set volume(v){value=v*level;if(output)output.gain.value=value;if(spare)spare.volume=value;},
+  play(){if(!ctx)return;if(spare){spare.play().catch(()=>{});return;}if(!buffer){load();return;}output??=ctx.createGain();output.connect(ctx.destination);output.gain.value=value;source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(output);source.start();},
+  pause(){if(spare)spare.pause();if(source){source.stop();source.disconnect();source=null;}}
+ };
+}
+const policeTone=loopClip(new URL('./sirene-police.wav',import.meta.url),.31),gendarmerieTone=loopClip(new URL('./sirene-gendarmerie.wav',import.meta.url),.42),buildingAlarm=loopClip(new URL('./alarme-incendie.wav',import.meta.url),.24);
 
 export function sirenOnce(samu=false){if(!on)return;const clip=samu?smurOneShot:oneShot;clip.pause();clip.currentTime=0;clip.play().catch(()=>{});}
 export const isSoundOn=()=>on;
@@ -39,7 +50,8 @@ const unitGain=gain=>Number.isFinite(gain)?Math.max(0,Math.min(1,gain)):0;
 export function syncSiren(active,gain=1,momentaryGain=1,smurActive=false,smurGain=gain){sirenGain=unitGain(gain);smurSirenGain=unitGain(smurGain);heldGain=unitGain(momentaryGain);oneShot.volume=smurOneShot.volume=volume*heldGain;if(Date.now()<sampleUntil)return;const duck=voiceSpeaking?.28:1;twoTone.volume=volume*sirenGain*duck;smurTone.volume=volume*smurSirenGain*duck;oneShot.volume=smurOneShot.volume=volume*heldGain*duck;twoTone.loop=smurTone.loop=true;if(active&&on)sound('siren');else if(!twoTone.paused)stopSiren(false);if(smurActive&&on)sound('siren',true);else if(!smurTone.paused)stopSiren(true);}
 
 // Chaque force a son deux-tons : gendarmerie d'un côté, police (PM, PN, BAC) de l'autre.
-function syncLawTone(clip,active,gain){clip.volume=volume*unitGain(gain)*(voiceSpeaking?.28:1);if(active&&on&&Date.now()>=sampleUntil){if(clip.paused)clip.play().catch(()=>{});}else if(!clip.paused)clip.pause();}
+export function syncBuildingAlarm(gain=0){syncLawTone(buildingAlarm,gain>.004,gain);}
+function syncLawTone(clip,active,gain){clip.volume=volume*unitGain(gain)*(voiceSpeaking?.28:1);if(active&&on&&Date.now()>=sampleUntil){if(clip.paused)clip.play();}else if(!clip.paused)clip.pause();}
 export function syncPoliceSiren(active,gain=0,gendarmerieActive=false,gendarmerieGain=0){syncLawTone(policeTone,active,gain);syncLawTone(gendarmerieTone,gendarmerieActive,gendarmerieGain);}
 export function holdSiren(pressed,gain=heldGain,samu=false){heldGain=unitGain(gain);const clip=samu?smurOneShot:oneShot;clip.volume=volume*heldGain;clip.loop=true;if(pressed&&on){const other=samu?oneShot:smurOneShot;other.pause();other.currentTime=0;if(clip.paused||clip.ended){clip.currentTime=0;clip.play().catch(()=>{});}}else{for(const audio of [oneShot,smurOneShot]){audio.pause();audio.currentTime=0;}}}
 

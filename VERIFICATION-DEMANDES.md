@@ -899,3 +899,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Demande : récupérer les sons d'Urgences Mods pour plus de réalisme. 32 archives examinées ; seul le deux-tons de police de Théo est intégré (licence claire, enregistrement absent des autres packs, notes mesurées à 437 et 582 Hz).
 - Vérifié par test (`tests/police-siren.mjs`) : police et gendarmerie jouent chacune leur son, ensemble ou séparément, et se coupent avec le son du jeu.
+
+## Sirènes de police et de gendarmerie v271 — 26 décembre 2026
+
+- Demande : son n° 6 pour la police et n° 7 pour la gendarmerie. Pompiers et SMUR inchangés.
+- Vérifié par test (`tests/police-siren.mjs`) : chaque force joue son fichier en boucle, seule ou avec l'autre ; les fichiers sont identiques à ceux de l'auteur.
+- Demande : son n° 14 pour les alarmes incendie des bâtiments publics. Vérifié par test (`tests/building-alarm.mjs`) : feux et alarmes du centre commercial seulement, arrêt après reconnaissance.

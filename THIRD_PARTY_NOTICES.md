@@ -44,23 +44,23 @@ Fichier : `dist/deux-tons-smur.wav`.
 - [Fiche du son et licence](https://lasonotheque.org/ambulance-sirene-2-s1464.html)
 - [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr)
 
-## Sirène de gendarmerie
+## Sirènes de police et de gendarmerie
 
-Fichier : `dist/sirene-gendarmerie.wav`.
+Fichiers : `dist/sirene-police.wav` (`PoliceFR.wav`) et `dist/sirene-gendarmerie.wav` (`GendarmerieFR.wav`).
 
-**Gendarmerie, sirène extérieure véhicule**, identifiant 886, banque de sons de **Joseph SARDIN**, LaSonotheque (aucun auteur propre au son sur la fiche), licence **CC0** vérifiée sur la fiche source. Son fourni par le joueur au format Ogg Vorbis, décodé en PCM 16 bits / 48 kHz mono pour la lecture dans les navigateurs, sans montage ni changement de vitesse.
+**Pack de sirènes françaises / French Sirens Pack v3.0**, « edited and mastered by » **Guncharted78**, Urgences Mods, sous licence **Creative Commons Attribution, pas d'utilisation commerciale, pas de modification 4.0 (CC BY-NC-ND 4.0)** indiquée sur la fiche source. Fichiers repris à l'identique, seulement renommés ; la répétition et le volume sont gérés par le jeu pendant la lecture. Ces deux fichiers ne sont pas couverts par la licence MIT du code : ils doivent rester inchangés et ne peuvent pas servir à un usage commercial. Aucun son d'origine de Grand Theft Auto V n'est repris.
 
-- [Fiche du son et licence](https://lasonotheque.org/sirene-exterieure-gendarmerie-s0886.html)
-- [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr)
+- [Fiche du pack et licence](https://urgencesmods.fr/mods/sons/pack-de-sirenes-francaises-french-sirens-pack-v3-0/)
+- [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr)
 
-## Sirène de police
+## Alarme incendie des bâtiments publics
 
-Fichier : `dist/sirene-police.wav`.
+Fichier : `dist/alarme-incendie.wav`.
 
-D'après **PACK DEUX TON SUPER REALISTE**, auteur **Théo**, Urgences Mods, sous licence **Creative Commons Attribution 4.0 (CC BY 4.0)** indiquée sur la fiche source. Modifié pour Valmont : seul le deux-tons de police est repris, extrait de l'archive sonore, raccordé et répété en boucle d'environ 11 secondes, volume réduit. Aucun son d'origine de Grand Theft Auto V n'est repris.
+D'après `FireHouseAlarm.wav` de **Bip FR V1.0.0**, auteur **AgEnT-007**, Urgences Mods, sous licence **Creative Commons Attribution, pas d'utilisation commerciale 4.0 (CC BY-NC 4.0)** indiquée sur la fiche source ; l'origine de l'enregistrement n'y est pas précisée. Modifié pour Valmont : extrait d'environ 4 secondes raccordé en boucle, volume réduit. Ce fichier n'est pas couvert par la licence MIT du code et ne peut pas servir à un usage commercial.
 
-- [Fiche du son et licence](https://urgencesmods.fr/mods/sons/pack-deux-ton-super-realiste/)
-- [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+- [Fiche du son et licence](https://urgencesmods.fr/mods/sons/bip-fr-pour-lspdfr-firecallouts/)
+- [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr)
 
 ## VSAV Renault Master
 

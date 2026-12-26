@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {alarmRinging,buildingAlarmGain} from '../dist/building-alarm.js';
+import {INCIDENTS} from '../dist/incident-catalog.js';
+import {locateIncident} from '../dist/incident-location.js';
+const base={type:'INC',status:'active',site:{kind:'building',style:'mall',position:[206,88]}};
+assert(alarmRinging(base),'a fire call in the shopping centre rings');
+assert(!alarmRinging({...base,reconComplete:true}),'the crew silences it after reconnaissance');
+assert(!alarmRinging({...base,status:'closed'}));assert(!alarmRinging({...base,type:'SAP'}),'medical calls stay silent');
+assert(!alarmRinging({...base,site:{...base.site,style:'house'}}),'homes have no evacuation alarm');assert(!alarmRinging({type:'INC'}));
+assert.equal(buildingAlarmGain([],()=>1),0);assert.equal(buildingAlarmGain([base,{...base,site:{...base.site,position:[0,0]}}],p=>p[0]/412),.5,'the nearest alarm wins');
+const placed=id=>{const c=structuredClone(INCIDENTS.find(i=>i.id===id));locateIncident(c,()=>.5);c.status='active';return c;};
+for(const id of['inc-alarme','inc-commerce'])assert(alarmRinging(placed(id)),id+' rings where the game places it');
+for(const id of['inc-maison','inc-appartement','inc-foret','inc-vehicule','sap-malaise-commerce'])assert(!alarmRinging(placed(id)),id+' stays silent');
+console.log('PASS evacuation alarm in public buildings');
