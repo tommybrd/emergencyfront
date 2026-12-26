@@ -932,3 +932,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Police (PM, PN, BAC) et gendarmerie : deux-tons de Guncharted78 (CC BY-NC-ND 4.0), choisis à l'écoute par le joueur. Fichiers inchangés, boucle et volume gérés par le jeu.
 - Si le jeu devenait payant ou financé par la publicité, ces deux sons et l'alarme incendie seraient à remplacer.
 - Alarme d'évacuation dans les bâtiments publics (centre commercial, bureaux) : elle sonne dès l'appel, selon la distance, et s'arrête à la fin de la reconnaissance (`dist/building-alarm.js`).
+
+## VSAV Renault Master d'Alkis v272 — 26 décembre 2026
+
+- Nouveau modèle par défaut des VSAV (CIS Centre et CIS Sud) : `dist/vehicules/vsav-master-alkis.js`, livrée en image, cellule et brancard du modèle, rampe arrière bleue avec trois feux orange. Pas de feux de calandre : le modèle n'en a pas.
+- Les autres modèles restent au choix dans « Composer les CIS » ; le modèle dessiné par le jeu sert de secours si le fichier ne se charge pas.
+- Licence CC BY-NC : à remplacer si le jeu devenait payant ou financé par la publicité.

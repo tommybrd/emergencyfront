@@ -905,3 +905,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : son n° 6 pour la police et n° 7 pour la gendarmerie. Pompiers et SMUR inchangés.
 - Vérifié par test (`tests/police-siren.mjs`) : chaque force joue son fichier en boucle, seule ou avec l'autre ; les fichiers sont identiques à ceux de l'auteur.
 - Demande : son n° 14 pour les alarmes incendie des bâtiments publics. Vérifié par test (`tests/building-alarm.mjs`) : feux et alarmes du centre commercial seulement, arrêt après reconnaissance.
+
+## VSAV Renault Master d'Alkis v272 — 26 décembre 2026
+
+- Demande : prendre ce modèle comme VSAV, fidèle à l'original pour les gyrophares, puis le publier.
+- Vérifié par test (`tests/vehicle-models.mjs`) : 4 feux bleus, 3 feux orange, aucun feu de calandre, roues au sol, portes, brancard, livrée « Rouge uni », modèle par défaut et retour au modèle dessiné par le jeu.
+- Vérifié à l'image : avant, arrière, portes ouvertes, nuit, et VSAV en remise dans la caserne.

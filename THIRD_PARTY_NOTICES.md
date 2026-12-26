@@ -62,6 +62,15 @@ D'après `FireHouseAlarm.wav` de **Bip FR V1.0.0**, auteur **AgEnT-007**, Urgenc
 - [Fiche du son et licence](https://urgencesmods.fr/mods/sons/bip-fr-pour-lspdfr-firecallouts/)
 - [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr)
 
+## VSAV Renault Master par défaut (Alkis)
+
+Fichier : `dist/vehicules/vsav-master-alkis.js`.
+
+D'après **Renault Master VSAV SDIS 13**, publié par **Alkis** sur Urgences Mods ; crédits de la fiche : Théo (conversion et textures), LCPDFR (rampe 3D), Alkis (conversion), UrgenceGame (version addon). Licence **Creative Commons Attribution, pas d'utilisation commerciale 4.0 (CC BY-NC 4.0)** indiquée sur la fiche source ; l'origine du modèle 3D de départ n'y est pas précisée. Modifié pour Valmont : géométrie allégée, livrée simplifiée, logos du SDIS 13 et du carrossier retirés, portes, feux et brancard adaptés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code et ne peut pas servir à un usage commercial.
+
+- [Fiche du modèle et licence](https://urgencesmods.fr/mods/vehicules/renault-master-vsav-reflect-non-els-fivem/)
+- [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.fr)
+
 ## VSAV Renault Master
 
 Fichiers : `dist/vehicules/vsav-master.js` et `dist/vehicules/vsav-master-2019.js` (même carrosserie ; face avant, feux et marquages dessinés pour Valmont par `tools/vehicules/master-2019.mjs`).
