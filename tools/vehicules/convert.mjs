@@ -13,11 +13,11 @@ export function pieces(list,step=1e-4){
 }
 const hsl=([r,g,b])=>{const a=Math.max(r,g,b),i=Math.min(r,g,b),d=a-i,l=(a+i)/2,s=d?d/(1-Math.abs(2*l-1)):0,h=!d?0:a===r?((g-b)/d+6)%6:a===g?(b-r)/d+2:(r-g)/d+4;return[h*60,s,l];};
 const srgb=c=>c.map(v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055);
-export const materialInfo=(json,i)=>{const m=json.materials?.[i]||{},p=m.pbrMetallicRoughness||{},c=p.baseColorFactor||[1,1,1,1],tex=p.baseColorTexture?.index;return {name:m.name||`matière ${i}`,color:srgb(c.slice(0,3)),alpha:c[3]??1,image:tex===undefined?null:json.textures[tex].source};};
+export const materialInfo=(json,i)=>{const m=json.materials?.[i]||{},p=m.pbrMetallicRoughness||{},c=p.baseColorFactor||[1,1,1,1],tex=p.baseColorTexture?.index;return {name:m.name||`matière ${i}`,color:m.srgb?c.slice(0,3):srgb(c.slice(0,3)),alpha:c[3]??1,image:tex===undefined?null:json.textures[tex].source};};
 const isBlue=m=>{const [h,s]=hsl(m.color);return m.image===null&&h>=195&&h<=255&&s>=.45;};
 // options : length (longueur réelle), turn (0, 90, 180, 270° autour de la verticale), drop(piece,index)
 export function convert(glb,options={}){
- const {list,skipped}=triangles(glb),raw=list.length;let tris=dedupe(list);const mats=(glb.json.materials||[]).map((_,i)=>materialInfo(glb.json,i)),mat=i=>mats[i]||{name:'sans matière',color:[.8,.8,.8],alpha:1,image:null};
+ const {list,skipped}=glb.list?glb:triangles(glb),raw=list.length;let tris=dedupe(list);const mats=(glb.json.materials||[]).map((_,i)=>materialInfo(glb.json,i)),mat=i=>mats[i]||{name:'sans matière',color:[.8,.8,.8],alpha:1,image:null};
  let b=box(tris);const turn=options.turn??(b.size[0]>b.size[2]?90:0),a=turn*Math.PI/180,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));
  const apply=f=>{tris=tris.map(t=>{const p=[];for(let i=0;i<9;i+=3)p.push(...f(t.p[i],t.p[i+1],t.p[i+2]));return {...t,p};});};
  apply((x,y,z)=>[c*x+s*z,y,-s*x+c*z]);
