@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {box,cylinder,ambulanceInterior} from './models.js';
 // Modèles 3D au choix, par type d'engin. « origine » reste le modèle du jeu et ne demande aucun chargement.
-export const VEHICLE_MODELS=Object.freeze({VSAV:Object.freeze({origine:'Valmont · cellule','vsav-master':'Renault Master · fourgon tôlé','vsav-sdis78':'Renault Master · cellule'})});
+export const VEHICLE_MODELS=Object.freeze({VSAV:Object.freeze({origine:'Valmont · cellule','vsav-master':'Renault Master · fourgon tôlé','vsav-master-2019':'Renault Master 2019 · fourgon tôlé','vsav-sdis78':'Renault Master · cellule'})});
 export const modelChoices=type=>VEHICLE_MODELS[type]||null;
 export const normalizeModel=(type,value)=>value&&VEHICLE_MODELS[type]&&Object.hasOwn(VEHICLE_MODELS[type],value)?value:'origine';
-const loaders={'vsav-master':()=>import('./vehicules/vsav-master.js'),'vsav-sdis78':()=>import('./vehicules/vsav-sdis78.js'),'interieur-vsav':()=>import('./vehicules/interieur-vsav.js')};
+const loaders={'vsav-master':()=>import('./vehicules/vsav-master.js'),'vsav-master-2019':()=>import('./vehicules/vsav-master-2019.js'),'vsav-sdis78':()=>import('./vehicules/vsav-sdis78.js'),'interieur-vsav':()=>import('./vehicules/interieur-vsav.js')};
 // Pièces partagées à charger avec un modèle.
 const needs={'vsav-sdis78':['interieur-vsav']};
 const ready=new Map(),failed=new Set();
@@ -41,6 +41,7 @@ const LIFT=.1;
 const blue=()=>new T.MeshStandardMaterial({color:'#1856bd',emissive:'#0754ff',emissiveIntensity:0,roughness:.2,side:T.DoubleSide});
 // Un module de rampe garde les couleurs du modèle éteint et rayonne en bleu allumé.
 const litBlue=()=>new T.MeshStandardMaterial({vertexColors:true,emissive:'#0754ff',emissiveIntensity:0,roughness:.35,side:T.DoubleSide});
+const amber=()=>new T.MeshStandardMaterial({color:'#e8850c',emissive:'#ff8a00',emissiveIntensity:.03,roughness:.3,side:T.DoubleSide});
 const FRAME='#23292c',SILL='#aeb4b4';
 // Fiche de montage de chaque modèle. Fidèle à l'original : aucun feu absent du modèle n'est ajouté ;
 // la rampe orange reste possible par « Composer les CIS ».
@@ -75,6 +76,20 @@ const SPECS={
   pictograms:[[1,-1.31,1.63,1],[-1,-.955,1.85,.7]],bodyRed:'#c71712',hazardRear:{x:.83,y:.31,z:-2.89},
  },
 };
+// Master 2019 : même cellule et mêmes portes que le fourgon, face avant et feux dessinés pour Valmont.
+SPECS['vsav-master-2019']={...SPECS['vsav-master'],name:'VSAV · Renault Master 2019',bodyStyle:'renault-master-2019',origin:'kive365-3dwarehouse-valmont',grilleLamp:litBlue,amberMountY:2.515,rearSurfaceZ:-2.42,plates:[.5,.44,.83,-2.835],
+ lettering:[['urgence','URGENCE',.95,.13,0,true],['pompiersGauche','SAPEURS-POMPIERS',1.75,.12,1],['pompiersDroit','SAPEURS-POMPIERS',1.75,.12,-1]]};
+// Inscription dessinée par le jeu sur un support plaqué à la tôle ; « miroir » se lit dans un rétroviseur.
+const letterings=new Map();
+function letteringMaterial(text,w,h){
+ if(letterings.has(text))return letterings.get(text);const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const x=c.getContext('2d');x.fillStyle='#ffffff';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${Math.round(c.height*.92)}px Georgia, serif`;x.fillText(text,512,c.height*.52,1000);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;const m=new T.MeshStandardMaterial({map,transparent:true,roughness:.6,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});m.userData.shared=true;letterings.set(text,m);return m;
+}
+function lettering(g,source,[name,text,w,h,side,mirror]){
+ const mesh=part(g,source,name,'Inscription '+text,{material:letteringMaterial(text,w,h)}),{position,uv}=mesh.geometry.attributes,b=mesh.geometry.boundingBox;mesh.castShadow=false;mesh.userData.liveryDecal=true;if(uv)return;
+ const out=[];for(let i=0;i<position.count;i++){const u=side?(position.getZ(i)-b.min.z)/(b.max.z-b.min.z):(position.getX(i)-b.min.x)/(b.max.x-b.min.x);out.push(side>0||mirror?1-u:u,(position.getY(i)-b.min.y)/(b.max.y-b.min.y));}
+ mesh.geometry.setAttribute('uv',new T.Float32BufferAttribute(out,2));
+}
 // Pictogramme « 18 / 112 » des flancs, dessiné par le jeu.
 let pictogram=null;
 function pictogramMaterial(){
@@ -90,8 +105,10 @@ export function importedVehicle(parent,id){
  const wheels=data.wheels.map(([x,y,z,radius],i)=>{const rig=new T.Group();rig.name='Roue complète · pneu et jante';rig.position.set(x,y,z);rig.userData.wheelRadius=radius;g.add(rig);part(rig,source,'roue'+i,'Pneu et jante',{origin:[x,y,z]});return rig;});
  const headlights=['phareGauche','phareDroit'].map(name=>{const o=middle(source,name);return at(part(g,source,name,'Phare',{origin:o,material:new T.MeshStandardMaterial({color:'#a7b2b6',emissive:'#fff1b3',emissiveIntensity:0,roughness:.25,side:T.DoubleSide})}),o);});
  // Feux bleus : le montage d'origine du modèle, remplaçable par les choix de « Composer les CIS ».
- const lamps=(prefix,label='Feu bleu')=>Object.keys(data.parts).filter(k=>k.startsWith(prefix)).map(name=>{const o=middle(source,name),material=spec.lamp();return at(part(g,source,name,label,{origin:o,material,tinted:material.vertexColors}),o);});
- const frontBlue=lamps('feuAvant'),rearBlue=lamps('feuArriere'),penetrationLights=lamps('calandre','Feu de pénétration'),bases=[part(g,source,'socleAvant','Embases des gyrophares'),part(g,source,'socleArriere','Rampe arrière')];
+ const lamps=(prefix,label='Feu bleu',build=spec.lamp)=>Object.keys(data.parts).filter(k=>k.startsWith(prefix)).map(name=>{const o=middle(source,name),material=build();return at(part(g,source,name,label,{origin:o,material,tinted:material.vertexColors}),o);});
+ const frontBlue=lamps('feuAvant'),rearBlue=lamps('feuArriere'),penetrationLights=lamps('calandre','Feu de pénétration',spec.grilleLamp),rearAmber=lamps('orange','Balisage orange',amber),bases=[part(g,source,'socleAvant','Embases des gyrophares'),part(g,source,'socleArriere','Rampe arrière')];
+ if(data.parts.socleOrange)part(g,source,'socleOrange','Rampe orange').userData.amberPart=true;for(const lamp of rearAmber)lamp.userData.amberPart=true;
+ for(const text of spec.lettering||[])lettering(g,source,text);
  spec.interior(g);const {interior,cot}=g.userData;
  const rearDoors=[1,-1].map(side=>{
   const name=side>0?'porteGauche':'porteDroite',origin=[side*hinge,door.y,rear],pivot=new T.Group();pivot.name='Porte arrière Master';pivot.position.set(...origin);g.add(pivot);
@@ -106,7 +123,7 @@ export function importedVehicle(parent,id){
  const lift=m=>({...m,y:m.y+LIFT}),[py,rx,ry,rz]=spec.plates;
  g.userData={kind:'VSAV',bodyStyle:spec.bodyStyle,model3d:id,modelOrigin:spec.origin,length,wheels,rollingWheels:true,headlights,beacons:[...frontBlue,...rearBlue],frontBlue,rearBlue,blueParts:[...frontBlue,...rearBlue,...bases],
   nativeBlue:{Front:{lamps:frontBlue,parts:[...frontBlue,bases[0]]},Rear:{lamps:rearBlue,parts:[...rearBlue,bases[1]]}},blueMounts:{Front:lift(spec.blueMounts.Front),Rear:lift(spec.blueMounts.Rear)},
-  rearAmber:[],amberMountY:spec.amberMountY+LIFT,amberTop:spec.amberTop+LIFT,rearSurfaceZ:spec.rearSurfaceZ,rearDoors,interior,cot,bodyRed:spec.bodyRed,hazardRear:spec.hazardRear,identityAt:{...lift(spec.identity),nameY:spec.identity.nameY+LIFT},penetrationLights,noPenetrationLights:!penetrationLights.length,
+  rearAmber,amberMountY:spec.amberMountY+LIFT,amberTop:spec.amberTop+LIFT,rearSurfaceZ:spec.rearSurfaceZ,rearDoors,interior,cot,bodyRed:spec.bodyRed,hazardRear:spec.hazardRear,identityAt:{...lift(spec.identity),nameY:spec.identity.nameY+LIFT},penetrationLights,noPenetrationLights:!penetrationLights.length,
   platePositions:[[0,py+LIFT,front+.02],[rx,ry+LIFT,rz]],light,ring};
  return g;
 }

@@ -40,6 +40,17 @@ assert(!cu.interior.visible,'Intérieur non dessiné portes fermées');showInter
 assert.equal(cu.registrationPlates[1].parent.name,'Porte arrière Master');applyVehicleLivery(c,'plain');assert.equal(cu.plainLiveryMaterial.color.getHexString(),'c71712');let shown=0;c.traverse(o=>{if(o.name==='Pictogramme 18 / 112'&&o.visible)shown++;});assert.equal(shown,0);applyVehicleLivery(c,'service');
 assert.equal(make({model3d:'vsav-sdis78',signalFront:'round-double',signalRear:'none'}).userData.beacons.length,2);
 console.log('PASS VSAV Master cellule : rampes, calandre, intérieur, brancard, portes et livrée');
+// Renault Master 2019 : face avant et feux dessinés pour Valmont sur la carrosserie du fourgon.
+assert(await loadVehicleModels([{model3d:'vsav-master-2019'}]));const n=make({model3d:'vsav-master-2019'}),nu=n.userData;assert.equal(nu.bodyStyle,'renault-master-2019');
+const shape=new T.Box3().setFromObject(n.children.find(o=>o.name==='Carrosserie Master')).getSize(new T.Vector3());assert(Math.abs(shape.z-nu.length)<.12&&shape.x>2.3&&shape.x<2.6,'Vraies dimensions : '+shape.toArray());
+assert(nu.wheels.length===4&&nu.wheels.every(w=>Math.abs(w.position.y-.1-w.userData.wheelRadius)<.03));assert(nu.headlights.length===2&&nu.headlights.every(l=>l.position.z>2.6));
+assert.deepEqual([nu.frontBlue.length,nu.rearBlue.length,nu.penetrationLights.length,nu.rearAmber.length],[2,2,2,8]);assert(nu.penetrationLights.every(l=>l.position.z>2.8&&l.position.y<1.2));
+const on=new Set();for(let t=0;t<8000;t+=20){updateBlueLedEffects(n,true,t);nu.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&on.add(i));}assert.equal(on.size,4);
+const texts=()=>{let k=0;n.traverse(o=>{if(/^Inscription (URGENCE|SAPEURS)/.test(o.name)&&o.visible)k++;});return k;};assert.equal(texts(),3);n.traverse(o=>{if(/^Inscription (URGENCE|SAPEURS)/.test(o.name))assert.equal(o.geometry.attributes.uv.count,o.geometry.attributes.position.count);});applyVehicleLivery(n,'plain');assert.equal(texts(),0);applyVehicleLivery(n,'service');assert.equal(texts(),3);
+for(const {pivot,side}of nu.rearDoors){pivot.rotation.y=-side*1.75;pivot.updateMatrixWorld(true);assert(new T.Box3().setFromObject(pivot).min.z<-3.4);pivot.rotation.y=0;}
+const bare=make({model3d:'vsav-master-2019',signalRear:'none',signalAmber:'none'});assert.equal(bare.userData.rearAmber.length,0);assert(!bare.children.some(o=>/^(Rampe|Balisage)/.test(o.name)),'Rampe entièrement retirée au choix');
+const kept2019=make({model3d:'vsav-master-2019',signalFront:'standard',signalRear:'standard',signalAmber:'standard'}).userData;assert.deepEqual([kept2019.beacons.length,kept2019.rearAmber.length],[4,8]);
+console.log('PASS VSAV Master 2019 : face avant, feux, rampe orange, inscriptions, portes et livrée');
 const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},rows=defaultComposition(fleet),i=rows.findIndex(r=>r.type==='VSAV'),j=rows.findIndex(r=>r.type==='FPTL');
 rows[i]={...rows[i],model3d:'vsav-master'};rows[j]={...rows[j],model3d:'vsav-master'};assert(!saveComposition(rows,fleet,storage).error);
 const kept=loadComposition(fleet,storage);assert.equal(kept[i].model3d,'vsav-master');assert.equal(kept[j].model3d,undefined);assert.equal(normalizeComposition([{type:'VSAV'}],fleet)[0].model3d,undefined);

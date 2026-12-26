@@ -55,7 +55,7 @@ Fichier : `dist/sirene-gendarmerie.wav`.
 
 ## VSAV Renault Master
 
-Fichier : `dist/vehicules/vsav-master.js`.
+Fichiers : `dist/vehicules/vsav-master.js` et `dist/vehicules/vsav-master-2019.js` (même carrosserie ; face avant, feux et marquages dessinés pour Valmont par `tools/vehicules/master-2019.mjs`).
 
 D'après **Nouveaux VSAV SDMIS 69**, auteur **Kive365**, 3D Warehouse, sous **General Model License** : usage permis dans une œuvre combinée, sans redistribution du modèle seul. Géométrie allégée, recolorée, découpée et intégrée au jeu ; textures et logos d'origine non repris. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code.
 

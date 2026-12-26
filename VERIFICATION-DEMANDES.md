@@ -888,3 +888,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : convertir le « VSAV SDIS 78 » et l'« interieur vsav » envoyés par le joueur.
 - Vérifié dans le jeu : départ, chargement portes ouvertes sans brancard en double, hôpital, retour en remise.
 - Vérifié par test (`tests/vehicle-models.mjs`) : roues, 16 modules de rampe, feux de calandre, portes, intérieur masqué portes fermées, plaques, livrée.
+
+## VSAV Renault Master 2019 v269 — 26 décembre 2026
+
+- Demande : ajouter au jeu la maquette « VSAV Master 2019 » validée par le joueur, sans retirer les autres modèles.
+- Vérifié par test (`tests/vehicle-models.mjs`) : dimensions, roues, phares, gyroleds, feux de calandre, huit modules orange, inscriptions, portes, livrée et choix des gyrophares ; mission VSAV complète rejouée avec ce modèle.
+- Vérifié à l'image : face avant, flancs, arrière, portes ouvertes, livrée « Rouge uni », et choix du modèle depuis Réglages › Caserne.

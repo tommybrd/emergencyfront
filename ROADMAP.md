@@ -916,3 +916,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Intérieur sanitaire détaillé (brancard, siège, tiroirs, sacs) : dessiné seulement portes ouvertes ; le brancard de la cellule disparaît quand l'équipage l'a sorti.
 - Le nom et la plaque du service d'origine ne sont pas repris ; pictogramme 18 / 112 redessiné.
 - Fiches de montage par modèle dans `dist/vehicle-models.js` (`SPECS`) pour ajouter les prochains engins.
+
+## VSAV Renault Master 2019 v269 — 26 décembre 2026
+
+- Quatrième choix de « Modèle du véhicule » pour le VSAV, d'après la maquette validée : calandre et phares 2019, chevrons de capot, pare-chocs noirs, « URGENCE » en miroir, « SAPEURS-POMPIERS » sur les flancs. Quatre gyroleds, feux de calandre et rampe orange arrière animés ; portes, intérieur et brancard du fourgon.
+- Fabriqué par `tools/vehicules/master-2019.mjs` à partir de `vsav-master.js` ; à relancer après toute modification du fourgon.
+- Fourgon tôlé : le « D » bouché de « VÉHICULE DE SECOURS », côté droit, est réparé.
