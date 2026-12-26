@@ -37,8 +37,8 @@ assert(responseHeadlights({status:'enroute',headlightsOn:null}));assert(!respons
 for(const kind of ['FPT','VSAV','VTU','CCF','EPA','VLCG']){
  const m=vehicle(new T.Scene(),kind);updateHazardLamps(m,false,0);assert(!m.userData.hazardLamps);
  updateHazardLamps(m,true,0);const lamps=m.userData.hazardLamps;assert.equal(lamps.length,4,kind);assert(lamps.every(l=>l.glow.visible));
- assert.equal(new Set(lamps.map(l=>Math.sign(l.lens.position.x)+':'+Math.sign(l.lens.position.z))).size,4,kind+' has one lamp per corner');
- updateHazardLamps(m,true,HAZARD_PERIOD*.8);assert(lamps.every(l=>!l.glow.visible));updateHazardLamps(m,false,0);assert(lamps.every(l=>!l.lens.visible));
+ assert.equal(new Set(lamps.map(l=>Math.sign(l.glow.position.x)+':'+Math.sign(l.glow.position.z))).size,4,kind+' has one lamp per corner');
+ updateHazardLamps(m,true,HAZARD_PERIOD*.8);assert(lamps.every(l=>!l.glow.visible));updateHazardLamps(m,false,0);assert(lamps.every(l=>!l.mesh.visible));
 }
 {
  const e=engines.find(e=>e.kind==='FPT'),html=vehicleConsole({...e,hazards:true},{headlights:true});
