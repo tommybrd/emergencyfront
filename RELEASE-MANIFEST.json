@@ -278,7 +278,7 @@
     "tests/nursing-integration.mjs": "5510a4e56566849b1a261aa2ba4f88ebf51b6739b9824c1c70768a8e45ebbae3",
     "tests/operational-depth.mjs": "625f33abecc57486a480544b1e2a396f554bae541d8706f98a86c89119452d46",
     "tests/operational-realism.mjs": "6354d6baf3a359e612c107532b00938d42cc52ee64d9bb8f550f274756f0248f",
-    "tests/park-drive.mjs": "c87af70511875f2fc12f259dcc218d0da6d1c879997a7514f098231d144dbcb1",
+    "tests/park-drive.mjs": "21ffc6fc1059b29af94c6c0dca0e698ca840d09c7814fc749e4e0762981080f4",
     "tests/parking-proximity.mjs": "8606802f8b5e8ddfbb70830cad29765fd639f719411bd60ac5d11a45c5b26390",
     "tests/patient-health.mjs": "594960ece851785072667d1e162d1578a2d7f9c0d60585d6b99a176384b235b1",
     "tests/perimeter-integration.mjs": "baffe1a3e6d47c14b7852c6440801a1f65901f9b4b9ce7e1cb1a8ae455048e33",

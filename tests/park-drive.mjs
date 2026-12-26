@@ -44,7 +44,8 @@ const heard=v=>game.policeSiren(v);
 {
  quiet();const own=engines.find(e=>e.kind==='VSAV'&&!e.external&&e.status==='ready');chooseRole(state,'agres',own.id);game.applyRoleView(true);frames(3);state.freeStaff=14;
  const c=add({id:802,type:'SUAP',name:'Malaise sur la voie publique',setting:'sidewalk',scene:'patient',requires:'VSAV',casualties:'single',severity:0,duration:4000});if(own.call!==c.id)game.dispatchUnits([own.id],c);agresKitAction('go');
- frames(1500,()=>!!game.agresBody().aboard);assert.equal(game.agresBody().aboard,own.id,'à bord avant le départ');assert(run(20000,()=>own.status==='scene'),JSON.stringify([own.id,own.status,own.controlWaiting,own.crew,own.boardingProgress,pose(own)]));
+ // Il vient à pied du dernier lieu d'intervention de la police, tiré au sort : jusqu'à la largeur de la ville.
+ frames(4000,()=>!!game.agresBody().aboard);assert.equal(game.agresBody().aboard,own.id,'à bord avant le départ');assert(run(20000,()=>own.status==='scene'),JSON.stringify([own.id,own.status,own.controlWaiting,own.crew,own.boardingProgress,pose(own)]));
  const assigned=own.patientAssigned;own.patientAssigned=false;own.hydrant={};assert.match(open(),/data-agres="park"[^>]*disabled/);own.hydrant=null;assert.match(open(),/data-agres="park"/);
  agresAction('park');const from=pose(own);press(['ArrowDown'],40);press(['ArrowUp','ArrowRight'],30);assert(gap(from,pose(own))>.3||Math.abs(from[2]-own.model.rotation.y)>.03);assert(clean(own));
  const kept=pose(own);agresAction('alight');assert.equal(game.agresBody().aboard,null);assert.deepEqual(own.sceneParking.target,pose(own).slice(0,2),'descendre valide la place');assert(gap(kept,pose(own))<1);
