@@ -33,6 +33,8 @@ export function convert(glb,options={}){
   if(w){w.tris.push(...p.tris);continue;}
   const blue=p.tris.filter(t=>isBlue(mat(t.mat)));
   if(blue.length>p.tris.length*.5&&p.size[0]<2.1&&p.size[1]<.6&&p.size[2]<.8&&p.mid[1]>b.size[1]*.25){lamps.push({mid:p.mid,size:p.size,tris:p.tris,zone:p.mid[1]<b.size[1]*.6?'pénétration':p.mid[2]>0?'avant':'arrière'});continue;}
+  // Rampe de toit : seuls les éléments bleus s'allument, le support reste sur la caisse.
+  if(blue.length&&p.min[1]>b.size[1]*.85&&p.size[0]<2.2&&p.size[1]<.4&&p.size[2]<.8){for(const side of blue.some(t=>t.p[0]<0)&&blue.some(t=>t.p[0]>0)?[-1,1]:[0]){const tris=side?blue.filter(t=>side*(t.p[0]+t.p[3]+t.p[6])>0):blue;if(!tris.length)continue;const q=box(tris);lamps.push({mid:q.mid,size:q.size,tris,zone:q.mid[2]>0?'avant':'arrière'});}body.push(...p.tris.filter(t=>!isBlue(mat(t.mat))));continue;}
   body.push(...p.tris);
  }
  return {body,wheels,lamps,mats,mat,box:b,turn,scale:k,report:{trianglesLus:raw,trianglesUtiles:tris.length,pieces:all.length,matieres:mats.length,images:(glb.json.images||[]).length,taille:b.size.map(v=>+v.toFixed(2)),roues:wheels.map(w=>({x:+w.mid[0].toFixed(2),z:+w.mid[2].toFixed(2),rayon:+w.radius.toFixed(2),triangles:w.tris.length})),feux:lamps.map(l=>({zone:l.zone,x:+l.mid[0].toFixed(2),y:+l.mid[1].toFixed(2),z:+l.mid[2].toFixed(2)})),ignores:skipped.length}};

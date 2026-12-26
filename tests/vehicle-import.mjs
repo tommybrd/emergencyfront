@@ -4,6 +4,7 @@ import * as T from '../dist/vendor/three.module.js';
 import {vehicle} from '../dist/models.js';
 import {readGlb,writeGlb} from '../tools/vehicules/glb.mjs';
 import {readDae} from '../tools/vehicules/dae.mjs';
+import {simplify} from '../tools/vehicules/simplify.mjs';
 import {convert} from '../tools/vehicules/convert.mjs';
 // Notre propre VTU Master sert de fichier d'essai : déplacé, tourné, agrandi et à faces doublées, comme un export SketchUp.
 const g=vehicle(new T.Group(),'VTU');g.updateMatrixWorld(true);
@@ -29,6 +30,11 @@ const inch=x=>+(x/.0254).toFixed(5),dae=`<?xml version="1.0"?><COLLADA version="
 <library_effects>${list.map((x,i)=>{const c=x.color.clone().convertLinearToSRGB();return `<effect id="e${i}"><profile_COMMON><technique sid="C"><lambert><diffuse><color>${c.r} ${c.g} ${c.b} 1</color></diffuse></lambert></technique></profile_COMMON></effect>`;}).join('')}</library_effects><scene><instance_visual_scene url="#S"/></scene></COLLADA>`;
 const d=convert(readDae(dae),{turn:90,length:L});
 assert.deepEqual(d.report.roues,r.report.roues,'mêmes roues en Collada');assert.deepEqual(d.report.feux,r.report.feux,'mêmes feux en Collada');assert.deepEqual(d.report.taille,r.report.taille);
+// Allègement : une grande tôle plane découpée en 800 triangles se réduit fortement, sans changer de contour.
+const sheet=[];for(let x=0;x<20;x++)for(let y=0;y<20;y++){const a=[x/10,y/10,0],b=[(x+1)/10,y/10,0],c=[(x+1)/10,(y+1)/10,0],e=[x/10,(y+1)/10,0];sheet.push({p:[...a,...b,...c],uv:null,mat:0},{p:[...a,...c,...e],uv:null,mat:0});}
+const light=simplify(sheet,.005),area=l=>l.reduce((s,{p})=>s+Math.abs((p[3]-p[0])*(p[7]-p[1])-(p[6]-p[0])*(p[4]-p[1]))/2,0);
+assert(light.length<sheet.length/10&&Math.abs(area(light)-4)<1e-6,`tôle allégée : ${light.length} triangles, aire ${area(light)}`);
+assert.equal(simplify(sheet,.005,()=>true).length,sheet.length,'une image n’est jamais déformée');
 assert.throws(()=>readDae('<html></html>'),/pas un Collada/);
 assert.throws(()=>readGlb(new Uint8Array(40)),/pas un GLB/);
 console.log(`PASS import GLB et Collada : ${r.report.trianglesLus} → ${r.report.trianglesUtiles} triangles, 4 roues et ${r.lamps.length} feux bleus isolés`);
