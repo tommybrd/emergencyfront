@@ -33,4 +33,4 @@ export function beginHomeRoutine(s,e){
 }
 export function markHomeDeparture(s,e){if(e.kind!=='VLCG')return;e.atResidence=false;const p=s.roster.find(p=>p.role==='captain');if(p)p.atResidence=false;}
 export function markHomeArrival(s,e){if(e.kind!=='VLCG')return;e.atResidence=e.returnTo==='home';e.commuteDestination=null;const p=s.roster.find(p=>p.role==='captain');if(p){p.atResidence=e.atResidence;p.homeArrivedAt=e.atResidence?s.minute:null;}}
-export function personAtCis(p,engines){return p.present&&!p.atResidence&&(!p.engine||engines.some(e=>e.id===p.engine&&e.status==='departing'&&e.wasAtStation));}
+export function personAtCis(p,engines){return p.present&&!p.atResidence&&(!p.engine||engines.some(e=>e.id===p.engine&&e.status==='departing'&&e.wasAtStation&&!p.ride));}

@@ -994,3 +994,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : un commissariat pour la PN et la BAC, un pour la PM, un pour la GN, avec bâtiment, parking et véhicules en station ; maquette approuvée (« On envoi tout stp accord ok »).
 - Vérifié à l’image : les trois postes de jour, la brigade de nuit, le départ et le retour de la BAC, l’onglet Police, la page d’accueil sur ordinateur et au format téléphone.
 - Tests : `police-bases` (terrains libres, dix places, aller et retour de chaque voiture par le portail sans contact), `police-car`, `police-forces`, `police-missions`, `fleet-views`, `player-roles`.
+
+## Sport au stade avec les engins v288 — 27 décembre 2026
+
+- Demande : « tu les fais partir avec quelques engins et si départ ils partent de là-bas ou bien reviennent avec un autre engin prendre le départ ».
+- Vérifié à l’image : engins garés au stade, équipages sur la pelouse, liste des moyens.
+- Tests : `sport-outing` (aller, départ direct, retour et changement d’engin, retour groupé, poste du joueur), `next-call`, `agres-control`, `fleet-views`, `guard-life`.

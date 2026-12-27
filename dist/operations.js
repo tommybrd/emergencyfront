@@ -3,7 +3,7 @@ import {outOfKits} from './vsav-supplies.js';
 import {foamIncident} from './foam.js';
 export const firstAidFire=c=>c?.type==='INC'&&c.site?.kind!=='building'&&c.requires!=='CCF'&&!c.electricVehicle&&!c.batteryFire&&['bin','vehicle','motorcycle'].includes(c.scene);
 export const fireCapable=(e,c)=>e.firstAid?firstAidFire(c):['FPT','CCF'].includes(e.kind)&&capability(e,c)==='resolve';
-export const canEngage=e=>outOfKits(e)?false:e.capacity>0&&e.water<1&&!e.firstAid&&!e.refillRun?false:e.localVolunteer?['ready','returning'].includes(e.status):e.external?e.status==='ready'&&!e.doctorAway:['ready','idle','returning'].includes(e.status)||e.refillRun&&e.status==='moving'||e.onPrevention&&['departing','enroute','scene'].includes(e.status)||e.kind==='VLCG'&&(e.status==='yardMoving'||e.status==='departing'&&!!(e.commuteDestination||e.yardRoutine));
+export const canEngage=e=>outOfKits(e)||e.outing?.short?false:e.outing&&['departing','moving'].includes(e.status)?true:e.capacity>0&&e.water<1&&!e.firstAid&&!e.refillRun?false:e.localVolunteer?['ready','returning'].includes(e.status):e.external?e.status==='ready'&&!e.doctorAway:['ready','idle','returning'].includes(e.status)||e.refillRun&&e.status==='moving'||e.onPrevention&&['departing','enroute','scene'].includes(e.status)||e.kind==='VLCG'&&(e.status==='yardMoving'||e.status==='departing'&&!!(e.commuteDestination||e.yardRoutine));
 export const accessCapable=e=>['VTU','FPT','VSR'].includes(e?.kind);
 export function capability(e,c){
  return primaryCapability(e,c)||(c.reconComplete&&c.accessClosed&&accessCapable(e)?c.type==='OD'?'resolve':'firstAid':null)||(c.askedKinds?.includes(e.kind)?'command':null);
@@ -40,5 +40,7 @@ export function engagementError(engines,c,staff,roster){
  if(new Set(engines.map(e=>e.id)).size!==engines.length)return 'Un moyen ne peut pas être engagé deux fois.';
  for(const e of engines){if(e.dedicated&&!e.crew&&roster&&!roster.some(p=>p.present&&!p.engine&&p.role===(e.kind==='VLI'?'nurse':'captain')))return `${e.id} : personnel dédié indisponible.`;if(e.firstAid&&firstAidFire(c)&&e.water<1)return `${e.id} : citerne vide, plein nécessaire pour l’incendie.`;if(outOfKits(e))return `${e.id} : matériel épuisé, réapprovisionnement au CIS nécessaire.`;if(!canEngage(e))return `${e.id} n’est pas disponible.`;if(!capability(e,c))return `${e.id} n’est pas adapté à cette intervention.`;}
  const required=engines.reduce((n,e)=>n+(e.external||e.dedicated||e.crew?0:e.size),0);
+ // L'équipage d'un engin au stade compte dans l'effectif libre : s'il part avec son engin, il n'arme pas les autres.
+ staff-=engines.reduce((n,e)=>n+(e.outing?e.crew||0:0),0);
  return required>staff?`Effectif insuffisant : ${required} personnels nécessaires, ${staff} disponibles.`:null;
 }

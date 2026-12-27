@@ -1037,3 +1037,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Onglet Police : une section par poste, avec une icône pour y centrer la vue.
 - Les petites pièces des voitures de police ne sont dessinées qu’à moins de 70 m.
 - Page d’accueil : section « Police et gendarmerie » et nouveautés à jour.
+
+## Sport au stade avec les engins v288 — 27 décembre 2026
+
+- À 10 h, un fourgon et une ambulance (deux si l’effectif le permet) emmènent leurs équipages au stade ; au moins trois équipiers restent au CIS (`sport-outing.js`).
+- Départ d’un engin du stade : l’équipage court à son véhicule et part de là-bas.
+- Départ d’un autre engin sans équipage au CIS : l’engin du stade rentre gyrophares allumés et son équipage prend l’autre.
+- L’engin du joueur chef d’agrès ne part pas au sport.

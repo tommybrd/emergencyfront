@@ -36,7 +36,7 @@ export function releaseVolunteerTeam(s,key){
 }
 export function releaseWaitingTeams(s){
  for(const p of s.roster||[])if(p.kind==='SPV'&&p.releaseOnReturn&&!p.engine)p.present=false;
- s.freeStaff=(s.roster||[]).filter(p=>p.present&&!p.engine&&!['captain','nurse'].includes(p.role)).length;
+ s.freeStaff=(s.roster||[]).filter(p=>p.present&&(!p.engine||p.outing)&&!['captain','nurse'].includes(p.role)).length;
  s.spv=(s.roster||[]).some(p=>p.present&&p.kind==='SPV');
 }
 function teamPanel(s){return `<div class="spvTeams">${volunteerTeams(s).filter(t=>t.available.length||t.busy.length||t.waiting.length||t.returning.length).map(t=>`<article class="spvTeam"><div><b>Équipe ${t.label}</b><small>${t.available.length} au CIS · ${t.busy.length} engagés${t.waiting.length?' · '+t.waiting.length+' en approche':''}${t.returning.length?' · '+t.returning.length+' rentrent chez eux':''}</small></div><button data-release-team="${t.key}" ${t.pending||!(t.available.length||t.busy.length||t.waiting.length)?'disabled':''}>${t.pending?'Libération au retour prévue':t.busy.length?'Libérer au retour':'Libérer l’équipe'}</button></article>`).join('')}</div>`;}
