@@ -17,6 +17,8 @@ assert(!modelReady('vsav-master-alkis')&&!modelSettled('vsav-master-alkis')&&mod
 const make=options=>{const g=vehicle(new T.Scene(),'VSAV',undefined,{id:'VSAV 1',...options});installBlueLedEffects(g);installAmberEffects(g);addPenetrationLights(g);addAmbulanceDoors(g);return g;};
 // Renault Master d'Alkis : livrée en image, trois feux orange au centre de la rampe arrière, aucun feu de calandre.
 assert(await loadVehicleModels([{kind:'VSAV'}]));const k=make({}),ku=k.userData;assert.equal(ku.bodyStyle,'renault-master-alkis');
+// Petits feux de calandre ajoutés (le modèle n'en a pas) : ils clignotent avec la rampe et restent quand on change celle-ci.
+{const g=make({}),none=make({signalFront:'none',signalRear:'none'});for(const m of [g,none]){assert.equal(m.userData.grilleLights.length,2);assert(m.userData.grilleLights.every(l=>l.position.z>m.userData.length/2-.12&&l.position.y<1.1));let lit=0;for(let t=0;t<1900;t+=20){updateBlueLedEffects(m,true,t);if(m.userData.grilleLights.some(l=>l.material.emissiveIntensity>1))lit++;}assert(lit>5);updateBlueLedEffects(m,false,0);assert(m.userData.grilleLights.every(l=>l.material.emissiveIntensity<.1));}}
 assert.deepEqual([ku.frontBlue.length,ku.rearBlue.length,ku.rearAmber.length,ku.penetrationLights.length],[2,2,3,0]);assert(ku.rearAmber.every(l=>Math.abs(l.position.x)<.3&&l.position.z<-2&&l.position.y>2.5));
 assert(ku.wheels.length===4&&ku.wheels.every(w=>Math.abs(w.position.y-.1-w.userData.wheelRadius)<.01));assert(ku.headlights.every(l=>l.position.z>2.4));
 const flash=new Set();for(let t=0;t<8000;t+=20){updateBlueLedEffects(k,true,t);ku.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&flash.add(i));}assert.equal(flash.size,4);

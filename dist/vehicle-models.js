@@ -56,10 +56,16 @@ const led=color=>()=>new T.MeshStandardMaterial({vertexColors:true,emissive:colo
 // Capot bleu translucide au-dessus des LED.
 let cover=null;
 const tint=()=>{if(!cover){cover=new T.MeshStandardMaterial({color:'#1546d8',transparent:true,opacity:.5,roughness:.12,depthWrite:false,side:T.DoubleSide});cover.userData.shared=true;}return cover;};
-// Fiche de montage de chaque modèle. Fidèle à l'original : aucun feu absent du modèle n'est ajouté.
+// Petits feux de calandre, posés seulement sur les modèles qui n'en ont pas (demande du 26/12/2026) : boîtier noir et bloc de LED, un de chaque côté du logo.
+const grilleLamps=(g,[x,y,z])=>[1,-1].map(side=>{
+ const place=o=>{o.position.set(side*x,y+LIFT,z);g.add(o);return o;};
+ place(new T.Mesh(new T.BoxGeometry(.15,.056,.03),new T.MeshStandardMaterial({color:'#101315',roughness:.6}))).name='Boîtier de feu de calandre';
+ const lamp=place(new T.Mesh(new T.BoxGeometry(.124,.034,.012),new T.MeshStandardMaterial({color:'#1a3f8f',emissive:'#0a3cff',emissiveIntensity:0,roughness:.3})));lamp.position.z+=.018;lamp.name='Feu de calandre ajouté';lamp.userData.halo=[.36,.24,.05];return lamp;
+});
+// Fiche de montage de chaque modèle. Fidèle à l'original : hors calandre, aucun feu absent du modèle n'est ajouté.
 // Modèle d'Alkis : livrée en image, cellule et brancard du modèle, trois feux orange au centre de la rampe arrière.
 const SPECS={'vsav-master-alkis':{
- name:'VSAV · Renault Master (Alkis)',bodyStyle:'renault-master-alkis',origin:'alkis-urgencesmods',hinge:.927,rear:-2.645,
+ name:'VSAV · Renault Master (Alkis)',bodyStyle:'renault-master-alkis',grille:[.3,.8,2.985],origin:'alkis-urgencesmods',hinge:.927,rear:-2.645,
  door:{y:1.63},lamp:led('#0a3cff'),amberLamp:led('#ff6a00'),covers:{Front:'capotAvant',Rear:'capotArriere'},
  interior(g){
   const group=new T.Group(),source=ready.get('vsav-master-alkis');group.name='Intérieur cellule sanitaire';g.add(group);
@@ -106,17 +112,18 @@ export function importedVehicle(parent,id){
   return{pivot,side};
  });
  for(const o of g.children)o.position.y+=LIFT;
+ const grilleLights=spec.grille?grilleLamps(g,spec.grille):[];
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.9,.8);const ring=new T.Mesh(new T.RingGeometry(4,4.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
  const lift=m=>({...m,y:m.y+LIFT}),[py,rx,ry,rz]=spec.plates;
  g.userData={kind:'VSAV',bodyStyle:spec.bodyStyle,model3d:id,modelOrigin:spec.origin,length,wheels,rollingWheels:true,headlights,beacons:[...frontBlue,...rearBlue],frontBlue,rearBlue,blueParts:[...frontBlue,...rearBlue,...bases.Front,...bases.Rear],
   nativeBlue:{Front:{lamps:frontBlue,parts:[...frontBlue,...bases.Front]},Rear:{lamps:rearBlue,parts:[...rearBlue,...bases.Rear]}},blueMounts:{Front:lift(spec.blueMounts.Front),Rear:lift(spec.blueMounts.Rear)},
-  rearAmber,amberMountY:spec.amberMountY+LIFT,amberTop:spec.amberTop+LIFT,rearSurfaceZ:spec.rearSurfaceZ,rearDoors,interior,cot,identityAt:{...lift(spec.identity),nameY:spec.identity.nameY+LIFT},penetrationLights:[],noPenetrationLights:true,
+  rearAmber,amberMountY:spec.amberMountY+LIFT,amberTop:spec.amberTop+LIFT,rearSurfaceZ:spec.rearSurfaceZ,rearDoors,interior,cot,identityAt:{...lift(spec.identity),nameY:spec.identity.nameY+LIFT},penetrationLights:[],noPenetrationLights:true,grilleLights,
   platePositions:[[0,py+LIFT,front+.02],[rx,ry+LIFT,rz]],light,ring};
  return g;
 }
 // Engins d'incendie, de secours routier et de commandement importés. « labels » : écusson et nom du centre sur la porte ; « plates » : plaques avant puis arrière.
 const ENGINES={
- 'vlcg-kangoo-ze45':{kind:'VLCG',name:'Renault Kangoo · chef de groupe',body:'Carrosserie Kangoo',bodyStyle:'renault-kangoo',origin:'ze45-urgencesmods',player:'van',painted:true,front:/^feu/,rear:/^$/,caps:{Front:['capotAvant'],Rear:[]},base:'socleAvant',
+ 'vlcg-kangoo-ze45':{kind:'VLCG',name:'Renault Kangoo · chef de groupe',body:'Carrosserie Kangoo',bodyStyle:'renault-kangoo',origin:'ze45-urgencesmods',player:'van',grille:[.27,.835,2.065],painted:true,front:/^feu/,rear:/^$/,caps:{Front:['capotAvant'],Rear:[]},base:'socleAvant',
   halo:l=>[.42,.3,l.position.z>-.24?.12:-.12],mounts:[{y:1.86,z:-.23},{y:1.86,z:-1.5}],amber:{y:1.72,top:1.88,z:-2.02},labels:{x:.9,y:.74,z:.7,scale:.42,nameY:.5,nameZ:.1,nameScale:.72},plates:[[0,.5,2.17],[.36,.82,-2.1]],top:2.2,ring:3},
  'vsr-midlum-francoisg':{kind:'VSR',name:'VSR · Renault Midlum',body:'Carrosserie Midlum VSR',bodyStyle:'renault-midlum-vsr',origin:'francoisg-urgencesmods',painted:true,front:/^(feuAvant|calandre)/,rear:/^feuArriere/,orange:/^orange/,caps:{Front:['capotAvant'],Rear:['capotArriere']},amberCap:'capotOrange',
   halo:l=>l.name==='Feu de calandre'?[.5,.36,.1]:[.75,.6,0],amberHalo:l=>[.4,.3,l.position.z>0?.12:-.12],mounts:[{y:3.02,z:3.6},{y:3.12,z:-3.4}],amber:{y:2.9,top:3.14,z:-3.55},labels:{x:1.2,y:1.34,z:2.22,scale:.6,nameY:1.34,nameZ:1.72,nameScale:.62},plates:[[0,.56,4.47],[0,.8,-3.53]],top:3.4,ring:5.4,sign:[3.3,-3.2]},
@@ -135,11 +142,12 @@ export function importedEngine(parent,id){
  if(spec.amberCap){const m=part(g,source,spec.amberCap,'Capot orange de rampe',{material:amberTint()});m.castShadow=false;m.userData.amberPart=true;}
  for(const name of names.filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
  for(const o of g.children)o.position.y+=LIFT;
+ const grilleLights=spec.grille?grilleLamps(g,spec.grille):[];
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,spec.top,length*.35);const ring=new T.Mesh(new T.RingGeometry(spec.ring,spec.ring+.08,48),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
  const lift=m=>({...m,y:m.y+LIFT}),zone=(lamps,extra)=>({lamps,parts:[...lamps,...extra],choices:spec.native});
  g.userData={kind:spec.kind,bodyStyle:spec.bodyStyle,modelOrigin:spec.origin,playerVehicle:spec.player,bodyRed:'#c60406',length,wheels,rollingWheels:true,headlights,frontBlue,rearBlue,beacons:[...frontBlue,...rearBlue],blueParts:[...frontBlue,...rearBlue,...caps.Front,...caps.Rear],
   nativeBlue:{Front:zone(frontBlue,caps.Front),Rear:zone(rearBlue,caps.Rear)},blueMounts:{Front:lift(spec.mounts[0]),Rear:lift(spec.mounts[1])},rearAmber,amberMountY:spec.amber.y+LIFT,amberTop:spec.amber.top+LIFT,rearSurfaceZ:spec.amber.z,
-  identityAt:{...lift(spec.labels),nameY:spec.labels.nameY+LIFT},platePositions:spec.plates.map(([x,y,z])=>[x,y+LIFT,z]),penetrationLights:[],noPenetrationLights:true,signMount:spec.sign&&[spec.sign[0]+LIFT,spec.sign[1]],light,ring};
+  identityAt:{...lift(spec.labels),nameY:spec.labels.nameY+LIFT},platePositions:spec.plates.map(([x,y,z])=>[x,y+LIFT,z]),penetrationLights:[],noPenetrationLights:true,grilleLights,signMount:spec.sign&&[spec.sign[0]+LIFT,spec.sign[1]],light,ring};
  spec.rig?.(g,source,{rearBlue,cover:caps.Rear});return g;
 }
 // Échelle de l'EPA : tourelle, plans coulissants et nacelle du modèle, articulés comme l'échelle dessinée. Les deux plans doublés ne se voient qu'une fois l'échelle déployée.

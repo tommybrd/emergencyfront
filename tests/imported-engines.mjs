@@ -27,7 +27,7 @@ for(const [kind,[style,front,rear,amber,length]]of Object.entries(expected)){
  const seen=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(g,true,t);u.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&seen.add(i));}assert.equal(seen.size,front+rear);updateBlueLedEffects(g,false,0);assert(u.beacons.every(l=>l.material.emissiveIntensity<.1));
  updateHazardLamps(g,true,0);assert(u.hazardLamps.length>=4&&u.hazardLamps.every(l=>l.mesh.visible));updateHazardLamps(g,false,0);
  assert.equal(u.station,'CIS Centre');assert.equal(u.registrationPlates.length,2);assert(u.registrationPlates[0].position.z>0&&u.registrationPlates[1].position.z<0);assert(u.headlights.length===2&&u.headlights.every(l=>l.position.z>1.5));
- const skins=[];g.traverse(o=>{if(o.userData.marking)skins.push(o);});assert.equal(skins.length,{VLCG:1,VSR:1,CCF:0,EPA:2}[kind]);applyVehicleLivery(g,'plain');assert(skins.every(o=>o.material===u.plainLiveryMaterial));applyVehicleLivery(g,'service');assert(skins.every(o=>o.material.map));
+ assert.equal(u.grilleLights.length,kind==='VLCG'?2:0,'feux de calandre ajoutés seulement s’il en manque');const skins=[];g.traverse(o=>{if(o.userData.marking)skins.push(o);});assert.equal(skins.length,{VLCG:1,VSR:1,CCF:0,EPA:2}[kind]);applyVehicleLivery(g,'plain');assert(skins.every(o=>o.material===u.plainLiveryMaterial));applyVehicleLivery(g,'service');assert(skins.every(o=>o.material.map));
 }
 // Une composition enregistrée garde les feux du modèle ; un autre choix les remplace, socle et capot compris.
 const kept=make('CCF',{signalFront:'round',signalRear:'round',signalAmber:'standard'});assert.deepEqual([kept.userData.beacons.length,kept.children.filter(o=>o.name==='Capot de rampe').length],[5,2]);

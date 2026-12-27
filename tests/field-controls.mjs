@@ -97,7 +97,7 @@ for(const options of [{lightForest:true,tankCapacity:2000},{tankCapacity:4000},{
 }
 console.log('PASS CCFL, CCFM and CCFS consoles expose only LDT and small hoses with two-line capacity');
 
-for(const kind of ['SAMU','POLICE']){const panel=signalPanel({kind,beacons:true,siren:false},{prefix:'data-unit-'});assert.match(panel,/data-unit-blue/);assert.match(panel,/data-unit-siren-once/);assert.equal(panel.match(/hornKey/g).length,2,'sirène et coup bref : même couleur');assert.match(panel,/COUP BREF/);assert.doesNotMatch(panel,/APPEL/);assert.doesNotMatch(panel,/data-siren-mode/);}
+for(const kind of ['SAMU','POLICE']){const panel=signalPanel({kind,beacons:true,siren:false},{prefix:'data-unit-'});assert.match(panel,/data-unit-blue/);assert.match(panel,/data-unit-siren-once/);assert.equal(panel.match(/hornKey/g).length,2,'sirène et coup bref : même couleur');assert.match(panel,/>BREF/);assert.doesNotMatch(panel,/APPEL/);assert.doesNotMatch(panel,/data-siren-mode/);}
 assert.doesNotMatch(readFileSync(new URL('../dist/vehicle-console.js',import.meta.url),'utf8'),/manual-place/,'plus de touche de placement libre');
 console.log('PASS pupitre SAMU et police : bleus, sirène et appel');
 

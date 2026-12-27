@@ -960,3 +960,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Feux fidèles aux modèles : seul le VSR a un balisage orange.
 - Le CCF léger et le 8 000 L gardent leur silhouette. Les modèles dessinés restent au choix (EPA, CCF, VSR) et servent de secours si un fichier ne se charge pas ; le pick-up Hilux reste au choix pour le VLCG.
 - Accord des auteurs géré par l'éditeur du site.
+
+## Petits feux de calandre v276 — 27 décembre 2026
+
+- VSAV et VLCG Kangoo : deux petits blocs bleus dans la calandre, car leurs modèles n'en ont pas. Les autres véhicules gardent leurs feux d'origine.
+- Panneau de commande : la touche s'appelle « Bref ».
+- Teinte des gyrophares : trois variantes proposées, choix en attente.

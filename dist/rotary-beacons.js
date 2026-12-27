@@ -22,7 +22,7 @@ const vivid=lamp=>{lamp.material.toneMapped=false;lamp.material.needsUpdate=true
 export function installBlueLedEffects(model){
  if(model.userData.blueLedEffects)return;
  const group=new T.Group();group.name='Halos LED bleus';model.add(group);
- const lamps=(model.userData.beacons||[]).filter(l=>l.geometry?.type!=='CylinderGeometry').map((lamp,i)=>{vivid(lamp);lamp.material.emissive.set('#0a3cff');const glow=lampGlow('#0a3cff',.7,0);glow.position.copy(lamp.position);glow.position.y+=.02;if(lamp.userData.glowWidth){glow.scale.set(lamp.userData.glowWidth,.7,1);glow.position.y+=.06;}fitHalo(glow,lamp);group.add(glow);return{lamp,glow,side:lamp.position.x<0?0:1,index:i};});
+ const lamps=[...(model.userData.beacons||[]),...(model.userData.grilleLights||[])].filter(l=>l.geometry?.type!=='CylinderGeometry').map((lamp,i)=>{vivid(lamp);lamp.material.emissive.set('#0a3cff');const glow=lampGlow('#0a3cff',.7,0);glow.position.copy(lamp.position);glow.position.y+=.02;if(lamp.userData.glowWidth){glow.scale.set(lamp.userData.glowWidth,.7,1);glow.position.y+=.06;}fitHalo(glow,lamp);group.add(glow);return{lamp,glow,side:lamp.position.x<0?0:1,index:i};});
  for(const rear of[false,true]){const row=lamps.filter(l=>(l.lamp.position.z<0)===rear).sort((a,b)=>a.lamp.position.x-b.lamp.position.x);const wide=row.length>=6&&row.at(-1).lamp.position.x-row[0].lamp.position.x>=1.15;row.forEach((l,i)=>{l.rank=i;l.count=row.length;l.wide=wide;l.offset=rear?370:0;});}
  model.userData.blueLedEffects={group,lamps,offset:(blueRigSerial++*733)%7680};
 }

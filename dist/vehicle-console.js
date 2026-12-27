@@ -74,7 +74,7 @@ function signalButtons(e,autoSiren,prefix='data-'){
  return [
   {action:`${prefix}blue`,icon:'beacon',label:'Gyrophares bleus',color:'blueKey',caption:'BLEUS',on:e.beacons},
   {action:`${prefix}siren`,icon:'horn',label:autoSiren&&!e.siren?`${name} automatique actif · forcer le mode permanent`:`${name} en mode permanent`,color:'hornKey',caption:'SIRÈNE',on:e.siren||autoSiren},
-  {action:`${prefix}siren-once`,icon:'pedal',label:`${name} en coup bref · maintenir appuyé`,color:'hornKey',caption:'COUP BREF',on:e.sirenHeld}
+  {action:`${prefix}siren-once`,icon:'pedal',label:`${name} en coup bref · maintenir appuyé`,color:'hornKey',caption:'BREF',on:e.sirenHeld}
  ];
 }
 // Pupitre réduit du SMUR et de la police : ils n'ont ni pompe ni balisage à régler.

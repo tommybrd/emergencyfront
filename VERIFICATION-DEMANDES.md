@@ -930,3 +930,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Vérifié par test (`tests/imported-engines.mjs`) : feux, clignotants, roues, plaques, livrée, réglages des feux, modèle de secours, nacelle à moins de 5 cm de la cible, stabilisateurs, panneau du VSR.
 - Vérifié à l'image : avant, arrière, nuit, échelle déployée, cour du centre dans le jeu.
 - Non vérifié : fluidité sur téléphone.
+
+## Petits feux de calandre v276 — 27 décembre 2026
+
+- Demandes : de petits feux dans la calandre quand aucun feu de pénétration n'est visible ; « Bref » au lieu de « Coup bref ».
+- Vérifié par test (`tests/vehicle-models.mjs`, `tests/imported-engines.mjs`, `tests/field-controls.mjs`) et à l'image, de jour et de nuit.
