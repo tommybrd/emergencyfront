@@ -982,3 +982,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Demande : « je ne comprends pas pourquoi le bilan n'est pas à transmettre via la radio mais dans le menu action ».
 - Vérifié à l’image en chef d’agrès du VSAV 1, de la reconnaissance au bilan passé avec « Parler » ; tests `player-roles`, `smur-post`, `police-post`, `road-refill`, `agres-control`, `field-controls`.
+
+## Cinq nouveaux véhicules v286 — 27 décembre 2026
+
+- Demande : « On envoi tout stp accord ok » (accord des auteurs géré et confirmé par l’éditeur du site).
+- Vérifié à l’image : les cinq véhicules de jour et de nuit, feux bleus, orange et warning, portes et cellule du VSAV 1, VPC au garage et sur un feu de poubelle avec le VSAV 1 et le FPTSR.
+- Tests : `imported-engines` complété pour les cinq modèles et le poste de commandement, `vehicle-models`, `ambulance-mission`, `smur-ambulance`, `signal-options`, `guard-features`.

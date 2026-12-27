@@ -1021,3 +1021,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Même règle pour le bilan médical du SMUR au Centre 15, le compte rendu au 17, la demande d’un OPJ et celle de la BAC. L’onglet Action ne garde que les gestes.
 - Ces messages n’ont pas de croix : ils restent à passer. Une demande de BAC facultative ne compte pas dans la pastille.
 - Bilans accordés : « 1 victime, aucune grave ».
+
+## Cinq nouveaux véhicules v286 — 27 décembre 2026
+
+- VPC Mercedes Atego (ZE45_GaminG), VTU Renault Master (Kwanon et NuZartZ), VPL Mercedes Sprinter (timlct et Exodan13), Ford Ranger du SMUR 1 (kadowxy) et VSAV 1 du Centre à cellule carrée (ITXZ), d’après Urgences Mods.
+- La cellule carrée est réservée au VSAV 1 du CIS Centre ; les autres VSAV gardent le fourgon.
+- VPC : escalier sorti et mât levé sur les lieux, rangés dès qu’il roule. Le VPL ne porte plus de bateau.
+- Deux petits feux bleus de calandre ajoutés au VTU et au VPC, qui n’en avaient pas de visibles.
+- Page d’accueil et crédits à jour.

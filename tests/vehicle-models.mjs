@@ -11,10 +11,10 @@ import {rollWheels} from '../dist/wheel-motion.js';
 for(const type of Object.keys(VEHICLE_MODELS))assert(CATALOG[type]);
 // Un seul modèle pour tous les VSAV ; une ancienne sauvegarde y revient, et rien d'autre ne change.
 assert.deepEqual(Object.keys(modelChoices('VSAV')),['vsav-master-alkis']);assert.deepEqual(Object.keys(modelChoices('FPTL')),['fptl-d12-alkis','origine']);for(const old of ['inconnu','origine','vsav-master','vsav-master-2019','vsav-sdis78',undefined])assert.equal(normalizeModel('VSAV',old),'vsav-master-alkis');
-assert.equal(modelFor({kind:'VSAV'}),'vsav-master-alkis');assert.equal(modelFor({kind:'VSAV',firstAid:true}),'origine');assert.equal(modelFor({kind:'SAMU'}),'origine');assert.equal(modelFor({kind:'SAMU',medicalAmbulance:true}),'ar-smur-timlct');assert.equal(normalizeModel('FPT','vsav-master-alkis'),'fpt-midlum-francoisg');
+assert.equal(modelFor({kind:'VSAV'}),'vsav-master-alkis');assert.equal(modelFor({kind:'VSAV',firstAid:true}),'origine');assert.equal(modelFor({kind:'SAMU'}),'vlm-ranger-kadowxy');for(const [spec,id]of [[{id:'VSAV 1'},'vsav-tib-itxz'],[{id:'VSAV 2'},'vsav-master-alkis'],[{id:'VSAV 1',localVolunteer:true},'vsav-master-alkis'],[{id:'VSAV Sud',localVolunteer:true},'vsav-master-alkis'],[{id:'VSAV 1',firstAid:true},'origine']])assert.equal(modelFor({kind:'VSAV',...spec}),id,'cellule carrée : VSAV 1 du Centre seulement');assert.equal(modelFor({kind:'SAMU',medicalAmbulance:true}),'ar-smur-timlct');assert.equal(normalizeModel('FPT','vsav-master-alkis'),'fpt-midlum-francoisg');
 // Tant que le modèle n'est pas chargé, l'engin garde sa forme d'origine : jamais d'engin absent.
 assert(!modelReady('vsav-master-alkis')&&!modelSettled('vsav-master-alkis')&&modelSettled(undefined));assert.equal(vehicle(new T.Scene(),'VSAV').userData.bodyStyle,'renault-cell-ambulance');
-const make=options=>{const g=vehicle(new T.Scene(),'VSAV',undefined,{id:'VSAV 1',...options});installBlueLedEffects(g);installAmberEffects(g);addPenetrationLights(g);addAmbulanceDoors(g);return g;};
+const make=options=>{const g=vehicle(new T.Scene(),'VSAV',undefined,{id:'VSAV 2',...options});installBlueLedEffects(g);installAmberEffects(g);addPenetrationLights(g);addAmbulanceDoors(g);return g;};
 // Renault Master d'Alkis : livrée en image, trois feux orange au centre de la rampe arrière, aucun feu de calandre.
 assert(await loadVehicleModels([{kind:'VSAV'}]));const k=make({}),ku=k.userData;assert.equal(ku.bodyStyle,'renault-master-alkis');
 // Petits feux de calandre ajoutés (le modèle n'en a pas) : ils clignotent avec la rampe et restent quand on change celle-ci.
@@ -36,5 +36,5 @@ const same=make({signalFront:'standard',signalRear:'standard',signalAmber:'stand
 console.log('PASS VSAV Master d’Alkis : feux bleus et orange, livrée, cellule, brancard et portes');
 const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},rows=defaultComposition(fleet),i=rows.findIndex(r=>r.type==='VSAV'),j=rows.findIndex(r=>r.type==='FPTL');
 rows[i]={...rows[i],model3d:'vsav-sdis78'};rows[j]={...rows[j],model3d:'vsav-master'};assert(!saveComposition(rows,fleet,storage).error);
-const kept=loadComposition(fleet,storage);assert(kept.every(r=>r.model3d===undefined),'Un modèle retiré du jeu disparaît de la sauvegarde');assert(composedFleet(fleet,kept).filter(e=>e.kind==='VSAV'&&!e.firstAid).every(e=>modelFor(e)==='vsav-master-alkis'));
-console.log('PASS un seul modèle de VSAV, anciennes sauvegardes comprises');
+const kept=loadComposition(fleet,storage);assert(kept.every(r=>r.model3d===undefined),'Un modèle retiré du jeu disparaît de la sauvegarde');assert(composedFleet(fleet,kept).filter(e=>e.kind==='VSAV'&&!e.firstAid).every(e=>modelFor(e)===(e.id==='VSAV 1'?'vsav-tib-itxz':'vsav-master-alkis')));
+console.log('PASS VSAV 1 à cellule carrée, fourgon pour les autres, anciennes sauvegardes comprises');

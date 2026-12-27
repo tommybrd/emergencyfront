@@ -131,3 +131,33 @@ D'après **FPTL D12 BSPP**, publié par **Alkis** sur Urgences Mods (https://urg
 Fichier : `dist/vehicules/ar-smur-timlct.js`
 
 D'après **AR SMUR Libourne 33**, publié par **timlct** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/ar-smur-libourne-33-els/), licence CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Crédits de l'auteur : Renault Master 2019 de gta5-mods, cellule et gyrophares Anto (conversion Commods), captures TruenoxX. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, feux, portes et roues reliés au jeu. Usage non commercial uniquement ; non couvert par la licence du code.
+
+## VTU (Kwanon et NuZartZ)
+
+Fichier : `dist/vehicules/vtu-master-kwanon.js`
+
+D'après **Renault Master SP VTU**, publié par **Kwanon et RobertDu7-4** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-master-sp-vtu-add-on/) ; base Vince Toretto, équipement Diuck ; habillage VTU SDIS 38 de NuZartZ (https://urgencesmods.fr/mods/textures/vtu-sdis-38-renault/). Accord d'utilisation géré par l'éditeur du site. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, écussons réels retirés, feux et roues reliés au jeu. Deux petits feux de calandre ajoutés. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## VPL (timlct et Exodan13)
+
+Fichier : `dist/vehicules/vpl-sprinter-timlct.js`
+
+D'après **VPL BSPP**, publié par **timlct** sur Urgences Mods (https://urgencesmods.fr/mods/textures/vpl-bspp-els/) ; habillage Exodan13. Accord d'utilisation géré par l'éditeur du site. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, écussons réels retirés, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## VPC (ZE45_GaminG)
+
+Fichier : `dist/vehicules/vpc-atego-ze45.js`
+
+D'après **Véhicule poste de commandement BSPP / SDIS 45**, publié par **ZE45_GaminG** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/vehicule-poste-de-commandement-vpc-els-bspp-sdis-45-v-1/) ; modèle 3D MSC, gyrophares et balisage Tydoo. Accord d'utilisation géré par l'éditeur du site. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, écussons réels retirés, feux et roues reliés au jeu. Deux petits feux de calandre ajoutés. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## SMUR 1 (kadowxy)
+
+Fichier : `dist/vehicules/vlm-ranger-kadowxy.js`
+
+D'après **Ford Ranger SAMU 83**, publié par **kadowxy** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/ford-ranger-samu-83-els/). Accord d'utilisation géré par l'éditeur du site. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, écussons réels retirés, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## VSAV 1 (ITXZ)
+
+Fichier : `dist/vehicules/vsav-tib-itxz.js`
+
+D'après **Renault Master 2020 VSAV TIB BSPP**, publié par **ITXZ** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/els-reflectif-renault-master-2020-vsav-tib-bspp/). Accord d'utilisation géré par l'éditeur du site. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, écussons réels retirés, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.

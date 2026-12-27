@@ -6,7 +6,7 @@ const {tickNursing,tickMedical,nursingMultiplier}=await import('../dist/nursing.
 const {smurResponder}=await import('../dist/models.js');
 state.schedule=[];state.shiftEnd=100000;
 const vsav=engines.find(e=>e.id==='VSAV 1'),smur=engines.find(e=>e.kind==='SAMU');assert(!engines.some(e=>e.kind==='VLI'));
-assert.equal(smur.id,'SMUR 1');assert.equal(smur.model.userData.bodyStyle,'renault-scenic');assert.equal(smur.model.userData.kind,'SAMU');assert(smur.external);const smurMarks=smur.model.children.filter(o=>/SAMU/.test(o.userData.signText||''));assert(smurMarks.length>=4,'marquage SAMU sur les deux flancs, le capot et l’arrière');assert.equal(smurMarks.filter(o=>o.userData.signText==='SMUR · SAMU 41').length,2);assert.equal(smur.model.userData.penetrationLights.length,2);
+assert.equal(smur.id,'SMUR 1');assert.equal(smur.model.userData.bodyStyle,'ford-ranger-smur');assert.equal(smur.model.userData.kind,'SAMU');assert(smur.external);assert.equal(smur.model.userData.frontBlue.filter(l=>l.name==='Feu de calandre').length,2);
 const c={id:1};const step=()=>{state.minute+=.25;tickEngines(.25);};
 // Fonction de soins infirmiers gardée pour les gardes déjà commencées : jamais sur une victime encore coincée.
 const treated={reconComplete:true,patients:[{severe:true}]};tickNursing({id:'x'},treated,20,()=>{});assert.equal(nursingMultiplier(treated.patients[0]),1.25);
