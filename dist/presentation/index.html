@@ -161,7 +161,7 @@ footer p{margin-right:auto}
   <h1>Un jeu open source pour les passionnés de jeux d’urgence</h1>
   <p>EmergencyFront est une simulation de secours dans Valmont, une ville fictive en 3D. On y tient une garde de 24 heures avec les pompiers, le SAMU et la police.</p>
   <p>Il est gratuit et s’ouvre dans le navigateur, sans rien installer.</p>
-  <div class="version"><strong>Version <span data-version>280</span></strong><span>Mise à jour le <time data-date datetime="2026-12-27">27 décembre 2026</time></span><span data-visites hidden></span><a href="#nouveautes">Voir les nouveautés</a></div>
+  <div class="version"><strong>Version <span data-version>280</span></strong><span>Mise à jour le <time data-date datetime="2026-12-27">27 décembre 2026</time></span><a href="#nouveautes">Voir les nouveautés</a></div>
   <div class="liens"><a class="bouton" href="https://tommybrd.github.io/emergencyfront/?jouer">Jouer</a><a href="#participer">Participer au projet</a></div>
  </div>
  <img src="images/accueil.jpg" alt="Feu de maison la nuit : un fourgon Renault Midlum, une voiture de police et la fumée au-dessus du toit" width="1280" height="800">
@@ -323,6 +323,7 @@ footer p{margin-right:auto}
 
 <footer>
  <p>Valmont est une ville fictive.</p>
+ <span data-visites hidden></span>
  <a href="https://github.com/tommybrd/emergencyfront">Code source</a>
  <a href="https://github.com/tommybrd/emergencyfront/blob/main/LICENSE">Licence MIT</a>
 </footer>
@@ -335,11 +336,11 @@ fetch('../index.html').then(r=>r.ok?r.text():'').then(t=>{
  document.querySelectorAll('[data-version]').forEach(e=>e.textContent=v);
  document.querySelectorAll('[data-date]').forEach(e=>{e.dateTime=d;e.textContent=new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'});});
 }).catch(()=>{});
-// Nombre de visites de cette page ; rien ne s’affiche tant que GoatCounter ne le donne pas.
-fetch('https://tommybrd.goatcounter.com/counter/'+encodeURIComponent('/emergencyfront/presentation/')+'.json').then(r=>r.ok?r.json():null).then(d=>{
+// Visites de cette page sur les 30 derniers jours ; rien ne s’affiche tant que GoatCounter ne le donne pas.
+fetch('https://tommybrd.goatcounter.com/counter/'+encodeURIComponent('/emergencyfront/presentation/')+'.json?start='+new Date(Date.now()-30*864e5).toISOString().slice(0,10)).then(r=>r.ok?r.json():null).then(d=>{
  if(!d?.count)return;
  const e=document.querySelector('[data-visites]');
- e.textContent=d.count+(d.count==='1'?' visite':' visites');e.hidden=false;
+ e.textContent=d.count+(d.count==='1'?' visite / mois':' visites / mois');e.hidden=false;
 }).catch(()=>{});
 // Sur téléphone, les familles d’interventions sont repliées : un toucher les ouvre.
 if(matchMedia('(max-width:600px)').matches)document.querySelectorAll('.familles details').forEach(d=>d.open=false);
