@@ -19,11 +19,11 @@ export function formatRadio(intervention,sender,message){
 export function spokenRadio(message){
  let text='';
  if(message.startsWith('Radio · '))text=message.replace(/^Radio · /,'').replace(/ · n°\s*(\d+)\s*:/,' pour intervention $1.');
- else if(/^(?:VSAV|FPTSR|FPTL|CCF|EPA|VPL|VTU|VLCG)\b/.test(message)&&/prend le départ|transport vers|vers le CH|arrivé au CH|rentré au CIS|victime.*au CH/i.test(message))text=message;
+ else if(/^(?:VSAV|FPTSR|FPTL|CCF|EPA|VPL|VPC|VTU|VLCG)\b/.test(message)&&/prend le départ|transport vers|vers le CH|arrivé au CH|rentré au CIS|victime.*au CH/i.test(message))text=message;
  if(!text)return null;
  text=text.replace(/n°\s*/g,'numéro ').replace(/victime\(s\)/g,'victimes').replace(/grave\(s\)/g,'graves').replace(/engagé\(s\)/g,'engagés')
   .replace(/\bVSAV\b/g,'V S A V').replace(/\bFPTSR\b/g,'F P T S R').replace(/\bFPTL\b/g,'F P T léger')
-  .replace(/\b(CCF|EPA|VPL|VTU|VLCG|SPV|CIS)\b/g,m=>m.split('').join(' ')).replace(/\bCH\b/g,'centre hospitalier')
+  .replace(/\b(CCF|EPA|VPL|VPC|VTU|VLCG|SPV|CIS)\b/g,m=>m.split('').join(' ')).replace(/\bCH\b/g,'centre hospitalier')
   .replace(/[·—]/g,',').replace(/\s+/g,' ').trim();
  const sentences=text.match(/[^.!?]+[.!?]?/g)||[text];let short='';
  for(const sentence of sentences){if(short.length+sentence.length>230&&short)break;short+=sentence;}

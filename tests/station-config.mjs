@@ -23,7 +23,7 @@ assert(!CATALOG.VSAV_MAN&&!CATALOG.VSAV_MASTER);
 for(const old of ['VSAV_MAN','VSAV_MASTER']){const rows=defaultComposition(fleet);const i=rows.findIndex(r=>r.type==='VSAV');rows[i]={type:old,signalFront:'round-single',signalRear:'none',signalAmber:'round-double'};const normalized=normalizeComposition(rows,fleet);assert.equal(normalized[i].type,'VSAV');assert.equal(normalized[i].signalRear,'none');assert.equal(normalized[i].signalAmber,'round-double');}
 console.log('PASS single validated cell ambulance, legacy variants migrate with signal settings, CIS identity preserved');
 const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
-const rows=defaultComposition(fleet);assert.equal(rows.length,12);assert.deepEqual(compositionErrors(rows),[]);assert.equal(loadComposition(fleet,storage),null);
+const rows=defaultComposition(fleet);assert.equal(rows.length,11);assert.deepEqual(compositionErrors(rows),[]);assert.equal(loadComposition(fleet,storage),null);
 const slot=rows.findIndex(r=>r.type==='FPTL');rows[slot]={type:'CCF8000',signal:'round',foam:false,lighting:false};assert(!saveComposition(rows,fleet,storage).error);
 const specs=composedFleet(fleet,loadComposition(fleet,storage));assert.equal(new Set(specs.map(e=>e.id)).size,specs.length);assert.equal(specs.filter(e=>e.kind==='VLCG').length,1);assert(specs.filter(e=>e.kind==='VSAV').every(e=>e.home[0]>=-56.4&&e.home[1]===71));assert(specs.some(e=>e.tankCapacity===8000&&e.foamEnabled===false));
 const rescueRows=defaultComposition(fleet),rescueSlot=rescueRows.findIndex(r=>r.type==='FPTL');rescueRows[rescueSlot]={type:'VSR',signal:'standard',foam:false,lighting:false};const rescueSpec=composedFleet(fleet,rescueRows).find(e=>e.kind==='VSR');assert(rescueSpec);assert.equal(rescueSpec.id,'VSR');assert.equal(rescueSpec.tankCapacity,0);assert.equal(capability(rescueSpec,{type:'AVP'}),'roadRescue');assert.equal(capability(rescueSpec,{type:'INC'}),null);
@@ -38,7 +38,9 @@ const trail=roads.find(r=>r.trail),trailMid=[(trail.a[0]+trail.b[0])/2,(trail.a[
 const trailLength=Math.hypot(trail.b[0]-trail.a[0],trail.b[1]-trail.a[1]),trailPoint=[trailMid[0]+(trail.b[1]-trail.a[1])/trailLength*5.3,trailMid[1]-(trail.b[0]-trail.a[0])/trailLength*5.3],vpce={kind:'VPCE',call:901,status:'scene',model:vehicle(new T.Scene(),'VPCE')},trailCall={id:901,type:'OD',status:'active',setting:'forest',target:trailMid,actionPoint:trailMid};assert(manualPlacement(vpce,trailCall,trailPoint,[vpce],[vpce.model]).option,'VPCE can be positioned from a dirt track');
 const fire={type:'INC',progress:0,spread:1.2};assert.equal(fireLevel(fire),3);fire.progress=.5;assert.equal(fireLevel(fire),1);assert(fireBar(fire,[]).includes('Coefficient de propagation R = 1,00'));assert(!/N[0-3] ·|Intensité/.test(fireBar(fire,[])),'Coefficient replaces the levels');assert(fireBar(fire,[],true).includes('R 1,00'));fire.fireContained=true;assert.equal(fireLevel(fire),0);
 // Ancienne composition v2 : la place du VLI disparaît, le CCFS devient un CCFM et le reste est gardé.
-{const old=[{type:'VLI'},...defaultComposition(fleet)];old[old.findIndex(r=>r.type==='CCF')]={type:'CCF8000',signalFront:'round-single'};old[1]={type:'VSR',signalFront:'wide'};const only={getItem:k=>k==='valmont.station.v2'?JSON.stringify(old):null},rows=loadComposition(fleet,only);assert.equal(rows.length,12);assert.equal(rows[0].type,'VSR');assert(!rows.some(r=>['VLI','CCF8000'].includes(r.type)));assert(composedFleet(fleet,rows).some(e=>e.id==='CCFM 2'));}
+{const now=defaultComposition(fleet),old=[{type:'VLI'},now[0],{type:'VPCE'},...now.slice(1)];old[old.findIndex(r=>r.type==='CCF')]={type:'CCF8000',signalFront:'round-single'};old[1]={type:'VSR',signalFront:'wide'};const only={getItem:k=>k==='valmont.station.v2'?JSON.stringify(old):null},rows=loadComposition(fleet,only);assert.equal(rows.length,11);assert.equal(rows[0].type,'VSR');assert.equal(rows[1].type,'VPL');assert(!rows.some(r=>['VLI','VPCE','CCF8000'].includes(r.type)));assert(composedFleet(fleet,rows).some(e=>e.id==='CCFM 2'));}
+// Composition v3 : seule la place du VPCE disparaît, les choix du joueur restent en face du bon engin.
+{const now=defaultComposition(fleet),old=[now[0],{type:'VPCE'},...now.slice(1)];old[old.length-1]={...old.at(-1),lighting:false};const only={getItem:k=>k==='valmont.station.v3'?JSON.stringify(old):null},rows=loadComposition(fleet,only);assert.equal(rows.length,11);assert.equal(rows.at(-1).type,'PC');assert.equal(rows.at(-1).lighting,false);assert(composedFleet(fleet,rows).some(e=>e.id==='VPC'));}
 console.log('PASS station persistence, slots, coverage, identity, actual signal models/equipment, vehicle pace and dynamic fire levels');
 // A large tanker can actually leave and return to a former light-pump bay.
 globalThis.localStorage=storage;
@@ -82,7 +84,7 @@ assert(!saveComposition(southRows,volunteerFleet,storage).error);
 assert.equal(storage.getItem('valmont.station.v1'),centreBefore,'South save does not overwrite Centre');
 const southSpecs=composedFleet(volunteerFleet,loadComposition(volunteerFleet,storage),fleet);
 assert.equal(southSpecs.length,3);const pcSouth=southSpecs.find(e=>e.kind==='PC');
-assert(pcSouth.localVolunteer&&pcSouth.external);assert.equal(pcSouth.id,'PC Sud');assert.equal(pcSouth.size,2);assert.deepEqual(pcSouth.home,[240,220]);assert.equal(pcSouth.signalRear,'none');
+assert(pcSouth.localVolunteer&&pcSouth.external);assert.equal(pcSouth.id,'VPC Sud');assert.equal(pcSouth.size,2);assert.deepEqual(pcSouth.home,[240,220]);assert.equal(pcSouth.signalRear,'none');
 const makeLocal=spec=>({...spec,status:'ready',crew:0,model:{position:{x:spec.home[0],z:spec.home[1]}}});
 const locals=volunteerFleet.map(makeLocal);locals[1].status='returning';
 const hooks={templateFleet:fleet,create:makeLocal,remove:()=>{}};
@@ -91,5 +93,5 @@ locals[1].status='ready';locals[1].localReturning=true;
 assert.equal(applyStationComposition(locals,volunteerFleet,southRows,hooks).pending,1,'Walking crew is preserved until released');
 locals[1].localReturning=false;
 assert.equal(applyStationComposition(locals,volunteerFleet,southRows,hooks).changed,1);
-assert(locals.some(e=>e.id==='PC Sud'));assert(!locals.some(e=>e.id==='FPTL Sud'));
+assert(locals.some(e=>e.id==='VPC Sud'));assert(!locals.some(e=>e.id==='FPTL Sud'));
 console.log('PASS separate South composition, SPV metadata, live replacement and deferred return');

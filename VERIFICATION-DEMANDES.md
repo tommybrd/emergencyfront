@@ -961,3 +961,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demandes : FPTL d’Alkis, ambulance de timlct, 2 CCFM sans CCFS au CIS Centre, plus de VLI, VPL avec plongeurs seulement.
 - Vérifié à l’image de jour et de nuit, portes ouvertes, plongeurs à la nage ; tests `imported-engines`, `smur-ambulance`, `fleet-layout`, `station-config`, `water-rescue-integration`, `guard-features`.
 - Trouvé en route : une patrouille du joueur bloquée derrière un engin garé n’arrivait jamais ; rejoué sur trois tirages de `police-post`.
+
+## Touche orange unique, VPC et fin du VPCE v282 — 27 décembre 2026
+
+- Demandes : un seul bouton orange propre comme les bleus, le PC devient VPC, plus de VPCE.
+- Vérifié à l’image sur le VSAV 1 et le VPC, touche éteinte puis allumée ; tests `field-controls`, `lance-variable`, `fleet-layout`, `station-config`, `guard-features`.
+- Le nouveau modèle du VPC (ZE45_GaminG) n’est pas publié : sa fiche interdit les versions modifiées, l’accord de l’auteur est attendu.

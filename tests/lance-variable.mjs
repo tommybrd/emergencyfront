@@ -48,7 +48,7 @@ console.log('PASS binôme list in the console, settings in a popup');
 
 // Transport CH : la rampe orange arrière s'allume par défaut (le joueur peut toujours la couper).
 const {vehicleConsole}=await import('../dist/vehicle-console.js');
-const amberOn=unit=>/data-amber-mode="off"[^>]*aria-pressed="false"/.test(vehicleConsole(unit));
+const amberOn=unit=>/data-amber-mode="off"[^>]*aria-pressed="true"/.test(vehicleConsole(unit));
 const vsav={kind:'VSAV',status:'transport',model:{userData:{rearAmber:Array(8).fill({})}}};
 assert(amberOn(vsav),'Rear amber lights on during hospital transport');
 assert(!amberOn({...vsav,amber:false}),'Player override still switches them off');

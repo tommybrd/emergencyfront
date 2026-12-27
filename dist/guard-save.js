@@ -1,4 +1,4 @@
-import {upgradeStationBoarding} from './crew.js';
+import {upgradeStationBoarding,syncCrew} from './crew.js';
 import {playerBasePoint,playerBaseYaw} from './player-vehicle.js';
 import {normalizeProfile} from './player-profile.js';
 import {migrateStationBay,stationPath,bayYaw} from './station-routing.js';
@@ -30,20 +30,27 @@ export function decodeGuard(graph,references=new Map()){
  function decode(v){if(v==null||typeof v!=='object')return v;if('$ref'in v){if(!objects[v.$ref])throw Error('Référence invalide.');return objects[v.$ref];}if('$external'in v)return references.get(v.$external)||null;if('$vector'in v)return new T.Vector3(...v.$vector);if('$number'in v)return v.$number==='Infinity'?Infinity:v.$number==='-Infinity'?-Infinity:NaN;throw Error('Donnée invalide.');}
  graph.nodes.forEach((node,i)=>{for(const [key,value]of Object.entries(node.data)){if(['__proto__','constructor','prototype'].includes(key))continue;objects[i][key]=decode(value);}});return decode(graph.root);
 }
-// v281 : le VLI quitte le CIS Centre et le CCFS devient le deuxième CCFM, y compris dans une garde en cours.
+// v281 : le VLI quitte le CIS Centre et le CCFS devient le deuxième CCFM. v282 : plus de VPCE, le PC s'appelle VPC. Valable aussi pour une garde en cours.
+const retired=e=>e.kind==='VLI'||e.kind==='VPCE';
 export function migrateFleet(data){
  if(data.specs.some(s=>s.id==='CCFS 2')&&!data.specs.some(s=>s.id==='CCFM 2'))data=JSON.parse(JSON.stringify(data).replaceAll('CCFS 2','CCFM 2'));
- data.specs=data.specs.filter(s=>s.kind!=='VLI');
+ for(const s of data.specs)if(s.kind==='PC'&&/^PC\b/.test(s.id)){const id=s.id.replace(/^PC(?: 41| 1)?$/,'VPC').replace(/^PC /,'VPC ');data=JSON.parse(JSON.stringify(data).replace(new RegExp('(?<![\\wÀ-ÿ])'+s.id+'(?![\\wÀ-ÿ])','g'),id));}
+ data.specs=data.specs.filter(s=>!retired(s));
+ for(const s of data.specs)if(s.kind==='PC')s.name='Véhicule poste de commandement';
  for(const s of data.specs)if(s.id==='CCFM 2'&&s.tankCapacity>=8000)Object.assign(s,{tankCapacity:undefined,longChassis:undefined,name:'Camion-citerne feux de forêts'});
  return data;
 }
 function migrateSnapshot(snapshot){
- snapshot.engines=snapshot.engines.filter(e=>e.kind!=='VLI');
+ const gone=new Set(snapshot.engines.filter(e=>e.kind==='VPCE').map(e=>e.id));
+ snapshot.engines=snapshot.engines.filter(e=>!retired(e));
  for(const e of snapshot.engines){
   if(/^VLI\b/.test(e.escortLead||''))e.escortLead=null;
+  if(e.kind==='PC')e.name='Véhicule poste de commandement';
+  if(gone.has(e.longSupplyProvider)){e.longSupplyProvider=null;delete e.supplyReach;e.hydrant=null;}
   if(e.id==='CCFM 2'&&e.tankCapacity>=8000){delete e.tankCapacity;delete e.longChassis;delete e.name;e.capacity=4000;e.water=Math.min(e.water??4000,4000);}
  }
  for(const c of snapshot.state.calls||[])for(const p of c.patients||[])if(/^VLI\b/.test(p.nursingUnit||''))p.nursingUnit=null;
+ if(gone.size&&snapshot.state.roster){for(const p of snapshot.state.roster)if(gone.has(p.engine))p.engine=null;syncCrew(snapshot.state);}
  for(const p of snapshot.state.roster||[])if(p.role==='nurse'){delete p.role;if(/^VLI\b/.test(p.engine||''))p.engine=null;}
 }
 export function readGuard(storage=globalThis.localStorage){try{const data=JSON.parse((storage?.getItem(SAVE_KEY)||'null').replaceAll('VSAV Jardins','VSAV Sud').replaceAll('FPTL Jardins','FPTL Sud').replaceAll('CCFM Jardins','CCFM Sud').replaceAll('CIS des Jardins','CIS Sud'));return data?.version===1&&Array.isArray(data.specs)&&data.specs.length<=40&&data.graph?.nodes?migrateFleet(data):null;}catch{return null;}}

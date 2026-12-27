@@ -1,7 +1,7 @@
 // Départs types par motif : équilibrage de jeu inspiré des grilles départementales, modifiable par le joueur.
 import {INCIDENTS} from './incident-catalog.js';
 export const DEPARTURE_KINDS=['VSAV','FPT','VSR','CCF','EPA','VTU','VLCG','VPL','PC'];
-export const DEPARTURE_LABELS={VSR:'FPT secours routier'};
+export const DEPARTURE_LABELS={VSR:'FPT secours routier',PC:'VPC'};
 export const DEPARTURE_TYPES={
  'sap-inconscient':['VSAV'],'sap-noyade':['VPL','VSAV'],'sap-noyade-plage':['VPL','VSAV'],
  'avp-collision':['VSAV','VSR'],'avp-sortie':['VSAV','VSR'],'avp-deux-roues':['VSAV','FPT'],'avp-carambolage':['VSAV','VSAV','VSR','VLCG'],'avp-cycliste':['VSAV'],'avp-pieton':['VSAV'],

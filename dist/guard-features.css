@@ -142,16 +142,15 @@ body:has(#radioBanner:not([hidden])) #rolePanel{top:calc(var(--hud-top) + 72px)}
 .vehicleConsole .signalController .workKey[aria-pressed=true]{--glow:#fff3c4}
 .vehicleConsole .signalController .signalKey:disabled{opacity:.38}
 /* Touches principales allumées (v235) : bouton plein comme une grosse LED, bleu ou orange. */
-.vehicleConsole .signalController .consoleButtons :is(.blueKey,.hornKey,.lampKey,.hazardKey)[aria-pressed=true]{color:#fff;border-color:var(--rim);background:radial-gradient(circle at 50% 34%,var(--core) 0%,var(--glow) 52%,var(--deep) 100%);box-shadow:0 0 0 1px var(--rim),0 0 18px var(--glow),0 0 5px var(--core),inset 0 2px 3px #ffffff73}
+.vehicleConsole .signalController .consoleButtons :is(.blueKey,.hornKey,.lampKey,.hazardKey,.amberMain)[aria-pressed=true]{color:#fff;border-color:var(--rim);background:radial-gradient(circle at 50% 34%,var(--core) 0%,var(--glow) 52%,var(--deep) 100%);box-shadow:0 0 0 1px var(--rim),0 0 18px var(--glow),0 0 5px var(--core),inset 0 2px 3px #ffffff73}
 .vehicleConsole .signalController .consoleButtons .blueKey[aria-pressed=true]{--glow:#1668f5;--core:#5fa8ff;--deep:#0a3aa8;--rim:#7db8ff}
 .vehicleConsole .signalController .consoleButtons .lampKey[aria-pressed=true]{--glow:#e6edf2;--core:#fff;--deep:#8fa0aa;--rim:#fff;color:#1b2429}
 .vehicleConsole .signalController .consoleButtons .hazardKey[aria-pressed=true]{--glow:#f2621c;--core:#ff9a5c;--deep:#a53a08;--rim:#ffb68c}
+.vehicleConsole .signalController .consoleButtons .amberMain[aria-pressed=true]{--glow:#ff8a00;--core:#ffc04d;--deep:#b04f00;--rim:#ffd08a}
 .vehicleConsole .signalController .consoleButtons .hornKey[aria-pressed=true]{--glow:#f59a1b;--core:#ffc761;--deep:#b56206;--rim:#ffd88f;color:#1d1204}
 /* Balisage et volume du deux-tons : petites touches noires à liseré lumineux. */
 .vehicleConsole .signalController .amberModes .signalKey,.vehicleConsole .signalController .amberModes button{width:auto;height:auto;min-height:30px;padding:4px;border-radius:14px;font-size:10px}
 .vehicleConsole .signalController .amberModes .signalKey svg{width:18px;height:18px}
-.vehicleConsole .signalController .amberModes button:not(.signalKey){border:1px solid #49525a;border-radius:14px;background:#0f1315;color:#e9eeec;padding:4px 9px}
-.vehicleConsole .signalController .amberModes button[aria-pressed=true]:not(.signalKey){background:#0f1315;border-color:#ffb13b;box-shadow:0 0 6px #ffb13b;color:#ffe2a0}
 /* Pompe et nacelle : écran encastré. */
 .vehicleConsole .signalScreen :is(.pumpScreen,.aerialReadout){background:#0c1316;color:#cfe6ea;border:1px solid #05090b;border-radius:8px;padding:7px;margin-top:8px;box-shadow:inset 0 1px 4px #000}
 .vehicleConsole .signalScreen p.nozzleCrew{color:#b9d0d4;font-size:11.5px;line-height:1.35}

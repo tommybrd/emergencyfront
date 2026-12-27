@@ -4,7 +4,7 @@ import {applyEngineInsignia} from './crew-insignia.js';
 import {block} from './roads.js';
 const clamp=v=>Math.max(0,Math.min(1,v));
 function create(e){
- const root=new T.Group();root.name='PC 41 · implantation opérationnelle';e.model.add(root);
+ const root=new T.Group();root.name='VPC · implantation opérationnelle';e.model.add(root);
  // Prefer the side with enough room for the work area, away from buildings.
  const score=side=>{const p=new T.Vector3(side*3,0,-1).applyAxisAngle(new T.Vector3(0,1,0),e.model.rotation.y).add(e.model.position);return block.buildings.reduce((n,b)=>n+(Math.abs(p.x-b.x)<b.w/2+2&&Math.abs(p.z-b.z)<b.d/2+3?1:0),0);};
  const side=score(1)<=score(-1)?1:-1;root.scale.x=side;
@@ -18,7 +18,7 @@ function create(e){
  sign(work,'SITAC · I / MOYENS',.8,.5,0,1.085,0,'#e6e7d5','#425c5b').rotation.x=-Math.PI/2;
  const board=new T.Group();root.add(board);board.position.set(2.8,0,-3.6);
  box(board,1.65,1.1,.06,'#e7ebe2',0,1.7,0);for(const x of[-.64,.64])box(board,.05,1.2,.05,'#7a8f8c',x,.65,0);
- sign(board,'SITAC · PC 41',1.4,.22,0,2.02,.04,null,'#233c43');
+ sign(board,'SITAC · VPC',1.4,.22,0,2.02,.04,null,'#233c43');
  for(const z of[-.035,.035]){for(const [i,color]of['#cc5945','#567d91','#679e71'].entries())box(board,.85-.15*i,.06,.015,color,-.15,1.77-i*.18,z);}
  const generator=new T.Group();root.add(generator);generator.position.set(2.3,0,1.7);box(generator,.58,.5,.65,'#b85836',0,.35,0);box(generator,.38,.1,.57,'#25363b',0,.65,0);for(const x of[-.34,.34])box(generator,.05,.64,.7,'#2b3a3e',x,.35,0);
  const cable=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(2.3,.08,1.7),new T.Vector3(3.7,.08,1.7),new T.Vector3(3.7,.08,-2.4),new T.Vector3(1.28,.08,-2.4)]),new T.LineBasicMaterial({color:'#343c40'}));root.add(cable);
