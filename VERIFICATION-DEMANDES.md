@@ -973,3 +973,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : rendre les personnages plus réalistes. Maquette validée avant le code.
 - Vérifié à l’image : les 17 tenues, feu de poubelle avec lance établie, malaise jusqu’au chargement dans le VSAV, passants.
 - Fluidité mesurée sur ordinateur contre la v282, aux mêmes points de vue : temps de rendu équivalent. Non mesurée sur téléphone.
+
+## Gilets jaunes de la police v284 — 27 décembre 2026
+
+- Vérification des personnages de la v283 en situation : accueil à l’hôpital et plongeurs avec victime remorquée conformes ; sur accident, le gilet jaune des policiers se mélangeait au gilet pare-balles, corrigé pour les quatre forces.

@@ -134,7 +134,7 @@ const HAT={
  f2:(H,color,{goggles=true,neck=null}={})=>{const h={edge:curve([[0,.206],[60,.2],[90,.168],[180,.15]]),rx:.108,rz:.134,top:.312,bump:(d,y)=>.006*G(Math.min(Math.abs(d),180-Math.abs(d)),7)*S(.21,.25,y)},c=mat(color,.35,0,T.DoubleSide);add(H,dome(h),c);rim(H,h,.0045,c);
   if(goggles){const gg=dome({edge:()=>.218,rx:.114,rz:.142,top:.33,a0:-60,a1:60,n:6,seg:24}),q=gg.attributes.position;for(let i=0;i<q.count;i++)if(q.getY(i)>.262)q.setY(i,.262);gg.computeVertexNormals();add(H,gg,mat('#c98a35',.1,.4,T.DoubleSide));rim(H,{edge:()=>.238,rx:.111,rz:.1385,top:.312},.005,mat('#1f2426'));}
   if(neck)add(H,dome({edge:()=>-.02,rx:.1,rz:.122,top:.24,a0:80,a1:280,n:6,seg:26}),mat(neck,.92,0,T.DoubleSide)).scale.set(1,.72,1);strapsUnder(H);},
- cap:(H,color,{text='POLICE'}={})=>{const o={edge:curve([[0,.212],[90,.2],[180,.17]]),rx:.1045,rz:.129,top:.302,pow:2.3};add(H,dome(o),mat(color,.9,0,T.DoubleSide));add(H,new T.SphereGeometry(1,q_(24,8),q_(8,4),Math.PI*.1,Math.PI*.8,Math.PI*.36,Math.PI*.13),mat(mix(color,'#000000',.25),.8,0,T.DoubleSide),0,.198,.062).scale.set(.09,.05,.137);if(text)label(H,text,.06,.018,0,.246,.114,false).rotation.x=-.2;},
+ cap:(H,color,{text='POLICE'}={})=>{const o={edge:curve([[0,.212],[90,.2],[180,.17]]),rx:.1085,rz:.133,top:.309,pow:2.3};add(H,dome(o),mat(color,.9,0,T.DoubleSide));add(H,new T.SphereGeometry(1,q_(24,8),q_(8,4),Math.PI*.1,Math.PI*.8,Math.PI*.36,Math.PI*.13),mat(mix(color,'#000000',.25),.8,0,T.DoubleSide),0,.198,.062).scale.set(.09,.05,.137);if(text)label(H,text,.06,.018,0,.246,.118,false).rotation.x=-.2;},
  kepi:H=>{const c=(r1,r2,h,y,m)=>add(H,new T.CylinderGeometry(r1,r2,h,q_(40,12)),m,0,y,-.012).scale.set(.92,1,1.16);c(.1,.112,.085,.262,mat('#1d2636',.85));c(.114,.114,.022,.222,mat('#c32a27',.8));c(.1135,.1135,.008,.236,mat('#e0c13b',.35,.5));c(.101,.101,.007,.303,mat('#c32a27',.8));add(H,new T.SphereGeometry(1,q_(24,8),q_(8,4),Math.PI*.1,Math.PI*.8,Math.PI*.36,Math.PI*.13),mat('#101416',.25,.1,T.DoubleSide),0,.2,.062).scale.set(.094,.055,.137);add(H,new T.CylinderGeometry(.012,.012,.006,12),mat('#e0c13b',.3,.6),0,.268,.105).rotation.x=Math.PI/2;},
  worker:(H,color)=>{const o={edge:()=>.2,rx:.112,rz:.137,top:.315,bump:(d,y)=>.006*G(Math.min(Math.abs(d),180-Math.abs(d)),9)*S(.22,.26,y)},c=mat(color,.4,0,T.DoubleSide);add(H,dome(o),c);rim(H,o,.006,c);add(H,new T.SphereGeometry(1,q_(24,8),q_(8,4),Math.PI*.1,Math.PI*.8,Math.PI*.4,Math.PI*.1),c,0,.197,.06).scale.set(.09,.04,.125);},
  // Cagoule de plongée, masque et détendeur.
@@ -144,7 +144,9 @@ const HAT={
 };
 const rim2=(H,y,span,r)=>{const pts=[];for(let d=-span;d<=span;d+=span/6){const a=Math.PI/2+d*Math.PI/180;pts.push([Math.cos(a)*.107,y,Math.sin(a)*.132-.012]);}tube(H,pts,r,mat('#14181a'));};
 // ---------- Pièces de tenue ----------
-const RING={J:JACKET,T:TORSO,W:WOMAN};
+// Par-dessus un gilet pare-balles, le gilet jaune prend la forme des plaques.
+const ARMOR=[[.90,.178,.128,0,.002],[.955,.181,.134,0,.003],[1.05,.184,.138,0,.005],[1.16,.197,.147,0,.006],[1.26,.202,.149,0,.003],[1.335,.198,.137,0,-.003],[1.39,.158,.124,0,-.012],[1.42,.118,.1,0,-.016]];
+const RING={J:JACKET,T:TORSO,W:WOMAN,P:ARMOR},FORCE_TEXT={police:'POLICE',bac:'POLICE',municipal:'POLICE MUNICIPALE',gendarme:'GENDARMERIE'};
 const collar=(g,c,o=0)=>add(g,sleeve([[1.415,.092+o,.078+o,0,-.017],[1.45,.078+o,.074+o,0,-.014],[1.475,.074+o,.074+o,0,-.01]],{seg:26,rows:4,cap:0}),mat(c,.8,0,T.DoubleSide));
 const jacketCollar=(g,c)=>add(g,sleeve([[1.425,.108,.096,0,-.016],[1.46,.092,.086,0,-.015],[1.5,.083,.081,0,-.012]],{seg:26,rows:5,cap:0}),mat(c,.9,0,T.DoubleSide));
 const O={seg:56,pow:2.35,rows:4};
@@ -156,12 +158,12 @@ const teeShirt=(o,c,p,extra={})=>human({top:c,pants:p,shoes:'#15191b',short:true
 const radio=g=>{bx(g,.052,.1,.032,'#17191b',.165,.89,.082);add(g,new T.CylinderGeometry(.0055,.0055,.085,8),'#17191b',.178,.98,.082);tube(g,[[.165,.935,.095],[.16,1.08,.125],[.12,1.25,.125],[.1,1.33,.1]],.004,mat('#17191b'));bx(g,.034,.045,.02,'#17191b',.105,1.335,.103);};
 const redShield=g=>{const R=g.userData.rings;print(g,R,'SAPEURS-POMPIERS',.25,.036,0,1.285,true);print(g,R,'POMPIERS',.088,.02,.082,1.262,false);patch(g,R,-.082,1.262,.044,.05,'#bf2d2a',{round:1});patch(g,R,-.082,1.262,.026,.03,mat('#e2c14a',.4,.3),{round:1,out:.0042});};
 const cargo=g=>limbs(g,(p,k)=>{if(k==='leg'){bx(p,.02,.13,.1,mix(g.userData.pants,'#000000',.18),.082,.63,.004);bx(p,.022,.035,.104,mix(g.userData.pants,'#ffffff',.06),.083,.69,.004);}});
-const tacticalVest=(g,text,c='#12171d')=>{const R=g.userData.rings,V=[[.955,.172,.124,0,.002],[1.05,.174,.127,0,.004],[1.16,.188,.137,0,.005],[1.26,.19,.138,0,.002],[1.33,.15,.126,0,-.004],[1.39,.112,.112,0,-.012]];
- add(g,sleeve(V,{seg:40,rows:24,pow:2.7,fold:(y,a)=>.0018*Math.sin(y*160)*G(y-1.02,.08)}),cloth(c,.92));const long=text.length>8;print(g,V,text,long?.27:.24,long?.04:.058,0,1.225,true,'#fff',2.7);print(g,V,text,.115,long?.018:.03,.07,1.268,false,'#fff',2.7);for(let i=0;i<4;i++)patch(g,V,-.07,1.18+i*.028,.13,.011,'#232b34',{pow:2.7});
+const tacticalVest=(g,text,c='#12171d',bare=false)=>{const R=g.userData.rings,V=[[.955,.172,.124,0,.002],[1.05,.174,.127,0,.004],[1.16,.188,.137,0,.005],[1.26,.19,.138,0,.002],[1.33,.15,.126,0,-.004],[1.39,.112,.112,0,-.012]];
+ add(g,sleeve(V,{seg:40,rows:24,pow:2.7,fold:(y,a)=>.0018*Math.sin(y*160)*G(y-1.02,.08)}),cloth(c,.92));if(bare)return;const long=text.length>8;print(g,V,text,long?.27:.24,long?.04:.058,0,1.225,true,'#fff',2.7);print(g,V,text,.115,long?.018:.03,.07,1.268,false,'#fff',2.7);for(let i=0;i<4;i++)patch(g,V,-.07,1.18+i*.028,.13,.011,'#232b34',{pow:2.7});
  for(const x of[-.1,-.025,.05]){bx(g,.064,.09,.03,'#1a2129',x,1.045,.142);bx(g,.066,.03,.034,'#222a33',x,1.08,.143);}bx(g,.045,.09,.028,'#0f1214',.13,1.17,.128);add(g,new T.CylinderGeometry(.005,.005,.07,8),'#0f1214',.142,1.25,.128);};
 const dutyBelt=g=>{band(g,g.userData.rings,.89,.046,'#0c0f11',{...O,out:.01});bx(g,.045,.04,.016,mat('#2b3134',.4,.4),0,.89,.13);bx(g,.05,.15,.05,'#0c0f11',-.198,.84,.005);bx(g,.026,.05,.032,'#1f2426',-.2,.93,.012);bx(g,.03,.055,.03,'#0c0f11',.1,.885,.125);bx(g,.045,.07,.036,'#0c0f11',.183,.88,.02);};
 const sideBadge=(g,c)=>limbs(g,(p,k)=>{if(k==='arm'){const e=add(p,new T.CircleGeometry(.022,18),mat(c,.6),.0605,1.262,-.004);e.rotation.y=Math.PI/2;}});
-const patrol=(top,pants,text,badge)=>o=>{const g=human({...o,top,pants,shoes:'#121517',bulk:1.03,flat:{torso:[.89]}});tacticalVest(g,text);dutyBelt(g);sideBadge(g,badge);return g;};
+const patrol=(top,pants,text,badge)=>o=>{const g=human({...o,top,pants,shoes:'#121517',bulk:1.03,flat:{torso:[.89]}});tacticalVest(g,text,undefined,o.cover);dutyBelt(g);sideBadge(g,badge);return g;};
 // Gilet ou chasuble enfilé par-dessus : il épouse la coupe de la tenue portée.
 const overVest=(g,R,c,y0=.86,out=.013)=>add(g,sleeve(R,{seg:56,rows:18,pow:2.35,cap:0,y0,y1:1.4,out,fold:(y,a)=>.0012*crease(y,a,13,3)}),cloth(c));
 const smock=(o,c,trim,text)=>{const g=human({...o,top:c,pants:c,shoes:'#eef0ea',sole:'#ffffff',low:true,short:true,bulk:1.06,flat:{torso:[.85]}}),R=g.userData.rings;patch(g,R,-.082,1.2,.075,.08,mix(c,'#000000',.08),{out:.0045});print(g,R,text,.085,.018,.08,1.25,false,trim);tube(g,[[-.05,1.2,.132],[-.068,1.32,.115],[-.078,1.41,.055],[-.05,1.452,-.055],[.05,1.452,-.055],[.078,1.41,.055],[.068,1.3,.118],[.045,1.17,.134]],.0052,mat('#262c30',.5),50);return g;};
@@ -177,7 +179,7 @@ const LOOKS={
  police:patrol('#1b2740','#162036','POLICE','#2a5ea8'),
  municipal:patrol('#2c4f86','#18233a','POLICE MUNICIPALE','#e2c12d'),
  gendarme:patrol('#5b86b5','#22304a','GENDARMERIE','#1d2f55'),
- bac:o=>{const g=human({...o,top:'#33383c',pants:'#3a4a63',shoes:'#1f2528',bulk:1.02,flat:{torso:[.89]}});tacticalVest(g,'POLICE','#1a1e21');dutyBelt(g);limbs(g,(p,k,s)=>{if(k==='arm'&&s<0){band(p,g.userData.A,1.2,.07,'#e8742c',{out:.006});}});return g;},
+ bac:o=>{const g=human({...o,top:'#33383c',pants:'#3a4a63',shoes:'#1f2528',bulk:1.02,flat:{torso:[.89]}});tacticalVest(g,'POLICE','#1a1e21',o.cover);dutyBelt(g);limbs(g,(p,k,s)=>{if(k==='arm'&&s<0){band(p,g.userData.A,1.2,.07,'#e8742c',{out:.006});}});return g;},
  ward:o=>smock(o,'#3f8f8a','#e9f2ee','URGENCES'),
  nurse:o=>smock(o,'#dbe9e4','#2f7f82','URGENCES'),
  sport:o=>{const g=teeShirt(o,'#c32a27','#26364d',{shorts:true,shoes:'#e9ebe4',sole:'#ffffff',low:true,flat:{}}),R=g.userData.rings;band(g,R,1.1,.02,'#f0f1e9',{...O,out:.003});print(g,R,'SAPEURS-POMPIERS',.25,.036,0,1.27,true);print(g,R,'POMPIERS',.088,.02,.08,1.26,false);return g;},
@@ -206,7 +208,9 @@ const GEAR={
   for(const s of[1,-1])strap(g,[[s*.095,1.3,-.172],[s*.1,1.405,-.1],[s*.105,1.432,-.02],[s*.11,1.37,.1],[s*.112,1.25,.152],[s*.12,1.12,.151],[s*.15,1.0,.132]],.042,'#15191b');band(g,JACKET,.965,.042,'#15191b',{...O,out:.018});bx(g,.06,.05,.022,mat('#a9b0b3',.3,.75),0,.965,.156);
   const m=new T.Group();if(mask)m.position.set(0,1.452+.112,.115);else{m.position.set(-.035,1.235,.19);m.rotation.x=-.12;}g.add(m);ball(m,mask?.07:.052,mask?.083:.066,mask?.05:.034,mat('#191d1f',.6),0,0,mask?-.012:0,18);ball(m,mask?.062:.044,mask?.05:.042,mask?.05:.032,mat('#8fb3c0',.08,.3),0,mask?.026:.014,mask?-.004:.009,18);add(m,new T.CylinderGeometry(.019,.022,.03,14),mat('#2b3134',.5),0,mask?-.05:-.042,mask?.04:.03).rotation.x=1.2;
   tube(g,mask?[[0,1.5,.16],[-.1,1.42,.16],[-.2,1.32,.06],[-.13,1.3,-.15]]:[[-.035,1.185,.22],[-.075,1.1,.215],[-.165,1.12,.145],[-.215,1.24,.0],[-.13,1.3,-.15]],.0085,mat('#17191b'));tube(g,[[.112,1.3,.155],[.13,1.15,.18],[.12,1.04,.175]],.007,mat('#17191b'));add(g,new T.CylinderGeometry(.024,.024,.016,18),mat('#d8dcda',.3),.12,1.025,.183).rotation.x=Math.PI/2;return g;},
- vest:({cut,color})=>{const g=new T.Group(),R=RING[cut];g.userData.rings=R;overVest(g,R,color,cut==='J'?.79:.925);const o={...O,out:.0175};for(const y of cut==='J'?[.92,1.08]:[.985,1.1])band(g,R,y,.05,SIL,o);for(const s of[1,-1]){patch(g,R,s*.1,1.235,.042,.27,SIL,{out:.0175});patch(g,R,s*.1,1.235,.042,.27,SIL,{out:.0175,back:true});}patch(g,R,0,1.1,.008,.5,'#59606a',{out:.019});return g;},
+ vest:({cut,color,text})=>{const g=new T.Group(),R=RING[cut];g.userData.rings=R;
+  if(cut==='P'){const pow=2.7,o={...O,pow,out:.0055},long=text.length>8;add(g,sleeve(R,{seg:56,rows:20,pow,cap:0,y0:.925,y1:1.4,out:.001,fold:(y,a)=>.0012*crease(y,a,13,3)}),cloth(color));for(const y of[.985,1.1])band(g,R,y,.05,SIL,o);print(g,R,text,long?.28:.23,long?.036:.055,0,1.235,true,'#1b2430',pow,.007);print(g,R,text,.12,long?.017:.03,.08,1.235,false,'#1b2430',pow,.007);patch(g,R,0,1.16,.008,.43,'#59606a',{out:.007,pow});return g;}
+  overVest(g,R,color,cut==='J'?.79:.925);const o={...O,out:.0175};for(const y of cut==='J'?[.92,1.08]:[.985,1.1])band(g,R,y,.05,SIL,o);for(const s of[1,-1]){patch(g,R,s*.1,1.235,.042,.27,SIL,{out:.0175});patch(g,R,s*.1,1.235,.042,.27,SIL,{out:.0175,back:true});}patch(g,R,0,1.1,.008,.5,'#59606a',{out:.019});return g;},
  // Repères du chef d'agrès : radio sur le torse et pattes d'épaule jaunes.
  chief:({cut})=>{const g=new T.Group(),R=RING[cut],z=surf(R,-.095,1.24)+.03;g.userData.rings=R;bx(g,.052,.105,.034,'#1c2125',-.1,1.23,z);add(g,new T.CylinderGeometry(.005,.005,.09,8),'#15181a',-.116,1.32,z);for(const s of[1,-1]){const e=bx(g,.09,.012,.075,'#e6b830',s*(cut==='J'?.15:.135),cut==='J'?1.424:1.402,-.012);e.rotation.z=-s*.4;}return g;},
  // Matériel porté dans le dos ou à la main.
@@ -268,10 +272,10 @@ export function createHuman(parent,x,z,look='civil',o={}){
 }
 // Change la tenue sans recréer la personne : visage, équipements et animation sont gardés.
 export function wear(g,look,o={}){
- const h=g.userData.human,face=o.face||h.o.face,woman=look==='civil'&&WOMEN.includes(face),n=h.n,d=look==='civil'?{face,woman,tall:woman?.96:1,top:o.top||'#394e66',pants:o.pants||PANTS[n%5],shoes:SHOES[(n*3)%4],style:o.style??(n*5+1)%3}:{face,...(o.top?{top:o.top}:{}),...(o.vest?{vest:o.vest}:{})};
- const key=['corps',look,F[face].skin,d.woman?1:0,d.top||'',d.pants||'',d.shoes||'',d.style??'',d.vest||''].join('|');if(h.bodyKey===key&&h.o.face===face)return g;
- h.look=look;h.o=d;h.bodyKey=key;h.k=SIZE*(d.tall||1);const cut=CUT[look]||(d.woman?'W':'T');h.cut=cut;
- for(const s of Object.values(h.gear)){if(s.userData.args.cut&&s.userData.args.cut!==cut)regear(s,{...s.userData.args,cut});}
+ const h=g.userData.human,face=o.face||h.o.face,woman=look==='civil'&&WOMEN.includes(face),n=h.n,d=look==='civil'?{face,woman,tall:woman?.96:1,top:o.top||'#394e66',pants:o.pants||PANTS[n%5],shoes:SHOES[(n*3)%4],style:o.style??(n*5+1)%3}:{face,...(o.top?{top:o.top}:{}),...(o.vest?{vest:o.vest}:{}),...(o.cover?{cover:true}:{})};
+ const key=['corps',look,F[face].skin,d.woman?1:0,d.top||'',d.pants||'',d.shoes||'',d.style??'',d.vest||'',d.cover?1:0].join('|');if(h.bodyKey===key&&h.o.face===face)return g;
+ h.look=look;h.o=d;h.bodyKey=key;h.k=SIZE*(d.tall||1);const cut=CUT[look]||(FORCE_TEXT[look]?'P':d.woman?'W':'T');h.cut=cut;
+ for(const s of Object.values(h.gear)){if(s.userData.args.cut&&(s.userData.args.cut!==cut||s.userData.kind==='vest'&&cut==='P'))regear(s,{...s.userData.args,cut,...(cut==='P'?{text:FORCE_TEXT[look]}:{})});}
  refresh(g);place(g);if(g.userData.rankPatch)setPatch(g);return g;
 }
 // Même visage pour la même personne, homme ou femme selon son prénom.
@@ -285,8 +289,10 @@ export const recolorHat=(g,color)=>{const hat=g.userData.human?.hat;if(hat&&hat.
 const regear=(s,args)=>{s.userData.args=args;s.userData.key=s.userData.kind+JSON.stringify(args);};
 export function setGear(g,kind,name,args={}){
  const h=g.userData.human;let s=h.gear[kind];if(!s){s=mesh();s.userData.kind=kind;h.gear[kind]=s;g.add(s);}
- s.name=name;const before=s.userData.key;regear(s,{...args,...(kind==='vest'||kind==='chief'?{cut:h.cut}:{})});if(s.userData.key!==before){refresh(g);place(g);}return s;
+ s.name=name;const before=s.userData.key;regear(s,{...args,...(kind==='vest'||kind==='chief'?{cut:h.cut}:{}),...(kind==='vest'&&h.cut==='P'?{text:FORCE_TEXT[h.look]}:{})});if(s.userData.key!==before){refresh(g);place(g);}return s;
 }
+// Sous le gilet jaune, les poches et inscriptions du gilet pare-balles ne se voient plus.
+export function coverArmor(g,on){const h=g.userData.human;if(h?.cut==='P'&&!!h.o.cover!==on)wear(g,h.look,{...h.o,cover:on});}
 export const gear=(g,kind)=>g.userData.human?.gear[kind]||null;
 // Point du torse où poser un galon ou un badge, dans le repère de la personne.
 export function chestPoint(g,x,y,out=.006){const h=g.userData.human,R=RING[h.cut],z=surf(R,x,y),e=.01;return {x:x*h.k,y:y*h.k,z:(z+out)*h.k,yaw:-Math.atan2(surf(R,x+e,y)-surf(R,x-e,y),2*e),pitch:Math.atan2(surf(R,x,y+e)-surf(R,x,y-e),2*e)};}

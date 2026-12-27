@@ -1009,3 +1009,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Huit visages, hommes et femmes. Chaque membre du personnel garde le sien d’une garde à l’autre, accordé à son prénom.
 - Trois niveaux de détail selon la distance : complet de près, allégé dans la rue, simple au loin.
 - Les gestes suivent : lance tenue à deux mains, binôme derrière le porte-lance, brancard porté par les poignées, victimes allongées sur le dos, pieds posés sur la chaussée et le trottoir.
+
+## Gilets jaunes de la police v284 — 27 décembre 2026
+
+- Police nationale, BAC, police municipale et gendarmerie : le gilet haute visibilité se porte par-dessus le gilet pare-balles sans s’y mélanger, avec le nom du service devant et dans le dos.
+- Les cheveux ne traversent plus la casquette.

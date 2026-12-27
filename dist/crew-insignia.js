@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {crewIdentity,isWoman} from './crew-identity.js';
-import {recolorHat,setFace,setGear,setPatch} from './human-model.js';
+import {recolorHat,setFace,setGear,setPatch,coverArmor} from './human-model.js';
 let state;
 const geometries=new Map(),material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.85});material.userData.shared=true;
 export function setInsigniaState(value){state=value;}
@@ -44,7 +44,7 @@ export function setHighVisibility(model,enabled,color='yellow'){
  if(!model)return;if(model.userData.outfit==='command'){enabled=true;color='white';}
  let vest=model.userData.highVisibility;if(!vest&&!enabled)return;
  if(!vest||enabled&&vest.userData.color!==color){vest=setGear(model,'vest','Gilet haute visibilité',{color:VEST[color]||VEST.yellow});vest.userData.color=color;model.userData.highVisibility=vest;}
- if(vest.visible!==!!enabled||!vest.userData.placed){vest.visible=!!enabled;vest.userData.placed=true;if(model.userData.rankPatch)setPatch(model);}
+ if(vest.visible!==!!enabled||!vest.userData.placed){vest.visible=!!enabled;vest.userData.placed=true;coverArmor(model,!!enabled);if(model.userData.rankPatch)setPatch(model);}
 }
 
 // Convention du jeu : casque jaune, radio et pattes d'épaule pour le chef d'agrès, grade et EPI réels conservés.
