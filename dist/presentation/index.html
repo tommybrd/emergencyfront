@@ -10,7 +10,9 @@
 <style>
 :root{--fond:#16252b;--trait:#33484e;--texte:#edf3e9;--doux:#a9babb;--accent:#ecb866;--rouge:#c8402f;--bord:clamp(20px,5vw,64px)}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+[hidden]{display:none!important}
 body{background:var(--fond);color:var(--texte);font:400 17px/1.65 Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:0 var(--bord)}
 body>*{max-width:1120px;margin-inline:auto}
 img{display:block;max-width:100%;height:auto}
@@ -21,13 +23,16 @@ h2{font-size:34px}
 h3{font-size:23px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
 
-header{display:flex;align-items:center;gap:12px;padding:22px 0}
-.ecusson{display:grid;place-items:center;width:34px;height:41px;background:var(--rouge);clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);font:700 20px/1 'Barlow Condensed',sans-serif;padding-bottom:4px}
-header b{font:700 24px/1 'Barlow Condensed',sans-serif;margin-right:auto}
-header a{font-size:15px;padding:10px 0}
-header b,header a{white-space:nowrap}
-@media (max-width:420px){header{gap:9px}header b{font-size:21px}header a{font-size:14px}header .num{margin-left:0}}
-@media (max-width:345px){.ecusson{display:none}}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px 24px;padding:10px 0;border-image:linear-gradient(var(--fond) calc(100% - 1px),var(--trait) 0) fill 0/0/0 100vw}
+.marque{display:flex;align-items:center;gap:12px;margin-right:auto;text-decoration:none;white-space:nowrap}
+.ecusson{display:grid;place-items:center;width:34px;height:41px;background:var(--rouge);clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);color:var(--texte);font:700 20px/1 'Barlow Condensed',sans-serif;padding-bottom:4px}
+header b{font:700 24px/1 'Barlow Condensed',sans-serif}
+header .bouton{min-height:44px;padding:0 20px;font-size:16px}
+nav{display:flex;gap:20px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{display:flex;align-items:center;min-height:44px;font-size:15px;white-space:nowrap;text-decoration:none;color:#cfdad6;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--accent);border-color:var(--accent)}
+nav a:focus-visible{outline-offset:-3px}
 
 .debut{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(28px,4vw,56px);align-items:center;padding:36px 0 72px}
 h1{font-size:clamp(38px,4.3vw,54px)}
@@ -42,16 +47,13 @@ section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px clamp(24
 .texte{max-width:66ch}
 .texte p+p{margin-top:16px}
 
-.choix{display:flex;gap:8px;margin:30px 0 14px}
+.choix{display:flex;gap:8px;margin:26px 0 0}
 .choix button{padding:10px 18px;min-height:44px;border-radius:8px;border:1px solid var(--trait);background:none;color:var(--texte);font:500 16px/1.2 Inter,sans-serif;cursor:pointer}
 .choix button:hover{border-color:#5a7076}
 .choix button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
-.ecran img{width:100%;border-radius:10px;border:1px solid var(--trait)}
-.ecran p{color:var(--doux);margin-top:12px}
 
 .plein{display:block}
 .base{display:grid;grid-template-columns:1fr 1.25fr;gap:26px clamp(24px,3vw,40px);padding-top:32px}
-.base+.base{margin-top:44px}
 .base>img{width:100%;border-radius:10px;aspect-ratio:16/10;object-fit:cover}
 .base h3{font-size:29px}
 .nb{color:var(--accent);font-weight:500;margin-bottom:10px}
@@ -73,17 +75,14 @@ section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px clamp(24
 .familles ul{list-style:none;padding:0;font-size:16px;line-height:1.5}
 .familles li{padding:3px 0;color:#cfdad6}
 .equipe{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 32px;margin:28px 0 26px;font-size:16px}
+.equipe.trois{grid-template-columns:repeat(3,1fr)}
 .equipe p{line-height:1.55}
+.intro{margin-top:22px}
 .equipe .nb{margin-top:3px}
 .sous{margin:34px 0 14px}
 .tenues img{max-width:min(100%,120px);margin:0 auto}
 .tenues h4{text-align:center;margin-top:4px}
 
-.vues{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}
-.vues figure:first-child{grid-column:1/-1}
-.vues img{width:100%;border-radius:10px;aspect-ratio:16/10;object-fit:cover}
-.vues figure:first-child img{aspect-ratio:16/8.6;object-position:0 100%}
-figcaption{font-size:15px;color:var(--doux);margin-top:8px}
 
 .lignes{list-style:none;padding:0}
 .lignes li{padding:18px 0;border-top:1px solid var(--trait)}
@@ -91,7 +90,7 @@ figcaption{font-size:15px;color:var(--doux);margin-top:8px}
 .lignes p{color:var(--doux);max-width:62ch}
 .texte+.lignes{margin-top:28px}
 .texte+.lignes li:first-child{border-top:1px solid var(--trait);padding-top:18px}
-header .num{font:500 15px/1 'IBM Plex Mono',monospace;color:var(--accent);margin-left:6px}
+.num{font:500 15px/1 'IBM Plex Mono',monospace;color:var(--accent);margin-left:6px}
 .debut .version{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:26px;padding:16px 0;border-block:1px solid var(--trait);font-size:16px;color:var(--doux)}
 .version strong{flex-basis:100%;font:700 38px/1.05 'Barlow Condensed',sans-serif;color:var(--accent)}
 .news{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:28px}
@@ -106,6 +105,13 @@ header .num{font:500 15px/1 'IBM Plex Mono',monospace;color:var(--accent);margin
 footer{display:flex;flex-wrap:wrap;gap:8px 28px;padding:28px 0 40px;border-top:1px solid var(--trait);font-size:15px;color:var(--doux)}
 footer p{margin-right:auto}
 
+@media (max-width:1040px){
+ html{scroll-padding-top:46px}
+ header{flex-wrap:wrap;row-gap:10px;top:-64px;padding-bottom:0}
+ nav{order:1;flex:1 0 100%;gap:22px;overflow-x:auto;position:relative}
+}
+@media (max-width:420px){.marque{gap:9px}header b{font-size:21px}header .bouton{padding:0 14px}.num{margin-left:0}}
+@media (max-width:345px){.ecusson{display:none}}
 @media (max-width:860px){
  .base{grid-template-columns:minmax(0,1fr)}
  .parc.six{grid-template-columns:repeat(3,1fr)}
@@ -117,9 +123,7 @@ footer p{margin-right:auto}
 }
 @media (max-width:600px){
  h2{font-size:31px}
- .choix button{flex:1;padding:8px 6px;font-size:15px}
- .ecran img{aspect-ratio:4/3.4;object-fit:cover;object-position:0 0}
- #e-caserne img{object-position:100% 0}
+ .choix{display:grid;grid-template-columns:1fr 1fr}
  .parc,.parc.six{grid-template-columns:1fr 1fr}
  .parc.tenues{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;padding-inline:8px}
  .tenues h4{font-size:16px}
@@ -127,21 +131,28 @@ footer p{margin-right:auto}
  .familles details{margin-bottom:0}
  .familles summary{padding:14px 0;margin:0}
  .familles ul{padding:8px 0 16px}
- .equipe{grid-template-columns:minmax(0,1fr);gap:22px}
+ .equipe,.equipe.trois{grid-template-columns:minmax(0,1fr);gap:22px}
  .news{gap:12px}
  .news article{padding:8px 12px 16px}
  .news .une{grid-template-columns:minmax(0,1fr);gap:0;padding:12px 16px 20px}
  .une h3{font-size:27px}
  .version strong{font-size:34px}
- .vues{grid-template-columns:minmax(0,1fr)}
- .vues figure:first-child img{aspect-ratio:16/10}
 }
 </style>
 </head>
 <body>
 <header>
- <span class="ecusson" aria-hidden="true">41</span><b>EmergencyFront <span class="num">v<span data-version>280</span></span></b>
- <a href="https://github.com/tommybrd/emergencyfront">Code source</a>
+ <a class="marque" href="#"><span class="ecusson" aria-hidden="true">41</span><b>EmergencyFront <span class="num">v<span data-version>280</span></span></b></a>
+ <nav aria-label="Sections de la page">
+  <a href="#projet">Le projet</a>
+  <a href="#jeu">Le jeu</a>
+  <a href="#casernes">Casernes</a>
+  <a href="#personnel">Personnel</a>
+  <a href="#interventions">Interventions</a>
+  <a href="#participer">Participer</a>
+  <a href="#nouveautes">Nouveautés</a>
+ </nav>
+ <a class="bouton" href="https://tommybrd.github.io/emergencyfront/?jouer">Jouer</a>
 </header>
 
 <main>
@@ -156,17 +167,6 @@ footer p{margin-right:auto}
  <img src="images/accueil.jpg" alt="Feu de maison la nuit : un fourgon Renault Midlum, une voiture de police et la fumée au-dessus du toit" width="1280" height="800">
 </div>
 
-<section class="plein" id="nouveautes">
- <h2>Les nouveautés</h2>
- <div class="news">
-  <article class="une"><img src="images/engin-fptsr.jpg" alt="Fourgon Renault Midlum 300 du jeu" width="638" height="398"><div><b>v279</b><h3>Renault Midlum 300 pour le FPT et le FPTSR</h3><p>D’après le modèle de François.G, sur Urgences Mods.</p></div></article>
-  <article><img src="images/engin-epa.jpg" alt="" width="638" height="398"><b>v275</b><h3>EPA, CCFM, VSR et VLCG</h3><p>Quatre engins refaits, avec l’échelle et la nacelle qui suivent les manœuvres.</p></article>
-  <article><img src="images/engin-police.jpg" alt="" width="638" height="398"><b>v274</b><h3>Peugeot 5008</h3><p>La nouvelle voiture de la Police nationale.</p></article>
-  <article><img src="images/engin-vsav.jpg" alt="" width="638" height="398"><b>v272</b><h3>VSAV Renault Master</h3><p>Le même modèle pour les VSAV des deux casernes.</p></article>
-  <article><img src="images/engin-gendarmerie.jpg" alt="" width="638" height="398"><b>v271</b><h3>Nouvelles sirènes</h3><p>La police et la gendarmerie ont chacune la leur.</p></article>
- </div>
-</section>
-
 <section id="projet">
  <h2>Le projet</h2>
  <div class="texte">
@@ -176,29 +176,26 @@ footer p{margin-right:auto}
  </div>
 </section>
 
-<section id="jeu">
+<section class="plein" id="jeu">
  <h2>Ce qu’on y fait</h2>
- <div>
-  <div class="texte">
-   <p>On choisit un poste et le jeu s’occupe des autres. On peut aussi tout gérer soi-même.</p>
-   <p>Les appels tombent de jour comme de nuit, en ville, sur la rocade, en forêt ou au bord du lac.</p>
-  </div>
-  <div class="choix" role="tablist" aria-label="Postes jouables">
-   <button role="tab" id="t-agres" aria-controls="e-agres" aria-selected="true">Chef d’agrès</button>
-   <button role="tab" id="t-salle" aria-controls="e-salle" aria-selected="false" tabindex="-1">Chef de salle</button>
-   <button role="tab" id="t-caserne" aria-controls="e-caserne" aria-selected="false" tabindex="-1">Chef de caserne</button>
-  </div>
-  <div class="ecran">
-   <div role="tabpanel" id="e-agres" aria-labelledby="t-agres"><img src="images/poste-agres.jpg" alt="Écran du chef d’agrès : tablette, bip et remises de la caserne" width="1280" height="800"><p>Mener son engin et l’intervention sur place, chez les pompiers, au SAMU ou dans la police.</p></div>
-   <div role="tabpanel" id="e-salle" aria-labelledby="t-salle" hidden><img src="images/poste-salle.jpg" alt="Écran du chef de salle : feu de maison et moyens à engager" width="1280" height="800"><p>Recevoir les appels et engager les moyens de la ville.</p></div>
-   <div role="tabpanel" id="e-caserne" aria-labelledby="t-caserne" hidden><img src="images/poste-caserne.jpg" alt="Écran du chef de caserne : remises et liste des engins" width="1280" height="800"><p>Gérer le personnel de garde et les rappels.</p></div>
-  </div>
+ <p class="texte intro">Il y a trois façons de jouer. On choisit un poste et le jeu s’occupe des autres. On peut aussi tout gérer soi-même.</p>
+ <div class="equipe trois">
+  <div><h3>Chef d’agrès</h3><p class="nb">Je mène mon engin et la scène</p><p>On choisit un ou plusieurs véhicules, chez les pompiers, au SAMU ou dans la police. Le CODIS décide des départs. Une fois l’engin déclenché, on part avec l’équipage et on conduit l’intervention sur place.</p></div>
+  <div><h3>Chef de salle</h3><p class="nb">J’engage tous les moyens</p><p>On suit les appels de toute la ville et on envoie les pompiers, le SMUR et la police. Sur place, on dirige soi-même l’intervention ou on la laisse aux chefs d’agrès.</p></div>
+  <div><h3>Chef de caserne</h3><p class="nb">Je gère le personnel et les rappels</p><p>On veille sur l’équipe de garde et on rappelle des volontaires quand il manque du monde. Le CODIS déclenche les engins.</p></div>
  </div>
+ <p class="texte">Les appels tombent de jour comme de nuit, en ville, sur la rocade, en forêt ou au bord du lac.</p>
 </section>
 
 <section class="plein" id="casernes">
  <h2>Les casernes et leurs engins</h2>
- <article class="base">
+ <div class="choix" role="tablist" aria-label="Casernes et services">
+  <button role="tab" id="t-centre" aria-controls="e-centre" aria-selected="true">CIS Centre</button>
+  <button role="tab" id="t-sud" aria-controls="e-sud" aria-selected="false" tabindex="-1">CIS Sud</button>
+  <button role="tab" id="t-samu" aria-controls="e-samu" aria-selected="false" tabindex="-1">SAMU 41</button>
+  <button role="tab" id="t-police" aria-controls="e-police" aria-selected="false" tabindex="-1">Commissariat</button>
+ </div>
+ <article class="base" role="tabpanel" id="e-centre" aria-labelledby="t-centre">
   <img src="images/base-centre.jpg" alt="CIS Centre vu du ciel : les quatorze remises et la tour d’exercice" width="1280" height="800">
   <div><h3>CIS Centre</h3><p class="nb">14 engins</p><p>La caserne principale. Treize pompiers professionnels y prennent la garde et 37 volontaires peuvent être rappelés.</p><p>La composition se change dans «&nbsp;Composer les CIS&nbsp;», par exemple pour y mettre un VSR Renault Midlum.</p>
   </div>
@@ -217,7 +214,7 @@ footer p{margin-right:auto}
    <li><img src="images/engin-pc.jpg" alt="" width="638" height="398"><h4>PC 41 <span>× 1</span></h4><p>Dessiné pour le jeu<br>Équipage : 2</p></li>
   </ul>
  </article>
- <article class="base">
+ <article class="base" role="tabpanel" id="e-sud" aria-labelledby="t-sud" hidden>
   <img src="images/base-sud.jpg" alt="CIS Sud : trois engins sous un toit ouvert" width="1280" height="800">
   <div><h3>CIS Sud</h3><p class="nb">3 engins</p><p>Un centre 100 % volontaire. Les pompiers y viennent à pied de chez eux ou du travail, puis partent en intervention.</p>
   <ul class="parc">
@@ -227,7 +224,7 @@ footer p{margin-right:auto}
   </ul>
   </div>
  </article>
- <article class="base">
+ <article class="base" role="tabpanel" id="e-samu" aria-labelledby="t-samu" hidden>
   <img src="images/base-samu.jpg" alt="Bâtiment du SAMU 41 et ses deux véhicules" width="1280" height="800">
   <div><h3>SAMU 41</h3><p class="nb">2 équipes SMUR</p><p>Installé au centre hospitalier, il renforce les pompiers sur les victimes graves.</p>
   <ul class="parc">
@@ -236,7 +233,7 @@ footer p{margin-right:auto}
   </ul>
   </div>
  </article>
- <article class="base">
+ <article class="base" role="tabpanel" id="e-police" aria-labelledby="t-police" hidden>
   <img src="images/base-police.jpg" alt="Commissariat au bord de la rivière" width="1280" height="800">
   <div><h3>Commissariat</h3><p class="nb">2 patrouilles</p><p>La Police nationale patrouille en ville. La BAC et la gendarmerie viennent en plus, à la demande.</p>
   <ul class="parc">
@@ -279,15 +276,6 @@ footer p{margin-right:auto}
  </ul>
 </section>
 
-<section id="images">
- <h2>En images</h2>
- <div class="vues">
-  <figure><img src="images/feu-attaque.jpg" alt="Façade en feu la nuit, deux pompiers préparent la lance" width="1280" height="800"><figcaption>Feu de maison, de nuit</figcaption></figure>
-  <figure><img src="images/foret.jpg" alt="Deux camions citernes sur une piste forestière" width="1280" height="800"><figcaption>Feu de sous-bois</figcaption></figure>
-  <figure><img src="images/police-vsav-nuit.jpg" alt="Voiture de police et VSAV la nuit" width="1280" height="800"><figcaption>Police nationale et VSAV</figcaption></figure>
- </div>
-</section>
-
 <section class="plein" id="interventions">
  <h2>Les 64 interventions possibles</h2>
  <div class="familles">
@@ -310,6 +298,17 @@ footer p{margin-right:auto}
    <li><h3><a href="https://github.com/tommybrd/emergencyfront/issues/new?template=idea.yml">Proposer une idée</a></h3><p>Une situation que vous aimeriez jouer, et ce qu’elle apporterait.</p></li>
    <li><h3><a href="https://github.com/tommybrd/emergencyfront/blob/main/CONTRIBUTING.md">Modifier le jeu</a></h3><p>Le guide explique comment lancer le jeu chez soi et proposer un changement.</p></li>
   </ul>
+ </div>
+</section>
+
+<section class="plein" id="nouveautes">
+ <h2>Les nouveautés</h2>
+ <div class="news">
+  <article class="une"><img src="images/engin-fptsr.jpg" alt="Fourgon Renault Midlum 300 du jeu" width="638" height="398"><div><b>v279</b><h3>Renault Midlum 300 pour le FPT et le FPTSR</h3><p>D’après le modèle de François.G, sur Urgences Mods.</p></div></article>
+  <article><img src="images/engin-epa.jpg" alt="" width="638" height="398"><b>v275</b><h3>EPA, CCFM, VSR et VLCG</h3><p>Quatre engins refaits, avec l’échelle et la nacelle qui suivent les manœuvres.</p></article>
+  <article><img src="images/engin-police.jpg" alt="" width="638" height="398"><b>v274</b><h3>Peugeot 5008</h3><p>La nouvelle voiture de la Police nationale.</p></article>
+  <article><img src="images/engin-vsav.jpg" alt="" width="638" height="398"><b>v272</b><h3>VSAV Renault Master</h3><p>Le même modèle pour les VSAV des deux casernes.</p></article>
+  <article><img src="images/engin-gendarmerie.jpg" alt="" width="638" height="398"><b>v271</b><h3>Nouvelles sirènes</h3><p>La police et la gendarmerie ont chacune la leur.</p></article>
  </div>
 </section>
 
@@ -338,9 +337,20 @@ fetch('../index.html').then(r=>r.ok?r.text():'').then(t=>{
 }).catch(()=>{});
 // Sur téléphone, les familles d’interventions sont repliées : un toucher les ouvre.
 if(matchMedia('(max-width:600px)').matches)document.querySelectorAll('.familles details').forEach(d=>d.open=false);
+// Casernes : une seule affichée à la fois.
 const onglets=[...document.querySelectorAll('[role=tab]')];
 const choisir=(t,focus)=>{for(const o of onglets){const actif=o===t;o.setAttribute('aria-selected',actif);o.tabIndex=actif?0:-1;document.getElementById(o.getAttribute('aria-controls')).hidden=!actif;}if(focus)t.focus();};
 onglets.forEach((t,i)=>{t.onclick=()=>choisir(t);t.onkeydown=e=>{const pas={ArrowRight:1,ArrowLeft:-1}[e.key];if(pas){e.preventDefault();choisir(onglets[(i+pas+onglets.length)%onglets.length],true);}};});
+// Menu : la section en cours de lecture est soulignée, et reste visible dans la barre sur téléphone.
+const nav=document.querySelector('nav'),liens=[...nav.children],cibles=liens.map(a=>document.querySelector(a.hash));
+let courant;
+const suivre=()=>{
+ const n=cibles.findLastIndex(c=>c.getBoundingClientRect().top<innerHeight*.3),a=liens[n];
+ if(a===courant)return;
+ courant?.removeAttribute('aria-current');a?.setAttribute('aria-current','true');courant=a;
+ nav.scrollTo({left:a?a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2:0});
+};
+addEventListener('scroll',suivre,{passive:true});addEventListener('resize',suivre);suivre();
 </script>
 </body>
 </html>
