@@ -1052,3 +1052,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Départs dans l’ordre des numéros : VSAV 1, 2, puis 3, aussi pour « Prochain départ » (`earlierUnits`, `role-ai.js`).
 - Engins du CIS Sud en gris quand l’effectif SPV ne suffit pas.
 - VSAV 1 : phares avant dégagés de leur glace teintée.
+
+## Gyrophares tournants v290 — 27 décembre 2026
+
+- FPTSR, EPA, CCFM, VTU, gyrophare arrière du FPTL et du VPC : l’ampoule reste allumée et le faisceau tourne, avec un balayage bleu au sol la nuit (`rotatifs` dans `vehicle-models.js`, `rotatingDome` dans `rotary-beacons.js`). Les rampes à LED clignotent comme avant.
+- Le gyrophare arrière de l’EPA suit toujours la tourelle.
+- Escorte médicale : au carrefour, le SMUR qui suit le VSAV passe avec lui, et le VSAV ralentit s’il est distancé (`traffic-control.js`, `followedPace`).
+- Police : serrée contre un camion arrêté sur la chaussée, la patrouille recule ou avance de quelques mètres puis repart (`makeRoom` dans `police.js`).

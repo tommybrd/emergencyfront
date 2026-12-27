@@ -1007,3 +1007,11 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Mesuré sur 140 arrivées, v288 puis v289 : distance médiane 22 à 26 m puis 16 à 20 m ; neuf engins sur dix à moins de 46 à 108 m puis 30 m.
 - Vérifié à l’image : feu d’immeuble, phares de jour et de nuit, cartes grises.
 - Tests : `street-parking`, `vsav-order`, circulation et stationnement.
+
+## Gyrophares tournants v290 — 27 décembre 2026
+
+- Demande : simuler la rotation des gyrophares rotatifs, sur l’EPA et le FPT au minimum.
+- Vérifié à l’image : FPTSR et EPA de jour et de nuit, les six modèles concernés côte à côte, puis en jeu.
+- Contrôle complet de la v289 : le convoi SMUR et VSAV se coupait à un carrefour (25 m d’écart) ; corrigé et rejoué.
+- Même contrôle : la patrouille du joueur restait bloquée derrière un engin arrêté ; 38 tirages au sort sur 40 repartent en moins de 20 secondes, un autre en 40 secondes, le dernier est replacé par le filet de sécurité.
+- Tests : `imported-engines`, `immersion-updates`, `smur-escort`, `traffic-control`.

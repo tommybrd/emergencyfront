@@ -53,7 +53,7 @@ export function createTrafficControl(crossings,roads=[]){
     const candidates=[...new Set([...inside,...record.queue.keys()])].sort((a,b)=>(inside.includes(a)?0:1)-(inside.includes(b)?0:1)||priority(a)-priority(b)||record.queue.get(a)-record.queue.get(b));
     // A queued follower must not reserve the intersection against the vehicle
     // directly in front of it, even when both already touch the safety area.
-    record.owner=candidates.find(v=>zone.id==='station'||approachClear(v,active)&&canStep(v,active,obstacles)&&(priority(v)===0||(v.blockedSeconds||0)>=12||minute-(record.since.get(v)??minute)>=ZONE_PATIENCE||passageClear(v,zone,obstacles)))||null;
+    record.owner=candidates.find(v=>zone.id==='station'||approachClear(v,active,record)&&canStep(v,active,obstacles)&&(priority(v)===0||v.makingRoom||(v.blockedSeconds||0)>=12||minute-(record.since.get(v)??minute)>=ZONE_PATIENCE||passageClear(v,zone,obstacles)))||null;
    }
    // Passage caserne : l'engin juste devant celui qui le tient passe avec lui, sinon ils s'attendraient l'un l'autre.
    if(zone.id==='station'&&record.owner)for(const holders=[record.owner],i={at:0};i.at<holders.length;i.at++)for(const v of record.queue.keys())if(!holders.includes(v)&&(convoy(v,holders[i.at])||directlyAhead(v,holders[i.at]))){holders.push(v);record.shared.add(v);}
@@ -66,7 +66,8 @@ export function createTrafficControl(crossings,roads=[]){
  function canStep(v,active,obstacles){const p=v.model.position,target=v.path?.[v.segment||1];if(!target)return true;const dx=target[0]-p.x,dz=target[1]-p.z,d=Math.hypot(dx,dz);if(d<.07)return true;const step=Math.min(.5,d),yaw=Math.atan2(dx,dz)+(target.gear===-1?Math.PI:0);return !(target.gear!==-1&&queueLeader(v,active,dx,dz,yaw))&&clearMove(v.model,p.x+dx/d*step,p.z+dz/d*step,yaw,obstacles);}
  // o roule juste devant v, dans le même sens et dans la même file.
  function directlyAhead(o,v){if(o===v||!o.path)return false;const a=point(v),b=v.path?.[v.segment||1];if(!b)return false;const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<.001)return false;const x=o.model.position.x-a[0],z=o.model.position.z-a[1],ahead=(x*dx+z*dz)/len,side=Math.abs(x*dz-z*dx)/len;return ahead>0&&ahead<25&&side<3&&Math.cos(o.model.rotation.y-v.model.rotation.y)>.6;}
- function approachClear(v,active){return !active.some(o=>directlyAhead(o,v));}
+ // L'ambulance ou la voiture d'escorte déjà passée ne retient pas l'autre moitié du convoi à l'entrée du carrefour.
+ function approachClear(v,active,record){return !active.some(o=>directlyAhead(o,v)&&!(convoy(v,o)&&!record.queue.has(o)));}
  // Check the whole turn before admitting a new vehicle. Free space at the
  // exit alone is not enough: a long chassis can still be trapped mid-turn.
  function passageClear(v,zone,obstacles){

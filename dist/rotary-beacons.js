@@ -29,14 +29,50 @@ const fitHalo=(glow,lamp)=>{const h=lamp.userData.halo;if(!h)return;glow.positio
 // et garde le même éclat qu'une LED dont la face est dégagée ; éteinte, elle reste sous le bleu.
 const pierce=(lamp,on)=>{if(lamp.userData.sousCapot)lamp.renderOrder=on?1:-1;};
 const vivid=lamp=>{lamp.material.toneMapped=false;lamp.material.needsUpdate=true;};
+// Vrais gyrophares ronds des modèles importés (`userData.rotatif`) : l'ampoule reste allumée et le miroir tourne.
+// On voit un éclat quand le faisceau passe face à la caméra, la lueur se déplace dans le dôme et le faisceau balaie les alentours.
+const TURN={speed:10.5,drift:.45,sharp:5};
+let beamParts=null;
+// Éventail plat : plein éclat près du dôme, fondu au bout et sur les bords.
+function fan(near,far,half,upright,soft=0){
+ const p=[],c=[],index=[],rings=8,spokes=10;
+ for(let i=0;i<=rings;i++)for(let j=0;j<=spokes;j++){const r=near+(far-near)*i/rings,k=j/spokes*2-1,a=k*half,side=Math.sin(a)*r,ahead=Math.cos(a)*r;p.push(upright?0:side,upright?side:0,ahead);c.push(1,1,1,(1-i/rings)**1.6*(soft?Math.min(1,i/rings/soft)**1.5:1)*Math.cos(k*Math.PI/2)**1.5);}
+ for(let i=0;i<rings;i++)for(let j=0;j<spokes;j++){const a=i*(spokes+1)+j,b=a+spokes+1;index.push(a,b,a+1,b,b+1,a+1);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,4));g.setIndex(index);return g;
+}
+const beamMaterial=()=>new T.MeshBasicMaterial({color:BLUE_HALO,vertexColors:true,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,toneMapped:false});
+function rotatingDome(group,lamp,index){
+ vivid(lamp);lamp.material.emissive.set(BLUE_CORE);lamp.material.transparent=true;pierce(lamp,false);
+ beamParts||=[fan(.05,3.4,.3,false),fan(.05,3.4,.13,true),fan(.6,9.5,.46,false,.35)];for(const g of beamParts)g.userData.shared=true;
+ const glow=blueGlow(),rotor=new T.Group(),air=beamMaterial(),floor=beamMaterial(),sweep=new T.Mesh(beamParts[2],floor);
+ glow.renderOrder=3;rotor.name='Faisceau tournant';for(const g of beamParts.slice(0,2)){const m=new T.Mesh(g,air);m.renderOrder=2;rotor.add(m);}sweep.name='Balayage au sol';sweep.renderOrder=1;
+ for(const m of[...rotor.children,sweep]){m.castShadow=m.receiveShadow=false;m.raycast=()=>{};}group.add(glow,rotor,sweep);
+ return{lamp,glow,rotor,sweep,air,floor,size:lamp.userData.halo||[.7,.55,0],phase:index*2.3,speed:TURN.speed+index*TURN.drift};
+}
+function updateDomes(model,enabled,seconds,camera){
+ const rig=model.userData.blueLedEffects,domes=rig?.domes||[],night=rig?.night,light=model.userData.light;
+ for(const d of domes){
+  const {lamp,glow,rotor,sweep}=d;glow.visible=rotor.visible=!!enabled;sweep.visible=!!enabled&&!!night;
+  if(!enabled){lamp.material.emissiveIntensity=.03;pierce(lamp,false);continue;}
+  const angle=(seconds*d.speed+d.phase+rig.offset)%(Math.PI*2),x=lamp.position.x,y=lamp.position.y,z=lamp.position.z,s=Math.sin(model.rotation.y),c=Math.cos(model.rotation.y);
+  const wx=model.position.x+x*c+z*s,wz=model.position.z+z*c-x*s,view=camera?Math.atan2(camera.x-wx,camera.z-wz)-model.rotation.y:0,facing=Math.max(0,Math.cos(angle-view)),flash=facing**TURN.sharp;
+  lamp.material.emissiveIntensity=.6+2.4*flash;pierce(lamp,true);
+  glow.position.set(x+Math.sin(angle)*.07,y,z+Math.cos(angle)*.07);glow.material.opacity=.32+.66*flash;const k=.6+(night?.75:.95)*flash;glow.scale.set(d.size[0]*k,d.size[1]*k,1);
+  rotor.position.set(x,y,z);rotor.rotation.y=angle;d.air.opacity=night?.42:.26;
+  sweep.position.set(x,.1,z);sweep.rotation.y=angle;d.floor.opacity=.5;
+ }
+ // La lumière d'ambiance tourne avec le premier gyrophare : façades et carrosserie s'éclairent tour à tour.
+ if(domes.length&&light){const home=light.userData.home||=light.position.clone(),d=domes[0],a=d.rotor.rotation.y;light.position.set(enabled?d.lamp.position.x+Math.sin(a)*3:home.x,home.y,enabled?d.lamp.position.z+Math.cos(a)*3:home.z);}
+}
 export function installBlueLedEffects(model){
  if(model.userData.blueLedEffects)return;
  const group=new T.Group();group.name='Halos LED bleus';model.add(group);
- const lamps=[...(model.userData.beacons||[]),...(model.userData.grilleLights||[])].filter(l=>l.geometry?.type!=='CylinderGeometry').map((lamp,i)=>{vivid(lamp);lamp.material.emissive.set(lamp.userData.halo?BLUE_CORE:BLUE_BARE);const glow=blueGlow();if(lamp.userData.sousCapot){lamp.material.transparent=true;glow.renderOrder=2;pierce(lamp,false);}lamp.userData.halo||=bareHalo(lamp);fitHalo(glow,lamp);group.add(glow);return{lamp,glow,side:lamp.position.x<0?0:1,index:i};});
+ const lamps=[...(model.userData.beacons||[]),...(model.userData.grilleLights||[])].filter(l=>l.geometry?.type!=='CylinderGeometry'&&!l.userData.rotatif).map((lamp,i)=>{vivid(lamp);lamp.material.emissive.set(lamp.userData.halo?BLUE_CORE:BLUE_BARE);const glow=blueGlow();if(lamp.userData.sousCapot){lamp.material.transparent=true;glow.renderOrder=2;pierce(lamp,false);}lamp.userData.halo||=bareHalo(lamp);fitHalo(glow,lamp);group.add(glow);return{lamp,glow,side:lamp.position.x<0?0:1,index:i};});
  for(const rear of[false,true]){const row=lamps.filter(l=>(l.lamp.position.z<0)===rear).sort((a,b)=>a.lamp.position.x-b.lamp.position.x);const wide=row.length>=6&&row.at(-1).lamp.position.x-row[0].lamp.position.x>=1.15;row.forEach((l,i)=>{l.rank=i;l.count=row.length;l.wide=wide;l.offset=rear?370:0;});}
- model.userData.blueLedEffects={group,lamps,offset:(blueRigSerial++*733)%7680};
+ const domes=(model.userData.beacons||[]).filter(l=>l.userData.rotatif).map((lamp,i)=>rotatingDome(group,lamp,i));
+ model.userData.blueLedEffects={group,lamps,domes,offset:(blueRigSerial++*733)%7680};
 }
-export function updateBlueLedEffects(model,enabled,now,night=false){const rig=model.userData.blueLedEffects;if(!rig)return;for(const {lamp,glow,side,index,rank,count,wide,offset}of rig.lamps){const time=now+rig.offset+offset,p=((time+index%2*25)%920+920)%920,on=enabled&&(wide?blueRampLit(rank,count,time):side===0?(p<85||p>=155&&p<240):(p>=460&&p<545||p>=615&&p<700));lamp.material.emissiveIntensity=on?3:.03;pierce(lamp,on);glow.visible=!!on;glow.material.opacity=on?(night?.95:.85):0;}}
+export function updateBlueLedEffects(model,enabled,now,night=false){const rig=model.userData.blueLedEffects;if(!rig)return;rig.night=night;for(const {lamp,glow,side,index,rank,count,wide,offset}of rig.lamps){const time=now+rig.offset+offset,p=((time+index%2*25)%920+920)%920,on=enabled&&(wide?blueRampLit(rank,count,time):side===0?(p<85||p>=155&&p<240):(p>=460&&p<545||p>=615&&p<700));lamp.material.emissiveIntensity=on?3:.03;pierce(lamp,on);glow.visible=!!on;glow.material.opacity=on?(night?.95:.85):0;}}
 // Feux de pénétration dessinés : même cœur clair et même halo que les rampes, en alternance gauche-droite.
 export function updatePenetrationLights(model,enabled,pulse){model.userData.penetrationLights?.forEach((lamp,i)=>{
  if(!lamp.userData.glow){vivid(lamp);lamp.material.emissive.set(BLUE_BARE);const glow=lamp.userData.glow=blueGlow();lamp.userData.halo||=[.42,.3,.05];fitHalo(glow,lamp);glow.material.opacity=.85;(lamp.parent||model).add(glow);}
@@ -53,7 +89,7 @@ function ribbedBase(model,lens,radius){
 function rotaryItems(model,lenses,color='#0754ff',baseParent=model){const items=[];for(const lens of lenses){if(lens.geometry.type!=='CylinderGeometry')continue;const radius=Number(lens.geometry.parameters.radiusBottom)||.22;const factor=.72;if(!lens.userData.rotarySized){lens.userData.rotarySized=true;lens.scale.multiplyScalar(factor);lens.position.y-=(Number(lens.geometry.parameters.height)||.23)*(1-factor)/2;const base=baseParent.children.find(m=>m!==lens&&m.geometry?.type==='CylinderGeometry'&&Math.abs(m.position.x-lens.position.x)<.01&&Math.abs(m.position.z-lens.position.z)<.01&&m.position.y<lens.position.y&&lens.position.y-m.position.y<.25);if(base){base.scale.x*=factor;base.scale.z*=factor;}}lens.material.transparent=true;lens.material.opacity=.5;lens.material.depthWrite=false;vivid(lens);const base=ribbedBase(model,lens,radius);const ring=new T.Group();ring.position.copy(lens.position);ring.scale.setScalar(.72);model.add(ring);const leds=Array.from({length:16},(_,i)=>{const a=i*Math.PI*2/16,led=box(ring,.075,.075,.04,new T.MeshStandardMaterial({color,emissive:color==='#0754ff'?BLUE_CORE:color,emissiveIntensity:0}),Math.sin(a)*.17,.01,Math.cos(a)*.17);led.rotation.y=a;vivid(led);return led;});const rotor=new T.Group();rotor.position.copy(lens.position);model.add(rotor);const beam=new T.SpotLight(color,0,22,.3,.65,1.4);beam.position.set(0,0,.13);const target=new T.Object3D();target.position.set(0,-1.8,6);rotor.add(beam,target);beam.target=target;beam.castShadow=false;beam.visible=false;items.push({lens,ring,leds,rotor,beam,ribbed:base});}return items;}
 export function installRotaryBeacons(model){model.userData.rotaryBeacons=rotaryItems(model,model.userData.beacons);}
 function updateRotators(model,items,enabled,seconds,camera){for(const [i,b]of items.entries()){if(enabled)b.rotor.rotation.y=seconds*7+i*1.4;const angle=b.rotor.rotation.y;b.beam.intensity=enabled?88:0;b.beam.visible=!!enabled;b.leds.forEach((led,j)=>{const sector=j*Math.PI*2/b.leds.length;led.material.emissiveIntensity=enabled?1.6*Math.pow(Math.max(0,Math.cos(angle-sector)),12):0;});const view=camera?Math.atan2(camera.x-model.position.x,camera.z-model.position.z)-model.rotation.y:0;const sweep=Math.pow(Math.max(0,Math.cos(angle-view)),14);b.lens.material.emissiveIntensity=enabled?.15+1.25*sweep:0;}return items.length>0;}
-export function updateRotaryBeacons(model,enabled,seconds,camera){return updateRotators(model,model.userData.rotaryBeacons||[],enabled,seconds,camera);}
+export function updateRotaryBeacons(model,enabled,seconds,camera){updateDomes(model,enabled,seconds,camera);return updateRotators(model,model.userData.rotaryBeacons||[],enabled,seconds,camera);}
 
 // One projected amber beam per ramp, with small shared-texture halos on lit LEDs.
 // No shadows and no per-frame geometry allocation.

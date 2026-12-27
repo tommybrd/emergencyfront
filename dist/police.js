@@ -71,6 +71,25 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
   v.model.position.x=r?home.line[0]+(home.point[0]-home.line[0])*r:at(0);v.model.position.z=r?home.line[1]+(home.point[1]-home.line[1])*r:at(1);if(d.t>=1)park(v);
  }
  function route(v,target,parking=null){const p=v.model.position,out=departure(v),from=out?out.gate:[p.x,p.z],yaw=out?{}:{startYaw:v.model.rotation.y};v.parking=parking;v.parked=false;v.docking=null;v.path=smoothRoute([...(out?.points||[]),...(parking?[...streetRoute(from,parking.entry,{...yaw,endYaw:parking.yaw}),parking.approach,parking.target]:streetRoute(from,target,yaw))]);v.segment=1;}
+ // Serrée contre un camion en intervention, la voiture n'a plus la place de tourner : comme un vrai conducteur, elle recule
+ // ou avance de quelques mètres, à condition que la suite du trajet soit alors dégagée.
+ function makeRoom(v,current){
+  const p=v.model.position,yaw=v.model.rotation.y,last=v.madeRoom;if(v.stall<3||v.parked||!v.path?.length||last&&Math.hypot(last[0]-p.x,last[1]-p.z)<12&&v.stall<15)return;
+  if(v.status==='enroute'?!v.parking||Math.hypot(p.x-(current?.target?.[0]??p.x),p.z-(current?.target?.[1]??p.z))<25:!['patrol','returning'].includes(v.status))return;
+  const next=v.path[v.segment]||v.path.at(-1),way=Math.hypot(next[0]-p.x,next[1]-p.z)>1?Math.atan2(next[0]-p.x,next[1]-p.z):yaw,turning=Math.cos(way-yaw)<.95||v.segment<6;
+  // Attente normale à un carrefour : on ne manœuvre que près d'un véhicule arrêté pour de bon.
+  if(!actors().some(o=>{const x=o.model.position.x-p.x,z=o.model.position.z-p.z,ahead=x*Math.sin(way)+z*Math.cos(way);return o!==v&&!o.path&&o.model.visible!==false&&(turning&&Math.hypot(x,z)<9||ahead>0&&ahead<11&&Math.abs(x*Math.cos(way)-z*Math.sin(way))<2.6);}))return;
+  const others=actors().filter(a=>a!==v).map(a=>a.model),goal=v.path.at(-1);
+  // Un camion à plus de 6 m droit devant n'est plus un blocage : la voiture sait le doubler (overtaking.js).
+  for(const move of [-5,-7,-9,-3.5,8,12,16]){
+   const target=[p.x+Math.sin(yaw)*move,p.z+Math.cos(yaw)*move];if(nearestRoad(target).distance>4.6||!clearMove(v.model,...target,yaw,others))continue;
+   const on=v.status==='enroute'?[...streetRoute(target,v.parking.entry,{startYaw:yaw,endYaw:v.parking.yaw}),v.parking.approach,v.parking.target]:v.status==='returning'&&v.home?[...streetRoute(target,v.home.gate,{startYaw:yaw}),...v.home.back]:streetRoute(target,goal,{startYaw:yaw}),rest=smoothRoute(on).slice(1);
+   const probe={position:{x:target[0],z:target[1]},rotation:{y:yaw},scale:v.model.scale,userData:v.model.userData};let run=0,clear=true;
+   for(const q of rest){const dx=q[0]-probe.position.x,dz=q[1]-probe.position.z,d=Math.hypot(dx,dz);if(d<.07)continue;const k=Math.min(1,(16-run)/d),to=[probe.position.x+dx*k,probe.position.z+dz*k],turn=Math.atan2(dx,dz);if(!clearMove(probe,...to,turn,others)){clear=run>=6;break;}probe.position.x=to[0];probe.position.z=to[1];probe.rotation.y=turn;run+=d*k;if(run>=16)break;}
+   if(!clear)continue;
+   if(move<0)target.gear=-1;v.madeRoom=[p.x,p.z];v.makingRoom=true;release(v);v.path=[[p.x,p.z],target,...rest];v.segment=1;v.stall=0;return;
+  }
+ }
  // Patrouille permanente d'une force, tenue par le joueur.
  function standing(force){return units.find(v=>v.force===force&&!v.retired&&!v.requested&&!v.opj)||(addPatrol(force),units.at(-1));}
  const mine=()=>{const id=player();return id?units.find(v=>v.id===id&&!v.retired)||null:null;};
@@ -119,6 +138,7 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
    if(v.docking){dock(v,dt*vehicleTimeScale(s));continue;}
    if(v.model.visible!==false&&!v.path&&v.status==='patrol'){const beatRoads=beat(v),r=beatRoads[(++v.patrolIndex)%beatRoads.length];route(v,r.b);}
    if(v.model.visible!==false&&v.path){const before=v.model.position.clone();if(advance(v,dt)||stopsShort(v,current)){release(v);v.path=null;if(v.status==='returning'){if(v.home){v.docking={from:[v.model.position.x,v.model.position.z],yaw:v.model.rotation.y,t:0};continue;}v.retired=true;v.model.visible=false;continue;}if(v.call){v.status='scene';v.model.rotation.y=v.parking.yaw;const c=s.calls.find(c=>c.id===v.call);if(c)setStatus(c,v,'Sur place');v.sceneSince=s.minute;if(v===own)onPlayerScene(v,c);v.officers.forEach((p,i)=>{p.visible=true;p.position.copy(v.model.position);p.position.x+=Math.cos(v.model.rotation.y)*(2+i);p.position.z-=Math.sin(v.model.rotation.y)*(2+i);p.rotation.y=v.model.rotation.y;});}}v.stall=before.distanceTo(v.model.position)<.01&&!v.controlWaiting?.includes('à bord')?v.stall+dt:0;
+    if(v.makingRoom&&v.segment!==1)v.makingRoom=false;if(v.stall>=3)makeRoom(v,current);
     // A stalled autonomous patrol clears the road and retries from a free patrol point.
     if(v.stall>(v===own?45:20)){release(v);v.model.visible=false;if(v.status==='returning'){if(v.home){park(v);continue;}v.retired=true;v.path=null;continue;}v.officers.forEach(p=>p.visible=false);v.path=null;v.respawnAt=s.minute+(v===own?0:5);v.stall=0;const c=s.calls.find(c=>c.id===v.call);if(c)c.policeStatus='Repositionnement';}
    }

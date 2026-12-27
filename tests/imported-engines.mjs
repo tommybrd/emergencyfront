@@ -3,7 +3,7 @@ import './game-environment.mjs';
 import * as T from '../dist/vendor/three.module.js';
 import {vehicle,addPenetrationLights} from '../dist/models.js';
 import {loadVehicleModels,modelFor,modelReady} from '../dist/vehicle-models.js';
-import {installBlueLedEffects,updateBlueLedEffects,installAmberEffects,updateAmberEffects,installRotaryBeacons} from '../dist/rotary-beacons.js';
+import {installBlueLedEffects,updateBlueLedEffects,installAmberEffects,updateAmberEffects,installRotaryBeacons,updateRotaryBeacons} from '../dist/rotary-beacons.js';
 import {updateHazardLamps} from '../dist/hazard-lamps.js';
 import {applyVehicleLivery} from '../dist/vehicle-livery.js';
 import {applyServiceSignals,loadServiceSignals} from '../dist/service-signals.js';
@@ -24,7 +24,7 @@ const expected={VLCG:['renault-kangoo',4,0,0,4.3],VSR:['renault-midlum-vsr',4,2,
 for(const [kind,[style,front,rear,amber,length]]of Object.entries(expected)){
  const g=make(kind),u=g.userData;assert.equal(u.bodyStyle,style);assert.equal(u.kind,kind);assert.deepEqual([u.frontBlue.length,u.rearBlue.length,u.rearAmber.length,u.penetrationLights.length],[front,rear,amber,0],kind);assert(Math.abs(u.length-length)<.05);
  assert(u.wheels.length===4&&u.wheels.every(w=>Math.abs(w.position.y-.1-w.userData.wheelRadius)<.02));rollWheels(g,1);assert(u.wheels.every(w=>w.rotation.x>1));
- const seen=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(g,true,t);u.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&seen.add(i));}assert.equal(seen.size,front+rear);updateBlueLedEffects(g,false,0);assert(u.beacons.every(l=>l.material.emissiveIntensity<.1));
+ const seen=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(g,true,t);updateRotaryBeacons(g,true,t/1000,new T.Vector3(0,8,30));u.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&seen.add(i));}assert.equal(seen.size,front+rear);updateBlueLedEffects(g,false,0);updateRotaryBeacons(g,false,0);assert(u.beacons.every(l=>l.material.emissiveIntensity<.1));
  updateHazardLamps(g,true,0);assert(u.hazardLamps.length>=4&&u.hazardLamps.every(l=>l.mesh.visible));updateHazardLamps(g,false,0);
  assert.equal(u.station,'CIS Centre');assert.equal(u.registrationPlates.length,2);assert(u.registrationPlates[0].position.z>0&&u.registrationPlates[1].position.z<0);assert(u.headlights.length===2&&u.headlights.every(l=>l.position.z>1.5));
  assert.equal(u.grilleLights.length,kind==='VLCG'?2:0,'feux de calandre ajoutés seulement s’il en manque');const skins=[];g.traverse(o=>{if(o.userData.marking)skins.push(o);});assert.equal(skins.length,{VLCG:1,VSR:1,FPT:1,CCF:0,EPA:2}[kind]);applyVehicleLivery(g,'plain');assert(skins.every(o=>o.material===u.plainLiveryMaterial));applyVehicleLivery(g,'service');assert(skins.every(o=>o.material.map));
@@ -71,9 +71,23 @@ for(const kind of ['VSAV','VLCG']){const m=build(new T.Group(),kind,undefined,{i
  assert(await loadVehicleModels(rows.map(([kind,o])=>({kind,...o}))));
  for(const [kind,o,style,front,rear,amber,grille,length]of rows){const g=vehicle(new T.Scene(),kind,undefined,o),u=g.userData;installRotaryBeacons(g);installBlueLedEffects(g);installAmberEffects(g);assert.equal(u.bodyStyle,style);assert.equal(u.kind,kind);assert.deepEqual([u.frontBlue.length,u.rearBlue.length,u.rearAmber.length,u.grilleLights.length],[front,rear,amber,grille],style);assert(Math.abs(u.length-length)<.02);
   assert(u.wheels.length===4&&u.registrationPlates.length===2&&u.headlights.length===2);updateHazardLamps(g,true,0);assert(u.hazardLamps.length>=4&&u.hazardLamps.every(l=>l.mesh.visible));
-  const seen=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(g,true,t);u.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&seen.add(i));}assert.equal(seen.size,front+rear,style+' : tous les feux bleus s’allument');}
+  const seen=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(g,true,t);updateRotaryBeacons(g,true,t/1000,new T.Vector3(0,8,30));u.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&seen.add(i));}assert.equal(seen.size,front+rear,style+' : tous les feux bleus s’allument');}
  for(const kind of ['VTU','VPL','PC'])assert.notEqual(vehicle(new T.Scene(),kind,undefined,{model3d:'origine'}).userData.bodyStyle,rows.find(r=>r[0]===kind)[2]);
  // VPC : escalier et mât sortis sur les lieux, rentrés dès qu'il roule.
  const {updateCommandPost}=await import('../dist/command-post.js'),pc={model:vehicle(new T.Scene(),'PC'),status:'ready'},post=pc.model.userData.commandPost;updateCommandPost(pc,1);assert(!post.stairs.visible);pc.status='scene';for(let i=0;i<6;i++)updateCommandPost(pc,1);assert(post.stairs.visible&&post.mast.position.y>1.8);pc.path=[];updateCommandPost(pc,.1);assert(!post.stairs.visible&&post.mast.position.y===post.rest);
  const cell=vehicle(new T.Scene(),'VSAV',undefined,{id:'VSAV 1'}).userData;assert(cell.cot&&cell.interior&&cell.rearDoors.length===2);}
+// Gyrophares ronds : le faisceau tourne, l'éclat passe face à la caméra, et rien ne tourne sur une rampe à LED ni à l'arrêt.
+{const view=new T.Vector3(4,8,30);
+ for(const [kind,n]of [['FPT',3],['EPA',3],['CCF',3],['VSR',0],['VLCG',0]]){
+  const g=make(kind),domes=g.userData.blueLedEffects.domes;assert.equal(domes.length,n,kind+' : gyrophares rotatifs');if(!n)continue;
+  updateBlueLedEffects(g,true,0,true);updateRotaryBeacons(g,true,0,view);const before=domes.map(d=>d.rotor.rotation.y),peak=domes.map(()=>0),low=domes.map(()=>9);
+  assert(domes.every(d=>d.rotor.visible&&d.sweep.visible&&d.glow.visible));
+  for(let t=0;t<2;t+=.01){updateRotaryBeacons(g,true,t,view);domes.forEach((d,i)=>{const v=d.lamp.material.emissiveIntensity;peak[i]=Math.max(peak[i],v);low[i]=Math.min(low[i],v);assert(Math.hypot(d.glow.position.x-d.lamp.position.x,d.glow.position.z-d.lamp.position.z)<.08);});}
+  assert(peak.every(v=>v>2.9)&&low.every(v=>v>.5&&v<.7),kind+' : un éclat par tour, jamais éteint');updateRotaryBeacons(g,true,.1,view);assert(domes.every((d,i)=>Math.abs(d.rotor.rotation.y-before[i])>.9));
+  // Les faisceaux ne captent pas les clics et disparaissent feux éteints ; pas de balayage au sol en plein jour.
+  g.updateMatrixWorld(true);const ray=new T.Raycaster(new T.Vector3(0,20,g.userData.length/2+3),new T.Vector3(0,-1,0)),hits=[];for(const d of domes)for(const m of[...d.rotor.children,d.sweep])ray.intersectObject(m,false,hits);assert.equal(hits.length,0);
+  updateBlueLedEffects(g,true,0,false);updateRotaryBeacons(g,true,.2,view);assert(domes.every(d=>!d.sweep.visible&&d.rotor.visible));
+  updateBlueLedEffects(g,false,0);updateRotaryBeacons(g,false,0,view);assert(domes.every(d=>!d.rotor.visible&&!d.sweep.visible&&!d.glow.visible));
+  if(kind==='EPA'){g.userData.aerialRig.follow(1);updateRotaryBeacons(g,true,0,view);const d=domes.find(d=>g.userData.rearBlue.includes(d.lamp));assert(Math.abs(d.rotor.position.x-d.lamp.position.x)<1e-6&&Math.abs(d.lamp.position.x)>1,'le gyrophare arrière suit la tourelle');}
+ }}
 console.log('PASS Kangoo VLCG, VSR, FPT et CCFM Midlum, EPA Renault D : feux, livrée, secours dessiné, choix, échelle, stabilisateurs et panneau');

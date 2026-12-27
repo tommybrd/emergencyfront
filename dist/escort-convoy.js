@@ -36,3 +36,12 @@ export function escortDepartureReady(vli,vsav){
  const {distance,ahead}=escortSpacing(vli,vsav);
  return distance>=6.75&&distance<13&&ahead>=5.5;
 }
+
+// VSAV en tête, SMUR derrière : le VSAV lève le pied quand son escorte est retenue à un carrefour.
+// Il ne s'arrête jamais tout à fait, pour ne pas bloquer le carrefour qu'elle attend, et repart si elle est loin.
+export function followedPace(vsav,vli){
+ const {distance,ahead}=escortSpacing(vli,vsav);
+ if(ahead>1||distance<9.8||distance>60)return 1;
+ if(distance<10.8)return .5;
+ return distance<25?.12:.6;
+}
