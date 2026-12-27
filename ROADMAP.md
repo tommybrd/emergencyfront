@@ -966,3 +966,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - VSAV et VLCG Kangoo : deux petits blocs bleus dans la calandre, car leurs modèles n'en ont pas. Les autres véhicules gardent leurs feux d'origine.
 - Panneau de commande : la touche s'appelle « Bref ».
 - Teinte des gyrophares : trois variantes proposées, choix en attente.
+
+## Gyrophares « cœur clair » v277 — 27 décembre 2026
+
+- Rendu choisi par le demandeur parmi trois variantes : LED claire au centre, halo bleu autour (`dist/rotary-beacons.js`). Il vaut pour les rampes, les feux de calandre et les gyrophares ronds.
+- Rampe du VSAV : halo recentré sur les LED, il flottait au-dessus.
+- Feux de pénétration des engins dessinés : même halo.

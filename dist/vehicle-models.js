@@ -103,7 +103,7 @@ export function importedVehicle(parent,id){
  const wheels=rollers(g,source),headlights=headlamps(g,source);
  // Feux bleus : le montage d'origine du modèle, remplaçable par les choix de « Composer les CIS ».
  const frontBlue=lampsOf(g,source,'feuAvant','Feu bleu',spec.lamp),rearBlue=lampsOf(g,source,'feuArriere','Feu bleu',spec.lamp),rearAmber=lampsOf(g,source,'orange','Balisage orange',spec.amberLamp),base=(name,label,zone)=>[part(g,source,name,label),cap(g,source,spec.covers[zone])],bases={Front:base('socleAvant','Embases des gyrophares','Front'),Rear:base('socleArriere','Rampe arrière','Rear')};
- for(const l of [...frontBlue,...rearBlue])l.userData.glowWidth=l.position.z>0?.7:1.15;for(const name of Object.keys(data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
+ for(const l of [...frontBlue,...rearBlue])l.userData.halo=l.position.z>-1?[.62,.42,.14]:[.9,.42,-.14];for(const name of Object.keys(data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
  for(const lamp of rearAmber)lamp.userData.amberPart=true;
  spec.interior(g);const {interior,cot}=g.userData;
  const rearDoors=[1,-1].map(side=>{

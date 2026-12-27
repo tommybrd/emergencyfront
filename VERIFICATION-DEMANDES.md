@@ -935,3 +935,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Demandes : de petits feux dans la calandre quand aucun feu de pénétration n'est visible ; « Bref » au lieu de « Coup bref ».
 - Vérifié par test (`tests/vehicle-models.mjs`, `tests/imported-engines.mjs`, `tests/field-controls.mjs`) et à l'image, de jour et de nuit.
+
+## Gyrophares « cœur clair » v277 — 27 décembre 2026
+
+- Demande : gyrophares trop bleus ; variante 3 choisie sur planche.
+- Vérifié à l'image sur douze véhicules, de jour et de nuit, et par test (`tests/vehicle-models.mjs`).
