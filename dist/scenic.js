@@ -230,4 +230,4 @@ export const SCENIC_SKINS={
  VLCG:{color:'#b8242c',band:YELLOW,bandInk:'#a01c24',stripe:WHITE,text:'CHEF DE GROUPE',mark:'VLCG 41',ink:'#fff4c8',chevron:[YELLOW,RED]},
  SAMU:{color:'#f2f4f5',band:'#1d56b3',bandInk:'#ffffff',stripe:YELLOW,text:'SMUR · SAMU 41',mark:'SAMU',ink:'#1d56b3',chevron:[YELLOW,'#1d56b3']}
 };
-export function scenicLivery(g,key){const skin=SCENIC_SKINS[key];if(!skin)return g;skin.dress?skin.dress(g):band(g,skin);return g;}
+export function scenicLivery(g,key){const skin=SCENIC_SKINS[key];if(!skin)return g;if(g.userData.dress){g.userData.dress(key,skin);return g;}skin.dress?skin.dress(g):band(g,skin);return g;}

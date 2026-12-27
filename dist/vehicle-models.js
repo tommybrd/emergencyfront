@@ -11,13 +11,13 @@ export const VEHICLE_MODELS=Object.freeze({VSAV:Object.freeze({'vsav-master-alki
  PC:Object.freeze({'vpc-atego-ze45':'Mercedes Atego · ZE45_GaminG',origine:'Modèle dessiné du jeu'})});
 export const modelChoices=type=>VEHICLE_MODELS[type]||null;
 // Sans choix du joueur, l'engin prend ce modèle.
-const DEFAULT_MODELS=Object.freeze({VSAV:'vsav-master-alkis','POLICE-PN':'police-5008-alkis',VLCG:'vlcg-kangoo-ze45',VSR:'vsr-midlum-francoisg',FPT:'fpt-midlum-francoisg',FPTSR:'fpt-midlum-francoisg',CCF:'ccfm-losol3d',EPA:'epa-bspp-vmodding',FPTL:'fptl-d12-alkis','AR-SMUR':'ar-smur-timlct','VLM-SMUR':'vlm-ranger-kadowxy','VSAV-1':'vsav-tib-itxz',VTU:'vtu-master-kwanon',VPL:'vpl-sprinter-timlct',PC:'vpc-atego-ze45'});
+const DEFAULT_MODELS=Object.freeze({VSAV:'vsav-master-alkis','POLICE-PN':'police-5008-alkis','POLICE-PM':'scenic-skotaz','POLICE-BAC':'scenic-skotaz','POLICE-GN':'scenic-skotaz',VLCG:'vlcg-kangoo-ze45',VSR:'vsr-midlum-francoisg',FPT:'fpt-midlum-francoisg',FPTSR:'fpt-midlum-francoisg',CCF:'ccfm-losol3d',EPA:'epa-bspp-vmodding',FPTL:'fptl-d12-alkis','AR-SMUR':'ar-smur-timlct','VLM-SMUR':'vlm-ranger-kadowxy','VSAV-1':'vsav-tib-itxz',VTU:'vtu-master-kwanon',VPL:'vpl-sprinter-timlct',PC:'vpc-atego-ze45'});
 export const normalizeModel=(type,value)=>value&&VEHICLE_MODELS[type]&&Object.hasOwn(VEHICLE_MODELS[type],value)?value:DEFAULT_MODELS[type]||'origine';
 // Modèle d'un engin ou d'une ligne de « Composer les CIS » ; la cellule de premiers secours garde le sien.
 // Le modèle de CCF est un CCFM : le léger et le 8 000 L gardent leur propre silhouette. Le fourgon léger (FPTL) et les deux véhicules du SMUR ont aussi le leur, comme le VSAV 1 du Centre, seul Master à cellule carrée.
 const typeOf=spec=>spec?.force?'POLICE-'+spec.force:spec?.type||(spec?.kind==='CCF'&&(spec.lightForest||spec.longChassis||spec.tankCapacity>=8000)?'CCF-AUTRE':spec?.kind==='FPT'&&spec.lightPump?'FPTL':spec?.kind==='SAMU'?(spec.medicalAmbulance?'AR-SMUR':'VLM-SMUR'):spec?.kind==='VSAV'&&spec.id==='VSAV 1'&&!spec.localVolunteer?'VSAV-1':spec?.kind);
 export const modelFor=spec=>spec?.firstAid?'origine':normalizeModel(typeOf(spec),spec?.model3d);
-const loaders={'vsav-tib-itxz':()=>import('./vehicules/vsav-tib-itxz.js'),'vtu-master-kwanon':()=>import('./vehicules/vtu-master-kwanon.js'),'vpl-sprinter-timlct':()=>import('./vehicules/vpl-sprinter-timlct.js'),'vpc-atego-ze45':()=>import('./vehicules/vpc-atego-ze45.js'),'vlm-ranger-kadowxy':()=>import('./vehicules/vlm-ranger-kadowxy.js'),'fptl-d12-alkis':()=>import('./vehicules/fptl-d12-alkis.js'),'ar-smur-timlct':()=>import('./vehicules/ar-smur-timlct.js'),'fpt-midlum-francoisg':()=>import('./vehicules/fpt-midlum-francoisg.js'),'vlcg-kangoo-ze45':()=>import('./vehicules/vlcg-kangoo-ze45.js'),'vsr-midlum-francoisg':()=>import('./vehicules/vsr-midlum-francoisg.js'),'ccfm-losol3d':()=>import('./vehicules/ccfm-losol3d.js'),'epa-bspp-vmodding':()=>import('./vehicules/epa-bspp-vmodding.js'),'police-5008-alkis':()=>import('./vehicules/police-5008-alkis.js'),'vsav-master-alkis':()=>import('./vehicules/vsav-master-alkis.js')};
+const loaders={'scenic-skotaz':()=>import('./vehicules/scenic-skotaz.js'),'vsav-tib-itxz':()=>import('./vehicules/vsav-tib-itxz.js'),'vtu-master-kwanon':()=>import('./vehicules/vtu-master-kwanon.js'),'vpl-sprinter-timlct':()=>import('./vehicules/vpl-sprinter-timlct.js'),'vpc-atego-ze45':()=>import('./vehicules/vpc-atego-ze45.js'),'vlm-ranger-kadowxy':()=>import('./vehicules/vlm-ranger-kadowxy.js'),'fptl-d12-alkis':()=>import('./vehicules/fptl-d12-alkis.js'),'ar-smur-timlct':()=>import('./vehicules/ar-smur-timlct.js'),'fpt-midlum-francoisg':()=>import('./vehicules/fpt-midlum-francoisg.js'),'vlcg-kangoo-ze45':()=>import('./vehicules/vlcg-kangoo-ze45.js'),'vsr-midlum-francoisg':()=>import('./vehicules/vsr-midlum-francoisg.js'),'ccfm-losol3d':()=>import('./vehicules/ccfm-losol3d.js'),'epa-bspp-vmodding':()=>import('./vehicules/epa-bspp-vmodding.js'),'police-5008-alkis':()=>import('./vehicules/police-5008-alkis.js'),'vsav-master-alkis':()=>import('./vehicules/vsav-master-alkis.js')};
 const ready=new Map(),failed=new Set();
 // Charge seulement les modèles demandés. En cas d'échec réseau, l'engin garde le modèle d'origine.
 export async function loadVehicleModels(rows){
@@ -114,6 +114,25 @@ export function importedPolice(parent){
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.3,-.35);const ring=new T.Mesh(new T.RingGeometry(3,3.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
  g.userData={kind:'VLCG',bodyStyle:'peugeot-5008',modelOrigin:'alkis-urgencesmods',length,wheels,rollingWheels:true,headlights,beacons,frontBlue:beacons,rearBlue:[],blueParts:[...beacons,...bar],nativeBlue:{Front:{lamps:beacons,parts:[...beacons,...bar]},Rear:{lamps:[],parts:[]}},blueMounts:{Front:{y:1.68,z:-.35},Rear:{y:1.68,z:-1.5}},
   rearAmber,amberMountY:1.68,amberTop:1.7,rearSurfaceZ:-front+.2,penetrationLights:[],noPenetrationLights:true,platePositions:[[0,.55,front+.01],[0,.6,-front+.08]],light,ring};
+ return g;
+}
+// Renault Scénic IV : une seule carrosserie, peinte ensuite aux couleurs du service. Voiture banalisée : ni rampe ni feux de calandre, un gyrophare aimanté.
+export const SCENIC='scenic-skotaz';
+export function importedScenic(parent,color,{unmarked=false,paint}={}){
+ const source=ready.get(SCENIC),g=new T.Group(),length=source.data.size[2],front=length/2;g.name='Renault Scénic';parent.add(g);
+ part(g,source,'corps','Carrosserie Scénic');const body=part(g,source,'marquage','Livrée Scénic',{material:paint(null,null,color)});body.userData.marking=true;windows(g,source);
+ const wheels=rollers(g,source),headlights=headlamps(g,source),blue=led('#0a3cff');let beacons,bar,rearAmber=[];
+ if(unmarked){const base=new T.Mesh(new T.CylinderGeometry(.095,.11,.03,18),new T.MeshStandardMaterial({color:'#14181b',roughness:.6})),lamp=new T.Mesh(new T.LatheGeometry([[0,-.06],[.09,-.06],[.085,.02],[.065,.055],[0,.065]].map(p=>new T.Vector2(...p)),18),new T.MeshStandardMaterial({color:'#2f55d4',emissive:'#0a3cff',emissiveIntensity:0,roughness:.2}));base.position.set(.36,1.695,.02);lamp.position.set(.36,1.77,.02);base.name='Embase aimantée';lamp.name='Gyrophare aimanté';g.add(base,lamp);beacons=[lamp];bar=[base];}
+ else{
+  const roof=lampsOf(g,source,'feuAvant','Feu bleu',blue),grille=lampsOf(g,source,'calandre','Feu de calandre',blue);rearAmber=lampsOf(g,source,'orange','Balisage orange',led('#ff6a00'));beacons=[...roof,...grille];bar=[part(g,source,'socleAvant','Rampe de toit'),part(g,source,'boitierCalandre','Boîtiers de calandre'),cap(g,source,'capotAvant')];
+  for(const l of roof){l.userData.halo=[.5,.38,.12];l.userData.sousCapot=true;}for(const l of grille)l.userData.halo=[.36,.26,.08];for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=[.42,.3,-.1];}
+ }
+ for(const name of Object.keys(source.data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
+ const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.3,0);const ring=new T.Mesh(new T.RingGeometry(3,3.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
+ g.userData={kind:'VLCG',bodyStyle:'renault-scenic',modelOrigin:'skotaz-urgencesmods',length,wheels,rollingWheels:true,headlights,beacons,frontBlue:beacons,rearBlue:[],blueParts:[...beacons,...bar],nativeBlue:{Front:{lamps:beacons,parts:[...beacons,...bar]},Rear:{lamps:[],parts:[]}},blueMounts:{Front:{y:1.68,z:-.05},Rear:{y:1.68,z:-1.4}},
+  rearAmber,amberMountY:1.68,amberTop:1.7,rearSurfaceZ:-front+.2,penetrationLights:[],noPenetrationLights:true,platePositions:[[0,.33,front+.01],[0,.72,-front+.08]],light,ring};
+ // La fonction n'est pas énumérable : l'état du véhicule reste une simple donnée.
+ Object.defineProperty(g.userData,'dress',{value:(key,skin)=>{body.material=paint(key,skin,color);},enumerable:false});
  return g;
 }
 // VSAV importé : portes arrière articulées, intérieur et feux gérés comme sur la cellule d'origine.

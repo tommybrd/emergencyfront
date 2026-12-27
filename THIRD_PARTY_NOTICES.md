@@ -161,3 +161,9 @@ D'après **Ford Ranger SAMU 83**, publié par **kadowxy** sur Urgences Mods (htt
 Fichier : `dist/vehicules/vsav-tib-itxz.js`
 
 D'après **Renault Master 2020 VSAV TIB BSPP**, publié par **ITXZ** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/els-reflectif-renault-master-2020-vsav-tib-bspp/). Accord d'utilisation géré par l'éditeur du site. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, écussons réels retirés, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## Renault Scénic (Skotaz, VTR)
+
+Fichier : `dist/vehicules/scenic-skotaz.js`
+
+D'après **Renault Scénic 2020 Douane**, publié sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-scenic-2020-douane-els/). Crédits de la fiche : Skotaz (modèle d'origine), VTR (textures). Fiche sous CC BY-NC-ND, modification soumise à l'accord des auteurs ; usage non commercial. Modifications : conversion, allègement, retrait des marquages Douane, habillages Police municipale, Gendarmerie, CODIS, chef de groupe et SAMU dessinés pour le jeu (`dist/scenic-livery.js`).
