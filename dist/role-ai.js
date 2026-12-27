@@ -4,7 +4,7 @@ import {handles,hasRole,playerRuns,playerAtCall,playerLeads,ANY_ENGINE,agresChoi
 import {serviceOfId} from './services.js';
 import {assessMeans} from './means-assessment.js';
 import {missingKinds} from './departure-types.js';
-import {planDeparture} from './guard-campaign.js';
+import {planDeparture,earlierUnits} from './guard-campaign.js';
 import {fireCapable,firstAidFire,engagementError} from './operations.js';
 import {nozzleLimit,nozzleCount,setNozzle,equipmentBusy} from './hydraulics.js';
 import {rescueOptions} from './incident-events.js';
@@ -47,7 +47,7 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
   if(handles(state,'dispatch'))return;
   const ids=preferPlayerEngine(c,plan.ids);
   if(!ids.length)return;
-  c.forAgres=null;
+  c.forAgres=null;c.forUnit=null;
   if(state.role==='caserne')announce(c,'CODIS',`Départ ordonné : ${ids.join(', ')}.`);
   if(!dispatch(ids,c))c.roleWait=0;
  }
@@ -57,14 +57,20 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
   // Plusieurs piquets : le premier qui peut remplacer un engin prévu, si le joueur est libre.
   const posts=!c.forAgres&&(!state.playerEngine||serviceOfId(state.playerEngine)!=='pompiers')&&manyPosts(state);
   if(posts){if(ids.some(id=>posts.includes(id)))return ids;for(const id of posts){const swapped=preferEngine(c,ids,id);if(swapped!==ids)return swapped;}return ids;}
-  return preferEngine(c,ids,c.forAgres||state.playerEngine);
+  return preferEngine(c,ids,c.forAgres||c.forUnit||state.playerEngine);
  }
  function preferEngine(c,ids,wanted){
   if(state.role!=='agres'||!wanted||ids.includes(wanted))return ids;
   const mine=engines.find(e=>e.id===wanted);
   if(!mine||mine.kind==='SAMU'||!roundFree(mine)&&(mine.call!=null||mine.status!=='ready')||engagementError([mine],c,state.freeStaff,state.roster))return ids;
-  const index=ids.findIndex(id=>{const other=engines.find(e=>e.id===id);return other&&other.kind===mine.kind&&!!other.firstAid===!!mine.firstAid&&(!!c.forAgres||!other.external&&!other.mutualAid&&!other.localVolunteer);});
+  const index=ids.findIndex(id=>{const other=engines.find(e=>e.id===id);return other&&other.kind===mine.kind&&!!other.firstAid===!!mine.firstAid&&(!!c.forAgres||!!c.forUnit||!other.external&&!other.mutualAid&&!other.localVolunteer);});
   if(index<0)return c.forAgres?[...ids,mine.id]:ids;
+  // Ordre des numéros : un VSAV 3 ne prend pas la place d'un VSAV 1 encore à sa remise. Pour l'appel avancé par « Prochain départ »,
+  // un engin d'incendie part en plus du premier ; un VSAV ne le remplace que si l'effectif ne permet pas d'armer les deux.
+  if(earlierUnits(mine,engines).some(o=>o.id===ids[index])){
+   if(!c.forAgres&&c.forUnit!==mine.id)return ids;
+   const both=[...ids,mine.id];if(c.forAgres&&mine.kind!=='VSAV'&&!engagementError(both.map(id=>engines.find(e=>e.id===id)),c,state.freeStaff,state.roster))return both;
+  }
   const swapped=[...ids];swapped[index]=mine.id;return swapped;
  }
  function work(e,c){

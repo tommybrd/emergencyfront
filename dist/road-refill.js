@@ -14,7 +14,7 @@ export function createRoadRefill({engines,hydrants,obstacles,travel,home,emit}){
  function go(e,skip=[]){
   const free=hydrants.filter(h=>hydrantPresent(h,hydrants)&&!skip.includes(h)&&!engines.some(v=>v!==e&&(v.hydrant===h||v.noria?.hydrant===h||v.refillRun?.hydrant===h))).sort((a,b)=>distance(e,a)-distance(e,b));
   for(const h of free){try{
-   const at=[h.position.x,h.position.z],parking=reserveParking(e,{type:'OD',target:at,actionPoint:at,accessTarget:at},engines,obstacles());
+   const at=[h.position.x,h.position.z],parking=reserveParking(e,{type:'OD',kerbside:true,target:at,actionPoint:at,accessTarget:at},engines,obstacles());
    if(Math.hypot(parking.target[0]-at[0],parking.target[1]-at[1])>SUPPLY_REACH)continue;
    e.parking=parking;e.refillRun={phase:'outbound',hydrant:h,skip:[...skip,h]};travel(e,parking);return true;
   }catch{}}

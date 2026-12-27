@@ -6,7 +6,7 @@ const {requestVolunteers,tickVolunteers,cancelVolunteer,volunteerPool,volunteerA
 const {dismissCrew}=await import('../dist/crew.js');
 const {footprint,overlaps}=await import('../dist/vehicle-spacing.js');
 const {state,volunteerTravel,tickEngines,vehicleObstacles}=game;
-state.schedule=[];state.next=0;state.shiftEnd=100000;state.minute=600;
+state.schedule=[];state.next=0;state.shiftEnd=100000;state.minute=600;state.sportDay=0;
 const worker=volunteerPool(state).find(p=>p.worker&&p.canLeaveWork);
 assert.equal(volunteerActivity(worker,600),'work');assert.equal(availability(worker,600),null);assert.equal(volunteerActivity(worker,23*60),'home');
 const called=requestVolunteers(state,1);assert(called>0);const phases=new Set();let steps=0;

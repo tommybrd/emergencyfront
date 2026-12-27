@@ -35,6 +35,9 @@ export function injectMission(state,id,seed=Math.floor(Math.random()*4294967296)
 const atStation=e=>e.status==='ready'&&!!e.home&&Math.hypot(e.model.position.x-e.home[0],e.model.position.z-e.home[1])<3;
 const stationOf=e=>e.localVolunteer?'CIS Sud':e.external?e.base||'extérieur':'CIS Centre';
 export const departureOrder=c=>(a,b)=>atStation(a)&&atStation(b)&&stationOf(a)===stationOf(b)?a.id.localeCompare(b.id,'fr',{numeric:true}):Math.hypot(a.model.position.x-c.target[0],a.model.position.z-c.target[1])-Math.hypot(b.model.position.x-c.target[0],b.model.position.z-c.target[1]);
+// Engins de même nom et de numéro inférieur encore à leur remise : ils partent avant (VSAV 1, puis 2, puis 3).
+const series=e=>e.id.replace(/\s*\d+$/,''),rank=e=>Number(e.id.match(/\d+$/)?.[0]||0);
+export const earlierUnits=(e,engines)=>engines.filter(o=>o!==e&&atStation(o)&&atStation(e)&&stationOf(o)===stationOf(e)&&series(o)===series(e)&&rank(o)<rank(e)).sort((a,b)=>rank(a)-rank(b));
 export function planDeparture(c,engines,state,kinds=missingKinds(c,engines)){
  const result=[],unavailable=[],assignments=[];let staff=state.freeStaff;
  // Pendant le sport, un engin dont l'équipage est au stade passe après ceux qui partent tout de suite.

@@ -15,7 +15,7 @@ export function sportStatus(e){
 export function createSportOuting({state,engines,obstacles,travel,home,settle,emit,kept=()=>[]}){
  const team=e=>state.roster.filter(p=>p.engine===e.id),riders=e=>state.roster.filter(p=>p.ride===e.id);
  const atBase=()=>state.roster.filter(p=>p.present&&!p.engine&&!p.releaseOnReturn&&!['captain','nurse'].includes(p.role)).length;
- function park(e){try{return reserveParking(e,{type:'OD',target:PITCH_SIDE,actionPoint:PITCH_SIDE,accessTarget:PITCH_SIDE},engines,obstacles());}catch{return null;}}
+ function park(e){try{return reserveParking(e,{type:'OD',kerbside:true,target:PITCH_SIDE,actionPoint:PITCH_SIDE,accessTarget:PITCH_SIDE},engines,obstacles());}catch{return null;}}
  function choose(){
   const own=kept(),reserve=Math.max(RESERVE,...own.map(e=>e.size||0)),chosen=[];let staff=atBase();
   const free=engines.filter(e=>e.status==='ready'&&!e.external&&!e.localVolunteer&&!e.mutualAid&&!e.dedicated&&!e.firstAid&&!e.crew&&e.call==null&&!e.path&&!own.includes(e)&&canEngage(e));

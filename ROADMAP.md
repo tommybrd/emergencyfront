@@ -1044,3 +1044,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Départ d’un engin du stade : l’équipage court à son véhicule et part de là-bas.
 - Départ d’un autre engin sans équipage au CIS : l’engin du stade rentre gyrophares allumés et son équipage prend l’autre.
 - L’engin du joueur chef d’agrès ne part pas au sport.
+
+## Camions sur la chaussée et ordre des VSAV v289 — 27 décembre 2026
+
+- En urgence, les camions s’arrêtent sur la chaussée, au plus près ; sport, visites, poteaux et pleins d’eau restent hors chaussée (`parking.js`).
+- Les autres véhicules doublent un camion arrêté par le milieu de la rue, chacun son tour (`overtaking.js`).
+- Départs dans l’ordre des numéros : VSAV 1, 2, puis 3, aussi pour « Prochain départ » (`earlierUnits`, `role-ai.js`).
+- Engins du CIS Sud en gris quand l’effectif SPV ne suffit pas.
+- VSAV 1 : phares avant dégagés de leur glace teintée.

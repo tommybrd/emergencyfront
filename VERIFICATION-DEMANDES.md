@@ -1000,3 +1000,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : « tu les fais partir avec quelques engins et si départ ils partent de là-bas ou bien reviennent avec un autre engin prendre le départ ».
 - Vérifié à l’image : engins garés au stade, équipages sur la pelouse, liste des moyens.
 - Tests : `sport-outing` (aller, départ direct, retour et changement d’engin, retour groupé, poste du joueur), `next-call`, `agres-control`, `fleet-views`, `guard-life`.
+
+## Camions sur la chaussée et ordre des VSAV v289 — 27 décembre 2026
+
+- Demande : phares du VSAV 1, VSAV 3 parti avant les VSAV 1 et 2, camions sur la voie publique, carte grise sans effectif, engins trop loin.
+- Mesuré sur 140 arrivées, v288 puis v289 : distance médiane 22 à 26 m puis 16 à 20 m ; neuf engins sur dix à moins de 46 à 108 m puis 30 m.
+- Vérifié à l’image : feu d’immeuble, phares de jour et de nuit, cartes grises.
+- Tests : `street-parking`, `vsav-order`, circulation et stationnement.
