@@ -976,3 +976,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Gyrophares avant alignés sur l’arrière v278 — 27 décembre 2026
 
 - Quand le capot bleu couvre entièrement les LED (avant du VSAV, Kangoo, 5008, VSR, CCFM, EPA), la LED allumée passe devant la teinte et garde l’éclat de la rampe arrière. Éteinte, elle reste sous le bleu.
+
+## Fourgon pompe-tonne Midlum v279 — 27 décembre 2026
+
+- FPT et FPTSR prennent le Renault Midlum 300 de François.G : double cabine, rideaux jaunes, échelles de toit, deux dévidoirs arrière, plaques et écusson du centre. Le modèle dessiné reste au choix dans « Composer les CIS ».
+- Feux du modèle seulement : deux gyrophares avant, un arrière, deux feux de calandre, six LED orange à l’arrière.
+- Le mât d’éclairage noir et son gyrophare sortent du toit à l’arrière quand on éclaire la zone, et disparaissent une fois rentrés.
+- Le FPTL garde sa silhouette de fourgon léger.

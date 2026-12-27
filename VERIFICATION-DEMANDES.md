@@ -945,3 +945,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Demande : le rendu arrière est mieux, l’avant n’est pas identique.
 - Vérifié à l’image, avant et arrière, de jour et de nuit, et par test (`tests/imported-engines.mjs`).
+
+## Fourgon pompe-tonne Midlum v279 — 27 décembre 2026
+
+- Demande : convertir le Midlum FPT de François.G et l’utiliser pour le FPT.
+- Vérifié à l’image, de jour et de nuit, sous plusieurs angles, et par test (`tests/imported-engines.mjs`, `tests/vehicle-models.mjs`).

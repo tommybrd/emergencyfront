@@ -108,6 +108,12 @@ Fichier : `dist/vehicules/vsr-midlum-francoisg.js`.
 
 D'après **Renault Midlum 300, fourgon de secours routier**, publié par **François.G** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-midlum-300-fourgon-de-secours-routiers-sapeurs-pompiers-add-onels/). Accord d'utilisation géré par l'éditeur du site. Modifié pour Valmont : géométrie allégée, livrée adaptée, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
 
+## FPT (François.G)
+
+Fichier : `dist/vehicules/fpt-midlum-francoisg.js`.
+
+D'après **Renault Midlum 300, fourgon pompe-tonne**, publié par **François.G** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-midlum-300-fourgon-pompe-tonne-sapeurs-pompiers-replaceels/). Accord d'utilisation géré par l'éditeur du site. Modifié pour Valmont : géométrie allégée, livrée adaptée, feux, roues et dévidoirs reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
 ## VLCG (ZE45_GaminG)
 
 Fichier : `dist/vehicules/vlcg-kangoo-ze45.js`.

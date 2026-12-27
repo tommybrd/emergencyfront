@@ -10,8 +10,8 @@ import {applyVehicleLivery} from '../dist/vehicle-livery.js';
 import {rollWheels} from '../dist/wheel-motion.js';
 for(const type of Object.keys(VEHICLE_MODELS))assert(CATALOG[type]);
 // Un seul modèle pour tous les VSAV ; une ancienne sauvegarde y revient, et rien d'autre ne change.
-assert.deepEqual(Object.keys(modelChoices('VSAV')),['vsav-master-alkis']);assert.equal(modelChoices('FPT'),null);for(const old of ['inconnu','origine','vsav-master','vsav-master-2019','vsav-sdis78',undefined])assert.equal(normalizeModel('VSAV',old),'vsav-master-alkis');
-assert.equal(modelFor({kind:'VSAV'}),'vsav-master-alkis');assert.equal(modelFor({kind:'VSAV',firstAid:true}),'origine');assert.equal(modelFor({kind:'SAMU'}),'origine');assert.equal(normalizeModel('FPT','vsav-master-alkis'),'origine');
+assert.deepEqual(Object.keys(modelChoices('VSAV')),['vsav-master-alkis']);assert.equal(modelChoices('FPTL'),null);for(const old of ['inconnu','origine','vsav-master','vsav-master-2019','vsav-sdis78',undefined])assert.equal(normalizeModel('VSAV',old),'vsav-master-alkis');
+assert.equal(modelFor({kind:'VSAV'}),'vsav-master-alkis');assert.equal(modelFor({kind:'VSAV',firstAid:true}),'origine');assert.equal(modelFor({kind:'SAMU'}),'origine');assert.equal(normalizeModel('FPT','vsav-master-alkis'),'fpt-midlum-francoisg');
 // Tant que le modèle n'est pas chargé, l'engin garde sa forme d'origine : jamais d'engin absent.
 assert(!modelReady('vsav-master-alkis')&&!modelSettled('vsav-master-alkis')&&modelSettled(undefined));assert.equal(vehicle(new T.Scene(),'VSAV').userData.bodyStyle,'renault-cell-ambulance');
 const make=options=>{const g=vehicle(new T.Scene(),'VSAV',undefined,{id:'VSAV 1',...options});installBlueLedEffects(g);installAmberEffects(g);addPenetrationLights(g);addAmbulanceDoors(g);return g;};
