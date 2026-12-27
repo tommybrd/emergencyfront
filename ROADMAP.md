@@ -1029,3 +1029,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - VPC : escalier sorti et mât levé sur les lieux, rangés dès qu’il roule. Le VPL ne porte plus de bateau.
 - Deux petits feux bleus de calandre ajoutés au VTU et au VPC, qui n’en avaient pas de visibles.
 - Page d’accueil et crédits à jour.
+
+## Trois postes de police et de gendarmerie v287 — 27 décembre 2026
+
+- Commissariat (Police nationale et BAC), poste de Police municipale et brigade de gendarmerie : un bâtiment, un parking clos et un portail chacun (`police-layout.js`, `police-posts.js`).
+- Dix voitures à leur place : 3 Police nationale, 2 BAC, 2 Police municipale, 3 gendarmerie. Une seule patrouille roule ; les autres partent de leur poste et reviennent s’y garer en marche arrière.
+- Onglet Police : une section par poste, avec une icône pour y centrer la vue.
+- Les petites pièces des voitures de police ne sont dessinées qu’à moins de 70 m.
+- Page d’accueil : section « Police et gendarmerie » et nouveautés à jour.

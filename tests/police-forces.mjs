@@ -16,16 +16,16 @@ const bac=game.police.request(game.state,c,'BAC');assert.match(bac.message,/Brig
 assert.match(game.police.request(game.state,c,'BAC').error,/déjà engagée/);
 assert.match(game.police.request(game.state,c,'PM').message,/Police municipale/);
 assert.match(c.policeForces.BAC,/Demandée/);
-const unit=game.police.units.find(v=>v.force==='BAC'&&v.call===c.id);assert(unit.requested);assert.equal(unit.model.visible,false);assert.equal(unit.model.userData.beacons.length,1,'Unmarked car with one magnetic beacon');
-const pm=game.police.units.find(v=>v.force==='PM');assert.equal(pm.id,'PM 1');assert.equal(pm.model.name,'Police municipale');
+const unit=game.police.units.find(v=>v.force==='BAC'&&v.call===c.id);assert(unit.requested);assert(unit.parked&&unit.model.visible,'La voiture attend à sa place jusqu’au départ');const bay=unit.model.position.clone();assert.equal(unit.model.userData.beacons.length,1,'Unmarked car with one magnetic beacon');
+const pm=game.police.units.find(v=>v.force==='PM'&&v.call===c.id);assert.equal(pm.id,'PM 1');assert.equal(pm.model.name,'Police municipale');
 for(let i=0;i<8000&&c.policeForces.BAC!=='Sur place';i++){game.state.minute+=.25;game.tickEngines(.25);}
 assert.equal(c.policeForces.BAC,'Sur place','Requested BAC reaches the scene');assert(unit.officers.every(p=>p.visible));
 assert(game.state.minute-14*60>=9,'Not before the announced delay');
 // Closing the call retires the requested units, autonomous patrols stay in the pool.
 assert(unit.fromStation,'Requested units leave from the commissariat');
 c.status='closed';game.tickEngines(.25);assert.equal(unit.status,'returning','Requested unit drives back to the commissariat');
-for(let i=0;i<8000&&!unit.retired;i++){game.state.minute+=.25;game.tickEngines(.25);}
-assert(unit.retired&&!unit.model.visible);assert(!game.police.units.some(v=>!v.retired&&v.call===c.id));
+for(let i=0;i<8000&&!unit.parked;i++){game.state.minute+=.25;game.tickEngines(.25);}
+assert(unit.parked&&!unit.requested&&unit.model.visible&&unit.model.position.distanceTo(bay)<.01,'Retour à la même place');assert(!game.police.units.some(v=>!v.retired&&v.call===c.id));
 assert(game.police.units.filter(v=>v.force==='PN'&&!v.retired).length>=2);
 // Night: municipal police cannot be requested.
 const n={id:61,type:'AVP',name:'Collision entre deux voitures',setting:'road',at:game.state.minute,status:'waiting',duration:10000,progress:0,allowComplications:false};game.state.minute=23*60;game.state.calls.push(n);game.onCall(n);

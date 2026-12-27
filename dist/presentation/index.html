@@ -78,6 +78,8 @@ section{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px clamp(24
 .base p+p:not(.nb){margin-top:12px}
 .base .nb+p{margin-top:0!important}
 .parc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;padding:14px 16px 18px;list-style:none;background:#1b2e34;border-radius:10px;margin-top:18px}
+.parc.deux{grid-template-columns:repeat(2,1fr)}
+.postes{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-content:start}.postes figure{margin:0}.postes figure:first-child{grid-column:1/-1}.postes img{display:block;width:100%;height:auto;border-radius:10px;aspect-ratio:16/10;object-fit:cover}.postes figcaption{margin-top:6px;font-size:14px;color:var(--doux)}
 .parc.six{grid-column:1/-1;grid-template-columns:repeat(6,1fr);margin-top:0}
 .parc h4{font:700 20px/1.1 'Barlow Condensed',sans-serif}
 .parc h4 span{color:var(--accent)}
@@ -160,7 +162,7 @@ footer p{margin-right:auto}
 </head>
 <body>
 <header>
- <a class="marque" href="#"><span class="ecusson" aria-hidden="true">41</span><b>EmergencyFront <span class="num">v<span data-version>286</span></span></b></a>
+ <a class="marque" href="#"><span class="ecusson" aria-hidden="true">41</span><b>EmergencyFront <span class="num">v<span data-version>287</span></span></b></a>
  <nav aria-label="Sections de la page">
   <a href="#projet">Le projet</a>
   <a href="#jeu">Le jeu</a>
@@ -179,7 +181,7 @@ footer p{margin-right:auto}
   <h1>Pompiers, SAMU, police : un jeu de secours dans l’esprit d’Emergency</h1>
   <p>EmergencyFront se joue dans Valmont, une ville française fictive en 3D. On y tient une garde de 24 heures et on mène les interventions sur place.</p>
   <p>Il est gratuit et s’ouvre dans le navigateur, sans rien installer.</p>
-  <div class="version"><strong>Version <span data-version>286</span></strong><span>Mise à jour le <time data-date datetime="2026-12-27">27 décembre 2026</time></span><a href="#nouveautes">Voir les nouveautés</a></div>
+  <div class="version"><strong>Version <span data-version>287</span></strong><span>Mise à jour le <time data-date datetime="2026-12-27">27 décembre 2026</time></span><a href="#nouveautes">Voir les nouveautés</a></div>
   <div class="liens"><a class="bouton" href="https://tommybrd.github.io/emergencyfront/?jouer">Jouer</a><a href="#participer">Participer au projet</a></div>
  </div>
  <img src="images/accueil.jpg" alt="Feu de maison la nuit : un fourgon Renault Midlum, une voiture de police et la fumée au-dessus du toit" width="1280" height="800">
@@ -221,7 +223,7 @@ footer p{margin-right:auto}
   <button role="tab" id="t-centre" aria-controls="e-centre" aria-selected="true">CIS Centre</button>
   <button role="tab" id="t-sud" aria-controls="e-sud" aria-selected="false" tabindex="-1">CIS Sud</button>
   <button role="tab" id="t-samu" aria-controls="e-samu" aria-selected="false" tabindex="-1">SAMU 41</button>
-  <button role="tab" id="t-police" aria-controls="e-police" aria-selected="false" tabindex="-1">Commissariat</button>
+  <button role="tab" id="t-police" aria-controls="e-police" aria-selected="false" tabindex="-1">Police et gendarmerie</button>
  </div>
  <article class="base" role="tabpanel" id="e-centre" aria-labelledby="t-centre">
   <img loading="lazy" src="images/base-centre.jpg" alt="CIS Centre vu du ciel : les quatorze remises et la tour d’exercice" width="1280" height="800">
@@ -260,12 +262,17 @@ footer p{margin-right:auto}
   </div>
  </article>
  <article class="base" role="tabpanel" id="e-police" aria-labelledby="t-police" hidden>
-  <img loading="lazy" src="images/base-police.jpg" alt="Commissariat au bord de la rivière" width="1280" height="800">
-  <div><h3>Commissariat</h3><p class="nb">2 patrouilles</p><p>La Police nationale patrouille en ville. La BAC et la gendarmerie viennent en plus, à la demande.</p>
-  <ul class="parc">
-   <li><img loading="lazy" src="images/engin-police.jpg" alt="Police nationale, Peugeot 5008" width="638" height="398"><h4>Police nationale <span>× 2</span></h4><p>Peugeot 5008<br>Équipage : 2</p></li>
-   <li><img loading="lazy" src="images/engin-bac.jpg" alt="BAC, Renault Scénic" width="638" height="398"><h4>BAC</h4><p>Renault Scénic<br>Équipage : 2</p></li>
-   <li><img loading="lazy" src="images/engin-gendarmerie.jpg" alt="Gendarmerie, Renault Scénic" width="638" height="398"><h4>Gendarmerie</h4><p>Renault Scénic<br>Équipage : 2</p></li>
+  <div class="postes">
+   <figure><img loading="lazy" src="images/base-police.jpg" alt="Commissariat de Police nationale, cinq voitures garées sur le parking" width="1280" height="800"><figcaption>Commissariat · Police nationale et BAC</figcaption></figure>
+   <figure><img loading="lazy" src="images/base-pm.jpg" alt="Poste de Police municipale et ses deux voitures" width="1280" height="800"><figcaption>Poste de Police municipale</figcaption></figure>
+   <figure><img loading="lazy" src="images/base-gendarmerie.jpg" alt="Brigade de gendarmerie et ses trois voitures" width="1280" height="800"><figcaption>Brigade de gendarmerie</figcaption></figure>
+  </div>
+  <div><h3>Police et gendarmerie</h3><p class="nb">10 voitures, 3 postes</p><p>Chaque force a son bâtiment et son parking. Une patrouille de Police nationale tourne en ville ; les autres voitures partent de leur poste à la demande, puis reviennent se garer.</p>
+  <ul class="parc deux">
+   <li><img loading="lazy" src="images/engin-police.jpg" alt="Police nationale, Peugeot 5008" width="638" height="398"><h4>Police nationale <span>× 3</span></h4><p>Peugeot 5008<br>Équipage : 2</p></li>
+   <li><img loading="lazy" src="images/engin-bac.jpg" alt="BAC, Renault Scénic" width="638" height="398"><h4>BAC <span>× 2</span></h4><p>Renault Scénic<br>Équipage : 2</p></li>
+   <li><img loading="lazy" src="images/engin-pm.jpg" alt="Police municipale, Renault Scénic" width="638" height="398"><h4>Police municipale <span>× 2</span></h4><p>Renault Scénic<br>Équipage : 2</p></li>
+   <li><img loading="lazy" src="images/engin-gendarmerie.jpg" alt="Gendarmerie, Renault Scénic" width="638" height="398"><h4>Gendarmerie <span>× 3</span></h4><p>Renault Scénic<br>Équipage : 2</p></li>
   </ul>
   </div>
  </article>
@@ -276,7 +283,7 @@ footer p{margin-right:auto}
  <div class="equipe">
   <div><h3>Pompiers du CIS Centre</h3><p class="nb">13 de garde, 37 en renfort</p><p>Un capitaine et douze pompiers, de sapeur à adjudant. Les volontaires arrivent quand on les rappelle. L’effectif de garde se règle de 4 à 30.</p></div>
   <div><h3>Volontaires du CIS Sud</h3><p class="nb">Jusqu’à 11 à la fois</p><p>Trois pour le VSAV, quatre pour le FPTL et quatre pour le CCFM.</p></div>
-  <div><h3>SAMU et police</h3><p class="nb">3 par SMUR, 2 par patrouille</p><p>L’équipe SMUR part du centre hospitalier. Les policiers patrouillent déjà en ville quand l’appel arrive.</p></div>
+  <div><h3>SAMU et police</h3><p class="nb">3 par SMUR, 2 par patrouille</p><p>L’équipe SMUR part du centre hospitalier. Une patrouille de police roule déjà en ville ; les renforts partent de leur poste.</p></div>
   <div><h3>Équipes spécialisées</h3><p class="nb">4 équipes du département</p><p>Risques chimiques (CMIC), risques radiologiques (CMIR), sauvetage-déblaiement (SDE) et milieu périlleux (GRIMP).</p></div>
  </div>
  <p class="texte">Entre deux départs, les pompiers vivent leur garde : rassemblement, vérification du matériel, sport, repas, manœuvre et repos.</p>
@@ -330,11 +337,11 @@ footer p{margin-right:auto}
 <section class="plein" id="nouveautes">
  <h2>Les nouveautés</h2>
  <div class="news">
-  <article class="une"><img loading="lazy" src="images/nouveaux-engins.jpg" alt="VTU, VSAV 1, VPC, VPL et Ford Ranger du SMUR côte à côte" width="638" height="398"><div><b>v286</b><h3>Cinq nouveaux véhicules</h3><p>VPC Mercedes Atego, VTU Renault Master, VPL Mercedes Sprinter, Ford Ranger du SMUR et VSAV 1 à cellule. Le VPC sort son escalier et lève son mât sur les lieux.</p></div></article>
+  <article class="une"><img loading="lazy" src="images/base-police.jpg" alt="Nouveau commissariat et son parking" width="1280" height="800"><div><b>v287</b><h3>Trois postes de police et de gendarmerie</h3><p>Commissariat, poste de Police municipale et brigade de gendarmerie, chacun avec son parking. Les voitures partent de leur place et reviennent s’y garer en marche arrière.</p></div></article>
+  <article><img loading="lazy" src="images/nouveaux-engins.jpg" alt="VTU, VSAV 1, VPC, VPL et Ford Ranger du SMUR côte à côte" width="638" height="398"><b>v286</b><h3>Cinq nouveaux véhicules</h3><p>VPC Mercedes Atego, VTU Renault Master, VPL Mercedes Sprinter, Ford Ranger du SMUR et VSAV 1 à cellule. Le VPC sort son escalier et lève son mât sur les lieux.</p></article>
   <article><img loading="lazy" src="images/personnages.jpg" alt="Trois sapeurs-pompiers chargent une victime dans un VSAV" width="638" height="398"><b>v283</b><h3>Des personnages plus réalistes</h3><p>Corps, visages, mains et tenues refaits pour les pompiers, le SAMU, la police, l’hôpital et les passants. Chaque équipier garde son visage.</p></article>
   <article><img loading="lazy" src="images/engin-smur2.jpg" alt="Ambulance de réanimation du SMUR, cellule blanche et jaune" width="638" height="398"><b>v281</b><h3>Ambulance du SMUR et FPTL D12</h3><p>Deux nouveaux modèles, d’après timlct et Alkis sur Urgences Mods.</p></article>
   <article><img loading="lazy" src="images/engin-fptsr.jpg" alt="Fourgon Renault Midlum 300 du jeu" width="638" height="398"><b>v279</b><h3>Renault Midlum 300</h3><p>Le nouveau fourgon des FPT et FPTSR.</p></article>
-  <article><img loading="lazy" src="images/engin-epa.jpg" alt="" width="638" height="398"><b>v275</b><h3>EPA, CCFM, VSR et VLCG</h3><p>Quatre engins refaits, avec l’échelle et la nacelle qui suivent les manœuvres.</p></article>
  </div>
 </section>
 

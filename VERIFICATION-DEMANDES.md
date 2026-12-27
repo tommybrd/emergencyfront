@@ -988,3 +988,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demande : « On envoi tout stp accord ok » (accord des auteurs géré et confirmé par l’éditeur du site).
 - Vérifié à l’image : les cinq véhicules de jour et de nuit, feux bleus, orange et warning, portes et cellule du VSAV 1, VPC au garage et sur un feu de poubelle avec le VSAV 1 et le FPTSR.
 - Tests : `imported-engines` complété pour les cinq modèles et le poste de commandement, `vehicle-models`, `ambulance-mission`, `smur-ambulance`, `signal-options`, `guard-features`.
+
+## Trois postes de police et de gendarmerie v287 — 27 décembre 2026
+
+- Demande : un commissariat pour la PN et la BAC, un pour la PM, un pour la GN, avec bâtiment, parking et véhicules en station ; maquette approuvée (« On envoi tout stp accord ok »).
+- Vérifié à l’image : les trois postes de jour, la brigade de nuit, le départ et le retour de la BAC, l’onglet Police, la page d’accueil sur ordinateur et au format téléphone.
+- Tests : `police-bases` (terrains libres, dix places, aller et retour de chaque voiture par le portail sans contact), `police-car`, `police-forces`, `police-missions`, `fleet-views`, `player-roles`.

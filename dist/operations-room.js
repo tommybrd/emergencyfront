@@ -2,11 +2,9 @@
 import * as T from 'three';
 import {box,sign} from './models.js';
 import {block} from './roads.js';
-import {policeStation} from './police.js';
 const CIS_CENTRE=[-67,71];
 export function operationsRoom(){
- const police=policeStation().building;
- const b=block.buildings.filter(b=>b.style==='town'&&b!==police).sort((a,c)=>Math.hypot(a.x-CIS_CENTRE[0],a.z-CIS_CENTRE[1])-Math.hypot(c.x-CIS_CENTRE[0],c.z-CIS_CENTRE[1]))[0];
+ const b=block.buildings.filter(b=>b.style==='town').sort((a,c)=>Math.hypot(a.x-CIS_CENTRE[0],a.z-CIS_CENTRE[1])-Math.hypot(c.x-CIS_CENTRE[0],c.z-CIS_CENTRE[1]))[0];
  return {building:b,target:[b.x,b.z],eye:[b.x+34,36,b.z+30]};
 }
 export function buildOperationsRoom(world){

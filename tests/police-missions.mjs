@@ -62,6 +62,6 @@ console.log('PASS secours sous protection : VSAV en attente, BAC partie du commi
  const pn=game.police.units.find(v=>v.call===m.id);
  for(let i=0;i<12000&&m.status!=='closed';i++){game.state.minute+=.25;game.tickEngines(.25);tickSecurity(m,game.police.units,game.state.minute,()=>({error:'none'}));}
  assert.equal(m.status,'closed');assert(m.policeHandled);
- for(let i=0;i<8000&&!pn.retired;i++){game.state.minute+=.25;game.tickEngines(.25);}assert(pn.retired,'Crew returns to the commissariat');
+ for(let i=0;i<8000&&!pn.parked;i++){game.state.minute+=.25;game.tickEngines(.25);}assert(pn.parked,'Crew returns to the commissariat');
  console.log('PASS mission police seule : fiche sans pompiers, PN du commissariat, maîtrise, clôture et retour');
 }
