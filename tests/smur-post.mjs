@@ -31,7 +31,7 @@ function play(id,choice){
  agresAction('smur:exam');assert.equal(p.medicalUnit,id);for(let i=0;i<4000&&smurStep(own,c,engines)!=='care';i++)game.advanceSimulation(.25);assert.equal(smurStep(own,c,engines),'care');
  agresAction('smur:care');for(let i=0;i<4000&&smurStep(own,c,engines)==='work';i++)game.advanceSimulation(.25);assert(p.medicalComplete);
  if(p.evacuated)return {own,c,p};
- assert.equal(smurStep(own,c,engines),'report');later+=10000;agresAction('smur:report');assert.match(c.radio.at(-1).transmission,/^Centre 15, ici SMUR/);assert.equal(smurStep(own,c,engines),'choice');
+ assert.equal(smurStep(own,c,engines),'report');later+=10000;open('action');assert.doesNotMatch(html('agresKit'),/smur:report/);open('radio');assert.match(html('agresKit'),/<span>Bilan médical</);agresAction('smur:report');open('radio');assert.doesNotMatch(html('agresKit'),/<span>Bilan médical</);assert.match(c.radio.at(-1).transmission,/^Centre 15, ici SMUR/);assert.equal(smurStep(own,c,engines),'choice');
  open('radio');assert.match(html('agresKit'),/CENTRE 15/);open('action');if(choice==='leave'){agresAction('alight');assert.equal(agresBody().aboard,null);}agresAction('smur:'+choice);
  return {own,c,p};
 }

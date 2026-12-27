@@ -977,3 +977,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Gilets jaunes de la police v284 — 27 décembre 2026
 
 - Vérification des personnages de la v283 en situation : accueil à l’hôpital et plongeurs avec victime remorquée conformes ; sur accident, le gilet jaune des policiers se mélangeait au gilet pare-balles, corrigé pour les quatre forces.
+
+## Bilans et demandes à la radio v285 — 27 décembre 2026
+
+- Demande : « je ne comprends pas pourquoi le bilan n'est pas à transmettre via la radio mais dans le menu action ».
+- Vérifié à l’image en chef d’agrès du VSAV 1, de la reconnaissance au bilan passé avec « Parler » ; tests `player-roles`, `smur-post`, `police-post`, `road-refill`, `agres-control`, `field-controls`.

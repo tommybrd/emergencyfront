@@ -39,13 +39,13 @@ export function smurReport(c,p){
  const others=c.patients.filter(q=>q!==p&&present(q)&&q.severe&&!q.medicalComplete).length;
  return `Bilan médical : victime ${(p.health??0)>=80?'stabilisée':'grave, soins poursuivis'}, transport médicalisable.${others?` ${others} autre${others>1?'s':''} victime${others>1?'s':''} grave${others>1?'s':''} à voir.`:''}`;
 }
-// Ordres de l'onglet Action.
-export function smurOrders(e,c,engines,busy=false){
+// Ordres de l'onglet Action ; say : message à passer sur la radio.
+export function smurOrders(e,c,engines){
  if(e?.status!=='scene'||!c)return [];
  const step=smurStep(e,c,engines),p=smurFocus(e,c,engines);
  if(step==='exam')return [{key:'exam',label:'Examiner la victime',primary:true}];
  if(step==='care')return [{key:'care',label:'Commencer les soins',primary:true}];
- if(step==='report')return [{key:'report',label:busy?'Ondes occupées · bilan':'Transmettre le bilan',primary:true,disabled:busy,title:busy?'Attendez que les ondes soient libres':'Rendre compte au Centre 15'}];
+ if(step==='report')return [{key:'report',label:'Bilan médical',primary:true,say:smurReport(c,p)}];
  if(step==='choice'){
   const carrier=smurCarrier(e,c,p,engines),none=!carrier,title=none?'Aucun VSAV disponible sur l’intervention':'';
   return [carries(e,p)?{key:'carry',label:`Transporter avec ${e.id}`,primary:true}:{key:'escort',label:'Escorter le VSAV',primary:!none,disabled:none,title},{key:'leave',label:'Laisser au VSAV',disabled:none,title:title||'Transport par les pompiers, sans médecin'}];

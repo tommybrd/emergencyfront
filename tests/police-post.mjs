@@ -23,6 +23,7 @@ const moved=v=>{const a=v.model.position.clone();run(80,()=>false);return a.dist
 const arrive=(own,c)=>{assert(run(200,()=>own.call===c.id),own.id+' envoyée');assert.equal(game.agresKitState().tab,'pager');agresKitAction('go');assert(run(12000,()=>own.status==='scene'),own.id+' sur les lieux');run(1,()=>false);};
 const add=c=>{Object.assign(c,{id:c.id,status:'waiting',progress:0,at:state.minute});state.calls.push(c);game.onCall(c);return c;};
 const step=(own,c,key,label)=>{later+=20000;open('action');assert.match(html('agresKit'),new RegExp(`data-agres="police:${key}"[^>]*>${label}`));later+=20000;agresAction('police:'+key);};
+const tell=(own,c,key,title)=>{later+=20000;open('action');assert.doesNotMatch(html('agresKit'),new RegExp('police:'+key),'pas dans Action');open('radio');assert.match(html('agresKit'),new RegExp(`data-kit-pick[^>]*><span>${title}</span></button></div>`),title+' sur la radio, sans croix');agresAction('police:'+key);};
 // Accident en ville : la patrouille du joueur part seule du commissariat au 17, dans l'ordre voulu par le joueur.
 {
  const own=start('Police 1');assert.equal(own.force,'PN');assert.equal(game.agresKitState().outfit,'police');assert(moved(own)>5,'la patrouille roule');
@@ -32,7 +33,7 @@ const step=(own,c,key,label)=>{later+=20000;open('action');assert.match(html('ag
  assert.equal(policeNext(c),'zone');step(own,c,'zone','Sécuriser la zone');game.renderRolePanel();assert.match(html('rolePanel'),/Zone sécurisée/);assert(run(4000,()=>policeNext(c)==='crowd'));
  step(own,c,'crowd','Écarter les curieux');assert(run(4000,()=>policeNext(c)==='breath'));assert(c.policeAccident.crowd);
  step(own,c,'breath','Dépister le conducteur');assert(run(4000,()=>policeNext(c)==='report'));assert(['positive','negative'].includes(c.policeAccident.breath));
- open('radio');assert.match(html('agresKit'),/CENTRE 17/);step(own,c,'report','Transmettre le compte rendu');assert.match(c.radio.at(-1).transmission,/^Centre 17, ici Police 1/);assert.match(c.radio.at(-1).message,/dépistage/);
+ open('radio');assert.match(html('agresKit'),/CENTRE 17/);tell(own,c,'report','Compte rendu');assert.match(c.radio.at(-1).transmission,/^Centre 17, ici Police 1/);assert.match(c.radio.at(-1).message,/dépistage/);
  step(own,c,'quit','Reprendre la patrouille');assert.equal(own.call,null);assert.equal(own.status,'patrol');
  run(120,()=>false);assert(own.controlWaiting?.includes('chef de bord à bord'),'la voiture attend le joueur');assert(own.model.visible!==false);assert(!police.units.some(v=>v.call===c.id),'aucune autre patrouille à sa place');
  agresAction('board');frames(600,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,own.id);assert(moved(own)>3,'la patrouille reprend');
@@ -41,7 +42,7 @@ const step=(own,c,key,label)=>{later+=20000;open('action');assert.match(html('ag
 {
  const own=start('Police 1'),c=add({...policeMissionCall(POLICE_MISSIONS.find(m=>m.id==='pol-rixe'),state.minute),id:702});arrive(own,c);
  run(40,()=>false);assert(securityPending(c),'zone non sécurisée sans ordre');step(own,c,'zone','Sécuriser la zone');assert(run(4000,()=>!securityPending(c)));assert.equal(c.security.securedBy,own.id);
- run(4,()=>false);assert(!c.security.opjRequested,'l’OPJ attend la demande');step(own,c,'opj','Demander un OPJ');run(2,()=>false);assert(c.security.opjRequested);assert(police.units.some(v=>v.opj&&v.call===c.id));
+ run(4,()=>false);assert(!c.security.opjRequested,'l’OPJ attend la demande');tell(own,c,'opj','Demande d’un OPJ');assert.match(c.radio.at(-1).message,/OPJ/);run(2,()=>false);assert(c.security.opjRequested);assert(police.units.some(v=>v.opj&&v.call===c.id));
 }
 {
  const own=start('Police 1'),c=add({...policeMissionCall(POLICE_MISSIONS.find(m=>m.id==='pol-agressif'),state.minute),id:703});arrive(own,c);assert(run(400,()=>!securityPending(c)),'sans ordre, l’équipage sécurise seul');assert(c.policePost.done.zone);
@@ -49,7 +50,7 @@ const step=(own,c,key,label)=>{later+=20000;open('action');assert.match(html('ag
 // Situation dégradée : la police nationale demande la BAC.
 {
  const own=start('Police 1'),c=add({...policeMissionCall(POLICE_MISSIONS.find(m=>m.id==='pol-rixe'),state.minute),id:704});arrive(own,c);c.security.force='BAC';open('action');assert.match(html('agresKit'),/data-agres="police:zone" disabled/);
- step(own,c,'bac','Demander la BAC');assert(police.units.some(v=>v.force==='BAC'&&v.call===c.id));open('action');assert.doesNotMatch(html('agresKit'),/police:bac/);
+ tell(own,c,'bac','Demande de la BAC');assert(police.units.some(v=>v.force==='BAC'&&v.call===c.id));open('radio');assert.doesNotMatch(html('agresKit'),/Demande de la BAC/);
 }
 // BAC et gendarmerie : « Prochain départ » amène une mission de leur force et de leur zone.
 for(const [id,outfit,check]of[['BAC 1','bac',c=>c.security],['GN 1','gendarme',c=>c.type==='AVP'&&policeArea(c)==='rural']]){

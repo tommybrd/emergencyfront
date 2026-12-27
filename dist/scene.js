@@ -52,7 +52,7 @@ import {shiftBriefHtml} from './shift-briefing.js';
 import {ownEngine,handles,engageRefusal,roleRefusal,playerRuns,playerAtCall,hasRole,roleLabel,rolePicker,loadRole,saveRole,chooseRole,ANY_ENGINE,ANY_SMUR,agresChoices,playerLeads,manyPosts,markPost,nextPosts,pickedPosts,wirePosts} from './player-role.js';
 import {dressedResponder} from './outfits.js';
 import {serviceOf,serviceWords,serviceOfId,forceOfId} from './services.js';
-import {tickPolicePost,policeOrder,policeReport} from './police-post.js';
+import {tickPolicePost,policeOrder,policeReport,BAC_CALL,OPJ_CALL} from './police-post.js';
 import {SMUR_WAIT,smurFocus,smurHold,smurReport} from './smur-post.js';
 import {agresPanel,agresKit,radioQueue,sceneOrders,refillOrder,agresOutfit,agresPose,agresPhase,agresLabel,cabDoor,engineStopped,BOARD_RANGE,routineRadio} from './agres-view.js';
 import {createRoleAI,PLAYER_SCENE_SECONDS} from './role-ai.js';
@@ -310,7 +310,7 @@ export function requestReinforcement(kind,c){
 }
 // Chef d'agrès : tout message radio de son engin attend qu'il le transmette depuis la tablette.
 function playerRadio(c,sender,text,urgent=false){state.statusSending=true;try{return radio(c,state.minute,sender,text,log,urgent);}finally{state.statusSending=false;}}
-// Chef d'agrès référent : le premier bilan est le sien, transmis depuis l'onglet Action.
+// Chef d'agrès référent : le premier bilan est le sien, transmis depuis sa radio.
 radioGate.playerBilan=c=>state.role==='agres'&&!!state.playerEngine&&engines.some(e=>e.id===state.playerEngine&&e.call===c.id)&&playerLeads(state,c,engines);
 radioGate.hold=(c,sender,message,urgent)=>{if(c.hydrantRound)return true;if(state.role!=='agres'||state.statusSending||!state.playerEngine||!(sender===state.playerEngine||sender==='Chef d’agrès'&&playerLeads(state,c,engines)))return false;const own=myEngine();if(!own)return false;if(routineRadio(message)){log(`${own.id} — ${message}`);return true;}(own.pendingRadio??=[]).push({callId:c.id,message,urgent});if(own.pendingRadio.length>6)own.pendingRadio.shift();return true;};
 // Chef d'agrès d'un VSAV : brancard, chargement et départ vers le CH attendent sa décision.
@@ -887,10 +887,10 @@ function agresAction(action){
 // Décisions du chef de bord : gestes sur les lieux, concours, compte rendu au 17, retour en patrouille.
 function policeAction(e,c,key){
  if(serviceOf(e)!=='police'||!c||e.status!=='scene')return;
- if(key==='bac'){const result=police.request(state,c,'BAC');if(result.error)log(result.error,true);else{playerRadio(c,e.id,'Demande de la BAC en renfort.');log(result.message);}return;}
+ if(key==='bac'){const result=police.request(state,c,'BAC');if(result.error)log(result.error,true);else{playerRadio(c,e.id,BAC_CALL);log(result.message);}return;}
  if(key==='quit'){police.leave(e,c);log(`${e.id} — reprise de la patrouille.`);return;}
  if(key==='report'&&airBusy()){log('Ondes occupées : attendez la fin du message en cours.');return;}
- if(policeOrder(e,c,key,state.minute)&&key==='report')playerRadio(c,e.id,policeReport(c));
+ if(policeOrder(e,c,key,state.minute)&&['report','opj'].includes(key))playerRadio(c,e.id,key==='opj'?OPJ_CALL:policeReport(c));
 }
 // Décisions du médecin SMUR : examen, soins, bilan au Centre 15, puis transport avec ou sans lui.
 function smurAction(e,c,key){
@@ -932,17 +932,19 @@ const kitOutfit=e=>kit.outfit||agresOutfit(e),kitVest=e=>kit.vest??(kitOutfit(e)
 export const agresKitState=()=>{const e=myEngine();return {tab:kit.tab,outfit:kitOutfit(e),vest:kitVest(e),worn:agresAvatar?.userData.look??null,pages:kit.pages};};
 const agresPerson=e=>({aboard:agresAboard(e),distance:e&&agresAvatar?agresDoorDistance(e):null,walking:agresWalkMode,boarding:agresBoarding,engineWaiting:!!e&&agresHolds(e)&&(e.status==='departing'||!!e.controlWaiting?.includes('à bord')),callWaiting:agresAboard(e)&&e.status==='scene',parking:!!agresDrive,canPark:agresAboard(e)&&parkPhase(e,state.calls.find(c=>c.id===e.call)),parkError:agresAboard(e)?parkError(e,state.calls.find(c=>c.id===e.call)):null});
 const vsavOrders=e=>e?.kind==='VSAV'&&e.patientAssigned&&e.patientTransportRequired!==false&&!e.patientWalking?VSAV_GATES.map(([,key,title,button])=>({key,title,button,done:!!e.vsavSteps?.[key],await:e.vsavAwait===key})):null;
+// Tout ce que le personnage a à dire : statut, bilans et demandes, messages de son équipage.
+function kitQueue(){const e=myEngine(),c=state.calls.find(c=>c.id===e?.call&&c.status!=='closed'&&!c.hydrantRound);return radioQueue({status:e?.pendingStatus,radio:e?.pendingRadio,reports:c?sceneOrders(e,c,engines).reports:[]});}
 function renderAgresKit(){
  const panel=$('agresKit');panel.hidden=state.role!=='agres';if(panel.hidden)return;
  tickAlert(myEngine());tickPager(myEngine());
- const e=myEngine(),c=state.calls.find(c=>c.id===e?.call&&c.status!=='closed'&&!c.hydrantRound);setMarkup(panel,agresKit({alert:kit.alert,pick:kit.pick,air:kit.air,busy:airBusy(),orders:c?sceneOrders(e,c,engines,vsavOrders(e),airBusy()):refillOrder(e),tab:kit.tab,engine:e,person:agresPerson(e),outfit:kitOutfit(e),vest:kitVest(e),pages:kit.pages,status:e?.pendingStatus,radio:e?.pendingRadio,reinforce:!!c&&c.siteCompletedAt==null,clock:time}));
+ const e=myEngine(),c=state.calls.find(c=>c.id===e?.call&&c.status!=='closed'&&!c.hydrantRound);setMarkup(panel,agresKit({alert:kit.alert,pick:kit.pick,air:kit.air,busy:airBusy(),orders:c?sceneOrders(e,c,engines,vsavOrders(e)):refillOrder(e),tab:kit.tab,engine:e,person:agresPerson(e),outfit:kitOutfit(e),vest:kitVest(e),pages:kit.pages,status:e?.pendingStatus,radio:e?.pendingRadio,reinforce:!!c&&c.siteCompletedAt==null,clock:time}));
 }
 // Au départ : la tenue de l'engin revient d'office et le bip affiche le message.
 function agresPaged(e,c){kit.outfit=null;kit.vest=null;kit.pages.unshift({at:state.minute,engine:e.id,detail:displayName(c)+(c.address?', '+c.address:'')});kit.pages.length=Math.min(kit.pages.length,5);}
 // Message que le joueur ne veut pas passer : retiré de l'écran, rien n'est transmis.
 function agresDrop(index){
- const e=myEngine(),message=radioQueue({status:e?.pendingStatus,radio:e?.pendingRadio})[index];
- if(!message)return;
+ const e=myEngine(),message=kitQueue()[index];
+ if(!message||message.kept)return;
  if(message.key==='status')e.pendingStatus=null;else e.pendingRadio.splice(Number(message.key.slice(6)),1);
  if(index<kit.pick)kit.pick--;
 }
@@ -951,7 +953,7 @@ let airUntil=0;
 function airBusy(){return radioVoice.speaking()||Date.now()<airUntil;}
 // Émission : le message choisi part tout de suite (l'envoi joue déjà le bip radio), l'écran montre la voix puis l'accusé de réception du CODIS.
 function agresTalk(){
- const e=myEngine(),queue=radioQueue({status:e?.pendingStatus,radio:e?.pendingRadio}),message=queue[Math.min(kit.pick,queue.length-1)];
+ const queue=kitQueue(),message=queue[Math.min(kit.pick,queue.length-1)];
  if(kit.air||!message||airBusy())return;
  const show=air=>{kit.air=air;renderAgresKit();};
  kit.pick=0;kit.air={phase:'tx',text:message.text};agresAction(message.key);

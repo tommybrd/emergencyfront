@@ -1014,3 +1014,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Police nationale, BAC, police municipale et gendarmerie : le gilet haute visibilité se porte par-dessus le gilet pare-balles sans s’y mélanger, avec le nom du service devant et dans le dos.
 - Les cheveux ne traversent plus la casquette.
+
+## Bilans et demandes à la radio v285 — 27 décembre 2026
+
+- Le bilan ne se transmet plus depuis l’onglet Action : il attend sur l’écran de la radio, après le statut, et part avec « Parler ».
+- Même règle pour le bilan médical du SMUR au Centre 15, le compte rendu au 17, la demande d’un OPJ et celle de la BAC. L’onglet Action ne garde que les gestes.
+- Ces messages n’ont pas de croix : ils restent à passer. Une demande de BAC facultative ne compte pas dans la pastille.
+- Bilans accordés : « 1 victime, aucune grave ».

@@ -53,8 +53,8 @@ import {crewLeader} from '../dist/crew-identity.js';
  e.status='scene';assert.equal(agresPhase(e,c),'scene');const halfway=agresPose(e,c,5).point;assert.equal(halfway[1],27,'Walks toward the fire during reconnaissance');
  c.reconProgress=0;assert.match(sceneOrders(e,c,[e]).html,/Partir en reconnaissance/);
  c.reconProgress=.4;assert.match(agresPanel({agresChoice:'FPT 1'},e,c,[e]),/40 %/,'Crew already started without me');
- c.reconLaunched=true;c.reconComplete=true;assert.match(sceneOrders(e,c,[e]).html,/Transmettre le bilan/);
- c.bilanSent=true;assert(!sceneOrders(e,c,[e]).html.includes('Transmettre'));
+ c.reconLaunched=true;c.reconComplete=true;{const o=sceneOrders(e,c,[e]);assert.equal(o.reports[0].key,'bilan');assert.doesNotMatch(o.html,/bilan/i);}
+ c.bilanSent=true;assert.equal(sceneOrders(e,c,[e]).reports.length,0);
 }
 console.log('PASS postes de jeu : périmètres, refus, mémoire du choix, délais de la salle, étapes du chef d’agrès');
 
@@ -77,7 +77,7 @@ s.minute=10*60;chooseRole(s,'agres',ANY_ENGINE);
  run(()=>mine.status==='scene',12000);assert.equal(mine.status,'scene');run(()=>false,8);assert.equal(c.reconProgress||0,0,'Reconnaissance waits for the player');assert(c.reconHeld);
  game.agresAction('recon');assert(c.reconLaunched);run(()=>c.reconComplete,800);assert(c.reconComplete);
  run(()=>false,40);assert(!(mine.pendingRadio||[]).some(m=>/Moyens|Renfort/.test(m.message)),'Pas de bilan automatique en double : le chef d’agrès référent le transmet');assert(!c.bilanSent);
- game.agresAction('bilan');assert(c.bilanSent);const bilans=()=>c.radio.filter(r=>/Moyens|Renfort/.test(r.message||'')).length;assert.equal(bilans(),1,'Un seul bilan');run(()=>false,40);assert.equal(bilans()+(mine.pendingRadio||[]).filter(m=>/Moyens|Renfort/.test(m.message)).length,1,'Pas de point des moyens répété après le bilan');assert(c.radio.some(r=>/Moyens|Renfort|bilan/i.test(r.message||r.text||'')));
+ game.agresKitAction('tab','radio');{const lines=document.getElementById('agresKit').innerHTML,at=lines.match(/data-kit-pick="(\d+)"[^>]*><span>Bilan</);assert(at,'bilan en attente sur la radio');game.agresKitAction('pick',Number(at[1]));for(let i=0;i<400&&!c.bilanSent;i++){game.agresKitAction('talk');if(!c.bilanSent)await new Promise(r=>setTimeout(r,50));}}assert(c.bilanSent,'« Parler » transmet le bilan');const bilans=()=>c.radio.filter(r=>/Moyens|Renfort/.test(r.message||'')).length;assert.equal(bilans(),1,'Un seul bilan');run(()=>false,40);assert.equal(bilans()+(mine.pendingRadio||[]).filter(m=>/Moyens|Renfort/.test(m.message)).length,1,'Pas de point des moyens répété après le bilan');assert(c.radio.some(r=>/Moyens|Renfort|bilan/i.test(r.message||r.text||'')));
  const gates=[];run(()=>{if(mine.vsavAwait){gates.push(mine.vsavAwait);game.agresAction('vsav:'+mine.vsavAwait);}return c.status==='closed';},16000);assert.equal(c.status,'closed','Crew handles the patient and closes');
  if(mine.kind==='VSAV'&&c.patients?.some(p=>p.transportRequired!==false))assert.deepEqual(gates,['stretcher','load','depart'],'VSAV du chef d’agrès : brancard, chargement et départ décidés par le joueur');
  run(()=>mine.status==='returning'||mine.status==='ready',16000);if(mine.status==='returning'){assert.equal(s.playerEngine,mine.id,'Le chef d’agrès rentre avec son engin');}

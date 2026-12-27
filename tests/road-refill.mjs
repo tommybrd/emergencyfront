@@ -38,6 +38,6 @@ assert(!ccf.refillRun&&!ccf.hydrant&&ccf.supplyProgress===0);assert.equal(ccf.ca
  const radio=[{message:'Secours suffisants.'}];
  assert.match(agresHandset({radio,busy:true}),/data-kit-talk disabled/);assert.match(agresHandset({radio,busy:true}),/Ondes occupées/);assert.doesNotMatch(agresHandset({radio}),/data-kit-talk disabled/);
  const e={id:'FPT 1',status:'scene',hoses:[],nozzles:{lance:0}},c={id:1,reconComplete:true,type:'OD'};
- assert.match(sceneOrders(e,c,[],null,true).html,/data-agres="bilan" disabled/);
+ const orders=sceneOrders(e,c,[]);assert.doesNotMatch(orders.html,/bilan/,'le bilan se passe à la radio');assert.equal(orders.reports[0].key,'bilan');assert.match(agresHandset({reports:orders.reports}),/<span>Bilan<\/span><\/button><\/div>/,'pas de croix : il reste à transmettre');assert.match(agresHandset({reports:orders.reports,busy:true}),/data-kit-talk disabled/);
 }
 console.log('PASS plein au poteau sur le retour, engin disponible, ondes occupées');
