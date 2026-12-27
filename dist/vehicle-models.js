@@ -87,7 +87,7 @@ export function importedPolice(parent){
  const id='police-5008-alkis',source=ready.get(id),g=new T.Group(),[,,length]=source.data.size,front=length/2;g.name='Peugeot 5008 · Police nationale';parent.add(g);
  part(g,source,'corps','Carrosserie 5008');part(g,source,'marquage','Livrée Police nationale',{material:skin(source)});windows(g,source);
  const wheels=rollers(g,source),headlights=headlamps(g,source),blue=led('#0a3cff'),roof=lampsOf(g,source,'feuAvant','Feu bleu',blue),grille=lampsOf(g,source,'calandre','Feu de calandre',blue),rearAmber=lampsOf(g,source,'orange','Balisage orange',led('#ff6a00')),beacons=[...roof,...grille],bar=[part(g,source,'socleAvant','Rampe de toit'),cap(g,source,'capotAvant')];
- for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=[.42,.3,-.1];}roof.forEach(l=>l.userData.halo=[.5,.38,l.position.z>-.35?.16:-.12]);for(const l of grille)l.userData.halo=[.4,.32,.1];
+ for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=[.42,.3,-.1];}roof.forEach(l=>{l.userData.halo=[.5,.38,l.position.z>-.35?.16:-.12];l.userData.sousCapot=true;});for(const l of grille)l.userData.halo=[.4,.32,.1];
  for(const name of Object.keys(source.data.parts).filter(k=>/^(cligno|signature)/.test(k)))part(g,source,name,name.startsWith('signature')?'Signature lumineuse':'Clignotant').userData.indicator=true;
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.3,-.35);const ring=new T.Mesh(new T.RingGeometry(3,3.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
  g.userData={kind:'VLCG',bodyStyle:'peugeot-5008',modelOrigin:'alkis-urgencesmods',length,wheels,rollingWheels:true,headlights,beacons,frontBlue:beacons,rearBlue:[],blueParts:[...beacons,...bar],nativeBlue:{Front:{lamps:beacons,parts:[...beacons,...bar]},Rear:{lamps:[],parts:[]}},blueMounts:{Front:{y:1.68,z:-.35},Rear:{y:1.68,z:-1.5}},
@@ -103,7 +103,7 @@ export function importedVehicle(parent,id){
  const wheels=rollers(g,source),headlights=headlamps(g,source);
  // Feux bleus : le montage d'origine du modèle, remplaçable par les choix de « Composer les CIS ».
  const frontBlue=lampsOf(g,source,'feuAvant','Feu bleu',spec.lamp),rearBlue=lampsOf(g,source,'feuArriere','Feu bleu',spec.lamp),rearAmber=lampsOf(g,source,'orange','Balisage orange',spec.amberLamp),base=(name,label,zone)=>[part(g,source,name,label),cap(g,source,spec.covers[zone])],bases={Front:base('socleAvant','Embases des gyrophares','Front'),Rear:base('socleArriere','Rampe arrière','Rear')};
- for(const l of [...frontBlue,...rearBlue])l.userData.halo=l.position.z>-1?[.62,.42,.14]:[.9,.42,-.14];for(const name of Object.keys(data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
+ for(const l of [...frontBlue,...rearBlue])l.userData.halo=l.position.z>-1?[.62,.42,.14]:[.9,.42,-.14];for(const l of frontBlue)l.userData.sousCapot=true;for(const name of Object.keys(data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
  for(const lamp of rearAmber)lamp.userData.amberPart=true;
  spec.interior(g);const {interior,cot}=g.userData;
  const rearDoors=[1,-1].map(side=>{
@@ -136,7 +136,7 @@ export function importedEngine(parent,id){
  part(g,source,'corps',spec.body);part(g,source,'marquage','Livrée',{material:skin(source),marking:spec.painted});windows(g,source);
  const wheels=rollers(g,source),headlights=headlamps(g,source),pick=(test,label,build)=>names.filter(k=>test.test(k)).flatMap(k=>{const o=middle(source,k),lamp=at(part(g,source,k,label,{origin:o,material:build(),tinted:true}),o);lamp.userData.part=k;return lamp;});
  const frontBlue=pick(spec.front,'Feu bleu',blue),rearBlue=pick(spec.rear,'Feu bleu',blue),rearAmber=spec.orange?pick(spec.orange,'Balisage orange',led('#ff6a00')):[];
- for(const l of frontBlue)if(l.userData.part.startsWith('calandre'))l.name='Feu de calandre';for(const l of [...frontBlue,...rearBlue])l.userData.halo=spec.halo(l);
+ for(const l of frontBlue)if(l.userData.part.startsWith('calandre'))l.name='Feu de calandre';for(const l of [...frontBlue,...rearBlue]){l.userData.halo=spec.halo(l);l.userData.sousCapot=l.name!=='Feu de calandre';}
  for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=spec.amberHalo(l);}
  const caps={Front:spec.caps.Front.map(k=>cap(g,source,k)),Rear:spec.caps.Rear.map(k=>cap(g,source,k))};if(spec.base)caps.Front.push(part(g,source,spec.base,'Rampe de toit'));
  if(spec.amberCap){const m=part(g,source,spec.amberCap,'Capot orange de rampe',{material:amberTint()});m.castShadow=false;m.userData.amberPart=true;}

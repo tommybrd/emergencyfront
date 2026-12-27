@@ -940,3 +940,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Demande : gyrophares trop bleus ; variante 3 choisie sur planche.
 - Vérifié à l'image sur douze véhicules, de jour et de nuit, et par test (`tests/vehicle-models.mjs`).
+
+## Gyrophares avant alignés sur l’arrière v278 — 27 décembre 2026
+
+- Demande : le rendu arrière est mieux, l’avant n’est pas identique.
+- Vérifié à l’image, avant et arrière, de jour et de nuit, et par test (`tests/imported-engines.mjs`).

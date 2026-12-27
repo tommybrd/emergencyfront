@@ -25,15 +25,18 @@ function blueGlow(){const s=lampGlow('#ffffff',.7,0);s.material.map=blueHalo();r
 // Une LED allumée garde sa teinte : sans ce réglage, le rendu cinéma la tire vers le blanc.
 // Module étroit : halo à sa taille, posé devant la face qui éclaire (`userData.halo` : largeur, hauteur, avancée).
 const fitHalo=(glow,lamp)=>{const h=lamp.userData.halo;if(!h)return;glow.position.copy(lamp.position);glow.position.z+=h[2];glow.scale.set(h[0],h[1],1);};
+// LED entièrement couverte par un capot translucide (`userData.sousCapot`) : allumée, elle passe devant la teinte
+// et garde le même éclat qu'une LED dont la face est dégagée ; éteinte, elle reste sous le bleu.
+const pierce=(lamp,on)=>{if(lamp.userData.sousCapot)lamp.renderOrder=on?1:-1;};
 const vivid=lamp=>{lamp.material.toneMapped=false;lamp.material.needsUpdate=true;};
 export function installBlueLedEffects(model){
  if(model.userData.blueLedEffects)return;
  const group=new T.Group();group.name='Halos LED bleus';model.add(group);
- const lamps=[...(model.userData.beacons||[]),...(model.userData.grilleLights||[])].filter(l=>l.geometry?.type!=='CylinderGeometry').map((lamp,i)=>{vivid(lamp);lamp.material.emissive.set(lamp.userData.halo?BLUE_CORE:BLUE_BARE);const glow=blueGlow();lamp.userData.halo||=bareHalo(lamp);fitHalo(glow,lamp);group.add(glow);return{lamp,glow,side:lamp.position.x<0?0:1,index:i};});
+ const lamps=[...(model.userData.beacons||[]),...(model.userData.grilleLights||[])].filter(l=>l.geometry?.type!=='CylinderGeometry').map((lamp,i)=>{vivid(lamp);lamp.material.emissive.set(lamp.userData.halo?BLUE_CORE:BLUE_BARE);const glow=blueGlow();if(lamp.userData.sousCapot){lamp.material.transparent=true;glow.renderOrder=2;pierce(lamp,false);}lamp.userData.halo||=bareHalo(lamp);fitHalo(glow,lamp);group.add(glow);return{lamp,glow,side:lamp.position.x<0?0:1,index:i};});
  for(const rear of[false,true]){const row=lamps.filter(l=>(l.lamp.position.z<0)===rear).sort((a,b)=>a.lamp.position.x-b.lamp.position.x);const wide=row.length>=6&&row.at(-1).lamp.position.x-row[0].lamp.position.x>=1.15;row.forEach((l,i)=>{l.rank=i;l.count=row.length;l.wide=wide;l.offset=rear?370:0;});}
  model.userData.blueLedEffects={group,lamps,offset:(blueRigSerial++*733)%7680};
 }
-export function updateBlueLedEffects(model,enabled,now,night=false){const rig=model.userData.blueLedEffects;if(!rig)return;for(const {lamp,glow,side,index,rank,count,wide,offset}of rig.lamps){const time=now+rig.offset+offset,p=((time+index%2*25)%920+920)%920,on=enabled&&(wide?blueRampLit(rank,count,time):side===0?(p<85||p>=155&&p<240):(p>=460&&p<545||p>=615&&p<700));lamp.material.emissiveIntensity=on?3:.03;glow.visible=!!on;glow.material.opacity=on?(night?.95:.85):0;}}
+export function updateBlueLedEffects(model,enabled,now,night=false){const rig=model.userData.blueLedEffects;if(!rig)return;for(const {lamp,glow,side,index,rank,count,wide,offset}of rig.lamps){const time=now+rig.offset+offset,p=((time+index%2*25)%920+920)%920,on=enabled&&(wide?blueRampLit(rank,count,time):side===0?(p<85||p>=155&&p<240):(p>=460&&p<545||p>=615&&p<700));lamp.material.emissiveIntensity=on?3:.03;pierce(lamp,on);glow.visible=!!on;glow.material.opacity=on?(night?.95:.85):0;}}
 // Feux de pénétration dessinés : même cœur clair et même halo que les rampes, en alternance gauche-droite.
 export function updatePenetrationLights(model,enabled,pulse){model.userData.penetrationLights?.forEach((lamp,i)=>{
  if(!lamp.userData.glow){vivid(lamp);lamp.material.emissive.set(BLUE_BARE);const glow=lamp.userData.glow=blueGlow();lamp.userData.halo||=[.42,.3,.05];fitHalo(glow,lamp);glow.material.opacity=.85;(lamp.parent||model).add(glow);}

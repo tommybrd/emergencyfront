@@ -972,3 +972,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Rendu choisi par le demandeur parmi trois variantes : LED claire au centre, halo bleu autour (`dist/rotary-beacons.js`). Il vaut pour les rampes, les feux de calandre et les gyrophares ronds.
 - Rampe du VSAV : halo recentré sur les LED, il flottait au-dessus.
 - Feux de pénétration des engins dessinés : même halo.
+
+## Gyrophares avant alignés sur l’arrière v278 — 27 décembre 2026
+
+- Quand le capot bleu couvre entièrement les LED (avant du VSAV, Kangoo, 5008, VSR, CCFM, EPA), la LED allumée passe devant la teinte et garde l’éclat de la rampe arrière. Éteinte, elle reste sous le bleu.

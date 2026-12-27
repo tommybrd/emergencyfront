@@ -51,4 +51,8 @@ for(const target of [[0,14,16],[18,9,4],[-12,20,-10]]){
 assert(!aerialReachable(e,[0,3,3]));e.zoneLighting=true;updateSceneLighting(e,1);assert(e.zoneLightRig.mount.visible);
 Object.assign(e.aerial,{mode:null,phase:'idle',extension:0,stabilizers:0,target:null});e.status='ready';visuals.update(state,2);assert(lamp.position.distanceTo(home)<1e-6&&rig.sections.filter(s=>s.visible).length===3);
 model.userData.routineLadder=1;visuals.update(state,3);assert(rig.stabilizers.every(s=>s.leg.visible)&&at(rig.basket).y>8);assert(AERIAL.reach===30);
+// Une LED entièrement sous capot bleu ressort quand elle s'allume et repasse sous la teinte une fois éteinte.
+{const {installBlueLedEffects,updateBlueLedEffects}=await import('../dist/rotary-beacons.js'),{vehicle:build}=await import('../dist/models.js'),{loadVehicleModels:load}=await import('../dist/vehicle-models.js');await load([{kind:'VSAV'},{kind:'VLCG'}]);
+for(const kind of ['VSAV','VLCG']){const m=build(new T.Group(),kind,undefined,{id:kind+' test',kind});installBlueLedEffects(m);const front=m.userData.frontBlue;assert(front.length&&front.every(l=>l.userData.sousCapot&&l.renderOrder===-1),kind);
+ const seen=new Set();for(let t=0;t<7680;t+=20){updateBlueLedEffects(m,true,t);for(const l of front){assert.equal(l.renderOrder,l.material.emissiveIntensity>1?1:-1);if(l.renderOrder===1)seen.add(l);}}assert.equal(seen.size,front.length);updateBlueLedEffects(m,false,0);assert(front.every(l=>l.renderOrder===-1));}}
 console.log('PASS Kangoo VLCG, VSR et CCFM Midlum, EPA Renault D : feux, livrée, secours dessiné, choix, échelle, stabilisateurs et panneau');
