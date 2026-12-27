@@ -28,14 +28,14 @@ step();assert.equal(cg.status,'ready');
 until(()=>cg.status==='departing','routine starts at 22:00');assert.equal(cg.commuteDestination,'home');assert(canEngage(cg));assert(!cg.beacons);
 until(()=>cg.atResidence&&cg.status==='ready','arrive at home');
 assert.deepEqual([cg.model.position.x,cg.model.position.z],PLAYER_HOME.parking);assert.deepEqual(cg.home,station);assert.equal(cg.model.rotation.y,Math.PI);
-assert.equal(cg.crew,0);assert.equal(player.engine,null);assert(player.present&&player.atResidence);assert.equal(state.freeStaff,11);
+assert.equal(cg.crew,0);assert.equal(player.engine,null);assert(player.present&&player.atResidence);assert.equal(state.freeStaff,12);
 assert.equal(state.roster.filter(p=>personAtCis(p,engines)).length,12);assert.match(statusText(cg),/domicile/);assert.match(destinationText(cg),/Domicile/);
 for(let i=0;i<16;i++)step();frame();assert(homeLife.sleeper.visible);assert(!homeLife.roof.visible);assert(!cg.officer.visible);
 assert(!cg.beacons&&!cg.siren&&!cg.amber);assert(cg.model.userData.headlights.every(l=>l.material.emissiveIntensity===0));
 const stationOfficers=[];cg.model.parent.traverse(o=>{if(o.userData.role==='captain'&&o!==cg.officer)stationOfficers.push(o);});assert(stationOfficers.every(o=>!o.visible));
 
 const c={id:901,type:'INC',name:'Feu de véhicule',requires:'FPT',at:state.minute,status:'waiting',progress:0};state.calls.push(c);onCall(c);c.target=[140,-30];c.accessTarget=c.target;selectIncident(c.id);
-assert.equal(engageUnits(['VLCG']),null);assert(cg.wasAtHome&&!cg.wasAtStation);assert.equal(cg.crew,1);assert.equal(state.freeStaff,11);assert.equal(player.engine,'VLCG');
+assert.equal(engageUnits(['VLCG']),null);assert(cg.wasAtHome&&!cg.wasAtStation);assert.equal(cg.crew,1);assert.equal(state.freeStaff,12);assert.equal(player.engine,'VLCG');
 assert(cg.departAt>state.minute+2);assert(!cg.path&&!cg.beacons);assert.deepEqual(cg.boarding[0].locker,PLAYER_HOME.door);assert.match(statusText(cg),/Réveil/);
 frame();assert(homeLife.sleeper.visible);
 returnEngine(cg);assert.equal(cg.status,'ready');assert(cg.atResidence);assert.equal(player.engine,null);frame();assert(homeLife.sleeper.visible);
@@ -49,8 +49,8 @@ assert.equal(applyPlayerProfile({...state.playerProfile,vehicle:'car'},false).pe
 
 // Morning preparation can be interrupted by dispatch, with one dedicated officer.
 state.minute=1440+7*60;step();assert.equal(cg.commuteDestination,'cis');assert(canEngage(cg));assert.equal(cg.crew,1);assert.equal(destinationText(cg),'CIS Centre');
-selectIncident(c.id);assert.equal(engageUnits(['VLCG']),null);assert.equal(cg.commuteDestination,null);assert.equal(cg.crewIds.length,1);assert(cg.wasAtHome);assert.equal(state.freeStaff,11);
+selectIncident(c.id);assert.equal(engageUnits(['VLCG']),null);assert.equal(cg.commuteDestination,null);assert.equal(cg.crewIds.length,1);assert(cg.wasAtHome);assert.equal(state.freeStaff,12);
 returnEngine(cg);assert(cg.atResidence);until(()=>!cg.atResidence&&cg.status==='ready','morning return to CIS');
 assert.deepEqual([cg.model.position.x,cg.model.position.z],cg.home);assert.equal(cg.model.userData.playerVehicle,'van');assert.equal(player.engine,null);assert(!player.atResidence);assert.equal(state.roster.filter(p=>personAtCis(p,engines)).length,13);
-assert.equal(engines.filter(e=>!e.external).length,14);assert.equal(state.roster.filter(p=>p.role==='captain').length,1);assert.equal(state.freeStaff,11);
+assert.equal(engines.filter(e=>!e.external).length,13);assert.equal(state.roster.filter(p=>p.role==='captain').length,1);assert.equal(state.freeStaff,12);
 console.log('PASS chief home: evening commute, sleeping cutaway, parked dark vehicle, on-call status, waking/boarding, cancellation, direct dispatch, night return and morning routine interruption', {maxWait});

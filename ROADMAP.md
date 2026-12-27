@@ -987,3 +987,12 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Piste barrée v280 — 27 décembre 2026
 
 - Sur une piste forestière, un engin arrêté derrière un véhicule en stationnement attendait sans fin son tour de passage. Il fait maintenant un retour de sécurité, puis s’arrête au plus près. L’attente derrière un véhicule qui circule ne change pas (`dist/traffic-control.js`, `dist/scene.js`).
+
+## FPTL, ambulance du SMUR et parc du CIS Centre v281 — 27 décembre 2026
+
+- Le FPTL des deux casernes prend le Renault D12 d’Alkis : deux dévidoirs arrière, rampe, gyrophare arrière et feux de calandre du modèle. Le fourgon dessiné reste au choix.
+- SMUR 2 prend l’ambulance de réanimation de timlct, avec sa cellule aménagée visible portes ouvertes.
+- CIS Centre : deux CCFM. Le CCFS quitte le parc mais reste au choix dans « Composer les CIS ». Le VLI est supprimé ; l’infirmier de garde devient un équipier.
+- Une victime grave appelle maintenant un renfort SMUR. Les gardes et compositions enregistrées sont converties.
+- VPL : plus de remorque ni de bateau. Deux plongeurs rejoignent la victime à la nage et la remorquent jusqu’à la berge.
+- La patrouille de police du joueur s’arrête au plus près quand un engin garé lui barre les derniers mètres.

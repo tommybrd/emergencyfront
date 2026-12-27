@@ -81,6 +81,11 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
  const pending=c=>['AVP','INC'].includes(c.type)&&c.status!=='closed'&&c.siteCompletedAt==null&&c.scene!=='forest'&&!c.forestFire&&!c.policeReleased;
  // Appels confiés à la patrouille du joueur : ceux de sa zone et de sa force.
  const suits=(v,c)=>c.status!=='closed'&&c.siteCompletedAt==null&&!c.policeReleased&&areaForces(c).includes(v.force)&&(c.forAgres===v.id||c.forAgres==null&&(c.security?!c.security.secured&&FORCE_RANK[v.force]>=FORCE_RANK[c.security.force]:v.force!=='BAC'&&pending(c)));
+ // Un engin garé barre les derniers mètres : la patrouille s'arrête là et finit à pied, sans repartir faire le tour de la ville.
+ function stopsShort(v,c){
+  const p=v.model.position;if(!c||v.status!=='enroute'||v.stall<6||Math.hypot(p.x-c.target[0],p.z-c.target[1])>22)return false;
+  v.parking={...v.parking,target:[p.x,p.z],yaw:v.model.rotation.y};return true;
+ }
  function engage(s,v,c){
   v.call=c.id;v.lastCall=c.id;v.status='enroute';v.stall=0;v.alertAt=s.minute;v.sceneSince=undefined;if(c.forAgres===v.id)c.forAgres=null;release(v);
   const parking=reserveParking(v,c,actors());route(v,parking.target,parking);setStatus(c,v,'En route');onPlayerCall(v,c);
@@ -118,7 +123,7 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
    }
    if(!manual&&v.parked){v.parked=false;v.path=null;}
    if(v.model.visible!==false&&!v.path&&v.status==='patrol'){const beatRoads=beat(v),r=beatRoads[(++v.patrolIndex)%beatRoads.length];route(v,r.b);}
-   if(v.model.visible!==false&&v.path){const before=v.model.position.clone();if(advance(v,dt)){release(v);v.path=null;if(v.status==='returning'){v.retired=true;v.model.visible=false;continue;}if(v.call){v.status='scene';v.model.rotation.y=v.parking.yaw;const c=s.calls.find(c=>c.id===v.call);if(c)setStatus(c,v,'Sur place');v.sceneSince=s.minute;if(v===own)onPlayerScene(v,c);v.officers.forEach((p,i)=>{p.visible=true;p.position.copy(v.model.position);p.position.x+=Math.cos(v.model.rotation.y)*(2+i);p.position.z-=Math.sin(v.model.rotation.y)*(2+i);p.rotation.y=v.model.rotation.y;});}}v.stall=before.distanceTo(v.model.position)<.01&&!v.controlWaiting?.includes('à bord')?v.stall+dt:0;
+   if(v.model.visible!==false&&v.path){const before=v.model.position.clone();if(advance(v,dt)||stopsShort(v,current)){release(v);v.path=null;if(v.status==='returning'){v.retired=true;v.model.visible=false;continue;}if(v.call){v.status='scene';v.model.rotation.y=v.parking.yaw;const c=s.calls.find(c=>c.id===v.call);if(c)setStatus(c,v,'Sur place');v.sceneSince=s.minute;if(v===own)onPlayerScene(v,c);v.officers.forEach((p,i)=>{p.visible=true;p.position.copy(v.model.position);p.position.x+=Math.cos(v.model.rotation.y)*(2+i);p.position.z-=Math.sin(v.model.rotation.y)*(2+i);p.rotation.y=v.model.rotation.y;});}}v.stall=before.distanceTo(v.model.position)<.01&&!v.controlWaiting?.includes('à bord')?v.stall+dt:0;
     // A stalled autonomous patrol clears the road and retries from a free patrol point.
     if(v.stall>(v===own?45:20)){release(v);v.model.visible=false;if(v.status==='returning'){v.retired=true;v.path=null;continue;}v.officers.forEach(p=>p.visible=false);v.path=null;v.respawnAt=s.minute+(v===own?0:5);v.stall=0;const c=s.calls.find(c=>c.id===v.call);if(c)c.policeStatus='Repositionnement';}
    }

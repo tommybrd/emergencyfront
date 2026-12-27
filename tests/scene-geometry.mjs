@@ -67,10 +67,8 @@ for(const [xs,zs] of [[[0,70,140],[-90,-30,30]],[[140,186,234,280],[-90,-40,30]]
 const seen=new Set([block.roads[0].a.join(',')]);let old;do{old=seen.size;for(const r of block.roads)if(seen.has(r.a.join(','))||seen.has(r.b.join(','))){seen.add(r.a.join(','));seen.add(r.b.join(','));}}while(old!==seen.size);
 assert(block.roads.every(r=>seen.has(r.a.join(','))&&seen.has(r.b.join(','))),'All added streets connect to the routing graph');
 console.log('PASS populated urban plots, maximum four buildings per block and connected street subdivisions');
-const {installDiveKit}=await import('../dist/water-models.js');
-const vpl={model:vehicle(world,'VPL')};installDiveKit(vpl);assert.equal(vpl.model.userData.carriedBoat.parent,vpl.model.userData.boatTrailer);assert(vpl.model.userData.boatTrailer.position.z<-vpl.model.userData.length/2);assert(vpl.model.userData.rearOverhang>=5);assert.equal(vpl.model.userData.boatTrailer.userData.wheels.length,2);
 const {updateRoadSign}=await import('../dist/road-sign.js');const vsr={kind:'VSR',status:'scene',model:vehicle(world,'VSR'),roadSignDeployed:true};updateRoadSign(vsr,1);assert(vsr.model.userData.roadSign.progress>0&&vsr.model.userData.roadSign.progress<1);updateRoadSign(vsr,3);assert.equal(vsr.model.userData.roadSign.progress,1);vsr.path=[[0,0],[1,1]];updateRoadSign(vsr,3);assert.equal(vsr.roadSignDeployed,false);assert.equal(vsr.model.userData.roadSign.progress,0);
-console.log('PASS boat carried on wheeled trailer and VSR sign deployment/retraction interlock');
+console.log('PASS VSR sign deployment/retraction interlock');
 const {vehicleConsole}=await import('../dist/vehicle-console.js');
 const {supportVehiclePanel,supportAction}=await import('../dist/support-console.js');
 vsr.path=null;

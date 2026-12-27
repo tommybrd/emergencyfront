@@ -1,9 +1,9 @@
 // Départs types par motif : équilibrage de jeu inspiré des grilles départementales, modifiable par le joueur.
 import {INCIDENTS} from './incident-catalog.js';
-export const DEPARTURE_KINDS=['VSAV','FPT','VSR','CCF','EPA','VTU','VLCG','VLI','VPL','PC'];
+export const DEPARTURE_KINDS=['VSAV','FPT','VSR','CCF','EPA','VTU','VLCG','VPL','PC'];
 export const DEPARTURE_LABELS={VSR:'FPT secours routier'};
 export const DEPARTURE_TYPES={
- 'sap-inconscient':['VSAV','VLI'],'sap-noyade':['VPL','VSAV'],'sap-noyade-plage':['VPL','VSAV'],
+ 'sap-inconscient':['VSAV'],'sap-noyade':['VPL','VSAV'],'sap-noyade-plage':['VPL','VSAV'],
  'avp-collision':['VSAV','VSR'],'avp-sortie':['VSAV','VSR'],'avp-deux-roues':['VSAV','FPT'],'avp-carambolage':['VSAV','VSAV','VSR','VLCG'],'avp-cycliste':['VSAV'],'avp-pieton':['VSAV'],
  'inc-appartement':['FPT','EPA','VSAV','VLCG'],'inc-commerce':['FPT','EPA','VLCG'],'inc-maison':['FPT','VSAV'],'inc-cuisine':['FPT','VSAV'],'inc-cheminee':['FPT','EPA'],'inc-fumee':['FPT','EPA'],
  'inc-garage':['FPT'],'inc-vehicule':['FPT'],'inc-deux-roues':['FPT'],'inc-poubelle':['FPT'],'inc-local-poubelles':['FPT'],'inc-alarme':['FPT'],

@@ -2,18 +2,19 @@ import * as T from 'three';
 const FOURGON=Object.freeze({'fpt-midlum-francoisg':'Renault Midlum · François.G',origine:'Modèle dessiné du jeu'});
 // Modèles 3D importés, par type d'engin. « origine » est le modèle dessiné par le jeu : secours si un fichier manque.
 export const VEHICLE_MODELS=Object.freeze({VSAV:Object.freeze({'vsav-master-alkis':'Renault Master VSAV · Alkis'}),FPT:FOURGON,FPTSR:FOURGON,
+ FPTL:Object.freeze({'fptl-d12-alkis':'Renault D12 · Alkis',origine:'Modèle dessiné du jeu'}),
  VSR:Object.freeze({'vsr-midlum-francoisg':'Renault Midlum · François.G',origine:'Modèle dessiné du jeu'}),
  CCF:Object.freeze({'ccfm-losol3d':'Renault Midlum · Losol3D',origine:'Modèle dessiné du jeu'}),
  EPA:Object.freeze({'epa-bspp-vmodding':'Renault D · VModding x ITXZ',origine:'Modèle dessiné du jeu'})});
 export const modelChoices=type=>VEHICLE_MODELS[type]||null;
 // Sans choix du joueur, l'engin prend ce modèle.
-const DEFAULT_MODELS=Object.freeze({VSAV:'vsav-master-alkis','POLICE-PN':'police-5008-alkis',VLCG:'vlcg-kangoo-ze45',VSR:'vsr-midlum-francoisg',FPT:'fpt-midlum-francoisg',FPTSR:'fpt-midlum-francoisg',CCF:'ccfm-losol3d',EPA:'epa-bspp-vmodding'});
+const DEFAULT_MODELS=Object.freeze({VSAV:'vsav-master-alkis','POLICE-PN':'police-5008-alkis',VLCG:'vlcg-kangoo-ze45',VSR:'vsr-midlum-francoisg',FPT:'fpt-midlum-francoisg',FPTSR:'fpt-midlum-francoisg',CCF:'ccfm-losol3d',EPA:'epa-bspp-vmodding',FPTL:'fptl-d12-alkis','AR-SMUR':'ar-smur-timlct'});
 export const normalizeModel=(type,value)=>value&&VEHICLE_MODELS[type]&&Object.hasOwn(VEHICLE_MODELS[type],value)?value:DEFAULT_MODELS[type]||'origine';
 // Modèle d'un engin ou d'une ligne de « Composer les CIS » ; la cellule de premiers secours garde le sien.
-// Le modèle de CCF est un CCFM : le léger et le 8 000 L gardent leur propre silhouette. De même pour le fourgon léger (FPTL) face au FPT.
-const typeOf=spec=>spec?.force?'POLICE-'+spec.force:spec?.type||(spec?.kind==='CCF'&&(spec.lightForest||spec.longChassis||spec.tankCapacity>=8000)?'CCF-AUTRE':spec?.kind==='FPT'&&spec.lightPump?'FPTL':spec?.kind);
+// Le modèle de CCF est un CCFM : le léger et le 8 000 L gardent leur propre silhouette. Le fourgon léger (FPTL) et l'ambulance du SMUR ont aussi le leur.
+const typeOf=spec=>spec?.force?'POLICE-'+spec.force:spec?.type||(spec?.kind==='CCF'&&(spec.lightForest||spec.longChassis||spec.tankCapacity>=8000)?'CCF-AUTRE':spec?.kind==='FPT'&&spec.lightPump?'FPTL':spec?.kind==='SAMU'&&spec.medicalAmbulance?'AR-SMUR':spec?.kind);
 export const modelFor=spec=>spec?.firstAid?'origine':normalizeModel(typeOf(spec),spec?.model3d);
-const loaders={'fpt-midlum-francoisg':()=>import('./vehicules/fpt-midlum-francoisg.js'),'vlcg-kangoo-ze45':()=>import('./vehicules/vlcg-kangoo-ze45.js'),'vsr-midlum-francoisg':()=>import('./vehicules/vsr-midlum-francoisg.js'),'ccfm-losol3d':()=>import('./vehicules/ccfm-losol3d.js'),'epa-bspp-vmodding':()=>import('./vehicules/epa-bspp-vmodding.js'),'police-5008-alkis':()=>import('./vehicules/police-5008-alkis.js'),'vsav-master-alkis':()=>import('./vehicules/vsav-master-alkis.js')};
+const loaders={'fptl-d12-alkis':()=>import('./vehicules/fptl-d12-alkis.js'),'ar-smur-timlct':()=>import('./vehicules/ar-smur-timlct.js'),'fpt-midlum-francoisg':()=>import('./vehicules/fpt-midlum-francoisg.js'),'vlcg-kangoo-ze45':()=>import('./vehicules/vlcg-kangoo-ze45.js'),'vsr-midlum-francoisg':()=>import('./vehicules/vsr-midlum-francoisg.js'),'ccfm-losol3d':()=>import('./vehicules/ccfm-losol3d.js'),'epa-bspp-vmodding':()=>import('./vehicules/epa-bspp-vmodding.js'),'police-5008-alkis':()=>import('./vehicules/police-5008-alkis.js'),'vsav-master-alkis':()=>import('./vehicules/vsav-master-alkis.js')};
 const ready=new Map(),failed=new Set();
 // Charge seulement les modèles demandés. En cas d'échec réseau, l'engin garde le modèle d'origine.
 export async function loadVehicleModels(rows){
@@ -57,6 +58,8 @@ const led=color=>()=>new T.MeshStandardMaterial({vertexColors:true,emissive:colo
 // Capot bleu translucide au-dessus des LED.
 let cover=null;
 const tint=()=>{if(!cover){cover=new T.MeshStandardMaterial({color:'#1546d8',transparent:true,opacity:.5,roughness:.12,depthWrite:false,side:T.DoubleSide});cover.userData.shared=true;}return cover;};
+let clear=null;
+const clearCover=()=>{if(!clear){clear=new T.MeshStandardMaterial({color:'#dfe8ec',transparent:true,opacity:.16,roughness:.08,depthWrite:false,side:T.DoubleSide});clear.userData.shared=true;}return clear;};
 // Petits feux de calandre, posés seulement sur les modèles qui n'en ont pas (demande du 26/12/2026) : boîtier noir et bloc de LED, un de chaque côté du logo.
 const grilleLamps=(g,[x,y,z])=>[1,-1].map(side=>{
  const place=o=>{o.position.set(side*x,y+LIFT,z);g.add(o);return o;};
@@ -75,12 +78,19 @@ const SPECS={'vsav-master-alkis':{
  },
  blueMounts:{Front:{y:2.62,z:.52},Rear:{y:2.62,z:-2.2}},amberMountY:2.62,amberTop:2.68,rearSurfaceZ:-2.7,
  identity:{x:1.045,y:1,z:-.74,scale:.62,nameY:1,nameZ:-1.06,nameScale:.66},plates:[.42,.44,.83,-2.73],
+},
+// Ambulance de réanimation du SMUR : rampes à verre incolore, quatre feux bleus de cellule et deux de calandre d'origine.
+'ar-smur-timlct':{
+ name:'SMUR 2 · Renault Master (timlct)',kind:'SAMU',bodyStyle:'renault-master-smur',origin:'timlct-urgencesmods',hinge:1.05,rear:-2.98,
+ door:{y:1.46},lamp:led('#0a3cff'),amberLamp:led('#ff6a00'),covers:{Front:'capotAvant',Rear:'capotArriere'},clearCovers:true,
+ interior(g){const group=new T.Group();group.name='Intérieur cellule sanitaire';g.add(group);part(group,ready.get('ar-smur-timlct'),'cellule','Cellule aménagée').castShadow=false;g.userData.interior=group;group.visible=false;},
+ blueMounts:{Front:{y:2.66,z:1.1},Rear:{y:2.66,z:-3.13}},amberMountY:2.6,amberTop:2.7,rearSurfaceZ:-3.24,plates:[.47,0,.62,-3.08],
 }};
 // Pièces communes aux véhicules importés.
 const rollers=(g,source)=>source.data.wheels.map(([x,y,z,radius,name='roue'])=>{const rig=new T.Group();rig.name='Roue complète · pneu et jante';rig.position.set(x,y,z);rig.userData.wheelRadius=radius;g.add(rig);part(rig,source,name,'Pneu et jante').rotation.y=x>0?0:Math.PI;return rig;});
 const headlamps=(g,source)=>['phareGauche','phareDroit'].map(name=>{const o=middle(source,name);return at(part(g,source,name,'Phare',{origin:o,material:new T.MeshStandardMaterial({color:'#a7b2b6',emissive:'#fff1b3',emissiveIntensity:0,roughness:.25,side:T.DoubleSide})}),o);});
 const lampsOf=(g,source,prefix,label,build)=>Object.keys(source.data.parts).filter(k=>k.startsWith(prefix)).map(name=>{const o=middle(source,name);return at(part(g,source,name,label,{origin:o,material:build(),tinted:true}),o);});
-const cap=(g,source,name)=>{const m=part(g,source,name,'Capot de rampe',{material:tint()});m.castShadow=false;return m;};
+const cap=(g,source,name,clear)=>{const m=part(g,source,name,'Capot de rampe',{material:clear?clearCover():tint()});m.castShadow=false;return m;};
 const windows=(g,source)=>{const m=part(g,source,'vitres','Vitres',{material:glazing()});m.castShadow=m.receiveShadow=false;};
 // Peugeot 5008 de la Police nationale : rampe de toit à LED bleues, cinq modules orange tournés vers l'arrière, deux feux bleus dans la calandre.
 const amberTint=()=>{if(!amberCover){amberCover=tint().clone();amberCover.color.set('#e08a1c');amberCover.userData.shared=true;}return amberCover;};let amberCover=null;
@@ -103,10 +113,12 @@ export function importedVehicle(parent,id){
  windows(g,source);
  const wheels=rollers(g,source),headlights=headlamps(g,source);
  // Feux bleus : le montage d'origine du modèle, remplaçable par les choix de « Composer les CIS ».
- const frontBlue=lampsOf(g,source,'feuAvant','Feu bleu',spec.lamp),rearBlue=lampsOf(g,source,'feuArriere','Feu bleu',spec.lamp),rearAmber=lampsOf(g,source,'orange','Balisage orange',spec.amberLamp),base=(name,label,zone)=>[part(g,source,name,label),cap(g,source,spec.covers[zone])],bases={Front:base('socleAvant','Embases des gyrophares','Front'),Rear:base('socleArriere','Rampe arrière','Rear')};
- for(const l of [...frontBlue,...rearBlue])l.userData.halo=l.position.z>-1?[.62,.42,.14]:[.9,.42,-.14];for(const l of frontBlue)l.userData.sousCapot=true;for(const name of Object.keys(data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
+ const frontBlue=lampsOf(g,source,'feuAvant','Feu bleu',spec.lamp),rearBlue=lampsOf(g,source,'feuArriere','Feu bleu',spec.lamp),rearAmber=lampsOf(g,source,'orange','Balisage orange',spec.amberLamp),base=(name,label,zone)=>[part(g,source,name,label),cap(g,source,spec.covers[zone],spec.clearCovers)],bases={Front:base('socleAvant','Embases des gyrophares','Front'),Rear:base('socleArriere','Rampe arrière','Rear')};
+ for(const l of [...frontBlue,...rearBlue])l.userData.halo=l.position.z>-1?[.62,.42,.14]:[.9,.42,-.14];for(const l of frontBlue)l.userData.sousCapot=true;
+ const extraBlue=spec.kind==='SAMU'?[...lampsOf(g,source,'cote','Feu bleu latéral',spec.lamp),...lampsOf(g,source,'calandre','Feu de calandre',spec.lamp)]:[];for(const l of extraBlue){const side=l.name==='Feu bleu latéral';l.userData.halo=side?[.26,.2,0]:[.4,.32,.1];frontBlue.push(l);}
+ for(const name of Object.keys(data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
  for(const lamp of rearAmber)lamp.userData.amberPart=true;
- spec.interior(g);const {interior,cot}=g.userData;
+ spec.interior(g);const {interior,cot=null}=g.userData;
  const rearDoors=[1,-1].map(side=>{
   const name=side>0?'porteGauche':'porteDroite',origin=[side*hinge,door.y,rear],pivot=new T.Group();pivot.name='Porte arrière Master';pivot.position.set(...origin);g.add(pivot);
   part(pivot,source,name,'Battant arrière',{origin});part(pivot,source,name+'Marquage','Chevrons du battant',{...painted,origin});
@@ -116,9 +128,9 @@ export function importedVehicle(parent,id){
  const grilleLights=spec.grille?grilleLamps(g,spec.grille):[];
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.9,.8);const ring=new T.Mesh(new T.RingGeometry(4,4.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
  const lift=m=>({...m,y:m.y+LIFT}),[py,rx,ry,rz]=spec.plates;
- g.userData={kind:'VSAV',bodyStyle:spec.bodyStyle,model3d:id,modelOrigin:spec.origin,length,wheels,rollingWheels:true,headlights,beacons:[...frontBlue,...rearBlue],frontBlue,rearBlue,blueParts:[...frontBlue,...rearBlue,...bases.Front,...bases.Rear],
+ g.userData={kind:spec.kind||'VSAV',...(spec.kind==='SAMU'?{medicalAmbulance:true}:{}),bodyStyle:spec.bodyStyle,model3d:id,modelOrigin:spec.origin,length,wheels,rollingWheels:true,headlights,beacons:[...frontBlue,...rearBlue],frontBlue,rearBlue,blueParts:[...frontBlue,...rearBlue,...bases.Front,...bases.Rear],
   nativeBlue:{Front:{lamps:frontBlue,parts:[...frontBlue,...bases.Front]},Rear:{lamps:rearBlue,parts:[...rearBlue,...bases.Rear]}},blueMounts:{Front:lift(spec.blueMounts.Front),Rear:lift(spec.blueMounts.Rear)},
-  rearAmber,amberMountY:spec.amberMountY+LIFT,amberTop:spec.amberTop+LIFT,rearSurfaceZ:spec.rearSurfaceZ,rearDoors,interior,cot,identityAt:{...lift(spec.identity),nameY:spec.identity.nameY+LIFT},penetrationLights:[],noPenetrationLights:true,grilleLights,
+  rearAmber,amberMountY:spec.amberMountY+LIFT,amberTop:spec.amberTop+LIFT,rearSurfaceZ:spec.rearSurfaceZ,rearDoors,interior,cot,identityAt:spec.identity&&{...lift(spec.identity),nameY:spec.identity.nameY+LIFT},penetrationLights:[],noPenetrationLights:true,grilleLights,
   platePositions:[[0,py+LIFT,front+.02],[rx,ry+LIFT,rz]],light,ring};
  return g;
 }
@@ -130,6 +142,8 @@ const ENGINES={
   halo:l=>l.name==='Feu de calandre'?[.5,.36,.1]:[.75,.6,0],amberHalo:l=>[.4,.3,l.position.z>0?.12:-.12],mounts:[{y:3.02,z:3.6},{y:3.12,z:-3.4}],amber:{y:2.9,top:3.14,z:-3.55},labels:{x:1.2,y:1.34,z:2.22,scale:.6,nameY:1.34,nameZ:1.72,nameScale:.62},plates:[[0,.56,4.47],[0,.8,-3.53]],top:3.4,ring:5.4,sign:[3.3,-3.2]},
  'fpt-midlum-francoisg':{kind:'FPT',name:'FPT · Renault Midlum',body:'Carrosserie Midlum FPT',bodyStyle:'renault-midlum-fpt',origin:'francoisg-urgencesmods',painted:true,front:/^(feuAvant|calandre)/,rear:/^feuArriere/,orange:/^orange/,caps:{Front:['capotAvant'],Rear:['capotArriere']},native:{Front:['standard','round'],Rear:['standard','round-single']},
   halo:l=>l.name==='Feu de calandre'?[.45,.33,.1]:[.75,.6,0],amberHalo:()=>[.36,.28,-.1],mounts:[{y:2.95,z:3.4},{y:2.74,z:-3.5}],amber:{y:2.68,top:2.82,z:-3.68},labels:{x:1.205,y:1.42,z:1.98,scale:.62,nameY:1.42,nameZ:1.5,nameScale:.6},plates:[[0,.56,4.09],[0,.95,-3.88]],top:3.4,ring:5.2,shutters:'rideaux',reels:['devidoir',1.63,.65],mast:[0,2.76,-3.2]},
+ 'fptl-d12-alkis':{kind:'FPT',name:'FPTL · Renault D12',body:'Carrosserie Renault D12',bodyStyle:'renault-d-fptl',origin:'alkis-urgencesmods',painted:true,front:/^(feuAvant|calandre)/,rear:/^feuArriere/,caps:{Front:['capotAvant'],Rear:['capotArriere']},native:{Front:['standard','round'],Rear:['standard','round-single']},
+  halo:l=>l.name==='Feu de calandre'?[.45,.33,.1]:l.position.z>0?[.6,.42,l.userData.part?.02:0]:[.6,.5,-.05],mounts:[{y:3.1,z:2.3},{y:2.8,z:-3.2}],amber:{y:2.5,top:2.7,z:-3.42},labels:{x:1.17,y:1.5,z:1.35,scale:.5,nameY:1.5,nameZ:.95,nameScale:.5},plates:[[0,.72,3.3],[-.05,1.0,-3.42]],top:3.4,ring:4.6,shutters:'rideaux',reels:['devidoirG',0,.9,'devidoirD']},
  'ccfm-losol3d':{kind:'CCF',name:'CCFM · Renault Midlum',body:'Carrosserie Midlum CCFM',bodyStyle:'renault-midlum-ccfm',origin:'losol3d-urgencesmods',painted:false,front:/^(feuAvant|calandre)/,rear:/^feuArriere/,caps:{Front:['capotAvant'],Rear:['capotArriere']},native:['standard','round'],
   halo:l=>l.name==='Feu de calandre'?[.42,.32,.1]:[.7,.55,0],mounts:[{y:3.12,z:2.6},{y:2.62,z:-2.35}],amber:{y:2.42,top:2.62,z:-2.55},labels:{x:1.215,y:1.62,z:2.62,scale:.62,nameY:1.32,nameZ:2.62,nameScale:.72},plates:[[0,.78,3.42],[0,.9,-3.0]],top:3.5,ring:4.6},
  'epa-bspp-vmodding':{kind:'EPA',name:'EPA · Renault D',body:'Carrosserie Renault D',bodyStyle:'renault-d-epa',origin:'vmodding-urgencesmods',painted:true,front:/^(feuAvant|calandre)/,rear:/^feuArriere/,caps:{Front:['capotAvant'],Rear:['capotArriere']},native:['standard','round-single'],
@@ -140,7 +154,7 @@ export function importedEngine(parent,id){
  // Rideaux des coffres : lames dessinées dans l'image, gardées même sans livrée.
  if(spec.shutters)part(g,source,spec.shutters,'Rideaux des coffres',{material:skin(source)});
  // Dévidoirs arrière : le second est le premier décalé, et l'un des deux descend avec l'équipe d'alimentation.
- const reels=(spec.reels?[0,spec.reels[1]]:[]).map(x=>{const reel=new T.Group();reel.name='Dévidoir arrière';reel.position.x=x;g.add(reel);part(reel,source,spec.reels[0],'Dévidoir');return reel;});
+ const reels=(spec.reels?[0,spec.reels[1]]:[]).map((x,i)=>{const reel=new T.Group();reel.name='Dévidoir arrière';reel.position.x=x;g.add(reel);part(reel,source,i&&spec.reels[3]||spec.reels[0],'Dévidoir');return reel;});
  const wheels=rollers(g,source),headlights=headlamps(g,source),pick=(test,label,build)=>names.filter(k=>test.test(k)).flatMap(k=>{const o=middle(source,k),lamp=at(part(g,source,k,label,{origin:o,material:build(),tinted:true}),o);lamp.userData.part=k;return lamp;});
  const frontBlue=pick(spec.front,'Feu bleu',blue),rearBlue=pick(spec.rear,'Feu bleu',blue),rearAmber=spec.orange?pick(spec.orange,'Balisage orange',led('#ff6a00')):[];
  for(const l of frontBlue)if(l.userData.part.startsWith('calandre'))l.name='Feu de calandre';for(const l of [...frontBlue,...rearBlue]){l.userData.halo=spec.halo(l);l.userData.sousCapot=l.name!=='Feu de calandre';}

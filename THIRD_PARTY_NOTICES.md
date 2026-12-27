@@ -119,3 +119,15 @@ D'après **Renault Midlum 300, fourgon pompe-tonne**, publié par **François.G*
 Fichier : `dist/vehicules/vlcg-kangoo-ze45.js`.
 
 D'après **Renault Kangoo 2014 VLSP BSPP**, publié par **ZE45_GaminG** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-kangoo-2014-vlsp-bspp-no-els-addon-v2/) ; modèle 3D de base : Hum3D. Accord d'utilisation géré par l'éditeur du site. Modifié pour Valmont : géométrie allégée, livrée adaptée, feux et roues reliés au jeu. Le fichier téléchargé n'est pas dans ce dépôt. Ce modèle n'est pas couvert par la licence du code : aucune réutilisation sans l'accord de son auteur.
+
+## FPTL (Alkis)
+
+Fichier : `dist/vehicules/fptl-d12-alkis.js`
+
+D'après **FPTL D12 BSPP**, publié par **Alkis** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/fptl-d12-bspp-non-els-els-template-reflectif/), licence CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Crédits de l'auteur : cabine et arrière 3D issus de Farming Simulator (GFSM et modding pompier), conversion Alkis, Mini-Vega 3D LeTigre, plaque et texture Théo. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, feux, roues et dévidoirs reliés au jeu. Usage non commercial uniquement ; non couvert par la licence du code.
+
+## Ambulance du SMUR (timlct)
+
+Fichier : `dist/vehicules/ar-smur-timlct.js`
+
+D'après **AR SMUR Libourne 33**, publié par **timlct** sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/ar-smur-libourne-33-els/), licence CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Crédits de l'auteur : Renault Master 2019 de gta5-mods, cellule et gyrophares Anto (conversion Commods), captures TruenoxX. Modifié pour EmergencyFront : géométrie allégée, livrée adaptée, feux, portes et roues reliés au jeu. Usage non commercial uniquement ; non couvert par la licence du code.

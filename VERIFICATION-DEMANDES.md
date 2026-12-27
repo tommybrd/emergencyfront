@@ -955,3 +955,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Trouvé par le contrôle complet de la v279 ; défaut antérieur au Midlum, reproduit aussi en v278.
 - Vérifié sur 40 tirages à la même adresse et par test (`tests/blocked-street.mjs`, deux adresses rejouées).
+
+## FPTL, ambulance du SMUR et parc du CIS Centre v281 — 27 décembre 2026
+
+- Demandes : FPTL d’Alkis, ambulance de timlct, 2 CCFM sans CCFS au CIS Centre, plus de VLI, VPL avec plongeurs seulement.
+- Vérifié à l’image de jour et de nuit, portes ouvertes, plongeurs à la nage ; tests `imported-engines`, `smur-ambulance`, `fleet-layout`, `station-config`, `water-rescue-integration`, `guard-features`.
+- Trouvé en route : une patrouille du joueur bloquée derrière un engin garé n’arrivait jamais ; rejoué sur trois tirages de `police-post`.

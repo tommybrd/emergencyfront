@@ -18,7 +18,7 @@ export function shiftBrief(state){
 export function fleetBrief(engines){
  const visible=engines.filter(e=>!e.external&&!e.mutualAid&&e.kind!=='VLCG');
  const count=kinds=>visible.filter(e=>kinds.includes(e.kind)).length;
- return {total:visible.length,medical:count(['VSAV','VLI']),fire:count(['FPT','VSR','CCF']),support:count(['EPA','VTU','VPL']),unavailable:visible.filter(e=>['maintenance','refilling'].includes(e.status)).length};
+ return {total:visible.length,medical:count(['VSAV']),fire:count(['FPT','VSR','CCF']),support:count(['EPA','VTU','VPL']),unavailable:visible.filter(e=>['maintenance','refilling'].includes(e.status)).length};
 }
 
 // Prise de garde : choix du poste, niveau du jour en petit. Ensuite : le niveau seul.

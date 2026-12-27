@@ -12,7 +12,7 @@ export function assessMeans(c,engines){
  const patients=(c.patients||[]).filter(p=>!p.evacuated&&!p.deceased),transport=ambulancesNeeded(c,patients);
  if(c.accessClosed)require('VTU / FPT / VSR · ouverture',1,e=>accessCapable(e)&&(e.status!=='scene'||e.crew>=2&&e.extricationTask==null));
  if(patients.length)require('VSAV',Math.max(1,transport),e=>transportsPatients(e)&&!(e.firstAid&&(nozzleCount(e)||e.hydrant||equipmentBusy(e))));
- if(patients.some(p=>p.severe&&!p.nursingComplete&&!p.medicalComplete))require('VLI / SMUR',1,e=>['VLI','SAMU'].includes(e.kind));
+ if(patients.some(p=>p.severe&&!p.nursingComplete&&!p.medicalComplete))require('SMUR',1,e=>e.kind==='SAMU');
  if(c.extrication&&!c.extrication.done&&c.extrication.progress<1)require('VSR / FPTSR',1,e=>e.kind==='VSR'||e.kind==='FPT'&&!e.lightPump&&e.roadRescueEquipment!==false);
  if(c.elevatedRescue&&!c.elevatedRescue.done)require('EPA',1,e=>e.kind==='EPA');
  if(c.waterRescue&&!c.nautical?.done)require('VPL',1,e=>e.kind==='VPL');

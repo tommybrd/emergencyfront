@@ -44,7 +44,7 @@ const {dayResult,timeline}=await import('../dist/guard-campaign.js');
 const {objectiveResult}=await import('../dist/reinforcements.js');
 const stranded={id:504,type:'INC',name:'Feu bloqué',requires:'FPT',scene:'house',setting:'house',at:game.state.minute,status:'waiting',progress:0,duration:50};game.state.calls.push(stranded);game.onCall(stranded);
 const committed=game.state.completed,otherCall=inherited.status;
-const resetUnits=game.engines.filter(e=>['FPT','EPA','VSAV','VLI'].includes(e.kind)&&!e.external);
+const resetUnits=game.engines.filter(e=>['FPT','EPA','VSAV'].includes(e.kind)&&!e.external);
 for(const e of resetUnits){e.call=504;e.status='scene';e.crew=e.size;e.hydrant=game.district.hydrants[0];e.supplyProgress=.7;e.escortVehicle='blocked';e.longSupplyTarget='blocked';e.containerProgress=1;e.model.position.set(5,.2,5);if(e.capacity)e.water=0;if(e.aerial)e.aerial.mode='rescue';}
 const patient={assignedTo:resetUnits.find(e=>e.kind==='VSAV').id,trapped:true,evacuated:false};stranded.patients=[patient];
 assert(game.abandonIncident(stranded));assert(!game.abandonIncident(stranded),'idempotent');

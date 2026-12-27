@@ -19,8 +19,8 @@ assert(saveProfile(initial));assert.deepEqual(loadProfile(),{...initial,vehicle:
 const {state,engines,applyPlayerProfile,showPlayerProfile,onCall,selectIncident,selectEngine,engageUnits,tickEngines,returnEngine,camera,controls}=await import('../dist/scene.js');
 state.schedule=[];state.calls=[];state.shiftEnd=100000;state.paused=true;
 const cg=engines.find(e=>e.kind==='VLCG'),player=state.roster.find(p=>p.role==='captain'),world=cg.model.parent;
-assert.equal(engines.filter(e=>!e.external).length,14);assert.equal(engines.filter(e=>e.kind==='VLCG').length,1);
-assert.equal(state.freeStaff,11);assert.equal(player.name,'Léa Martin');assert.equal(player.grade,'commandant');assert.equal(player.role,'captain');
+assert.equal(engines.filter(e=>!e.external).length,13);assert.equal(engines.filter(e=>e.kind==='VLCG').length,1);
+assert.equal(state.freeStaff,12);assert.equal(player.name,'Léa Martin');assert.equal(player.grade,'commandant');assert.equal(player.role,'captain');
 assert.equal(cg.name,'Commandant Léa Martin · chef de centre');
 assert.equal(cg.model.userData.bodyStyle,'renault-kangoo');
 assert.deepEqual(Object.keys(cg.playerVehicles),['van']);assert.equal(parkedPlayerVehicles(cg).length,0);
@@ -39,7 +39,7 @@ assert.equal(avatars[0].children.length,childCount,'outfit changes do not accumu
 
 // A choice made while mobilized waits until the crew has returned, including cancellation.
 const c={id:900,type:'INC',name:'Feu de véhicule',requires:'FPT',at:480,status:'waiting',progress:0};state.calls.push(c);onCall(c);selectIncident(c.id);
-const cameraBefore=camera.position.toArray(),targetBefore=controls.target.toArray();assert.equal(engageUnits(['VLCG']),null);assert.deepEqual(camera.position.toArray(),cameraBefore);assert.deepEqual(controls.target.toArray(),targetBefore);assert(!document.getElementById('incidentPanel').innerHTML.includes('class="crewRoster"'));assert.equal(player.engine,'VLCG');assert.equal(cg.crew,1);assert.equal(state.freeStaff,11);assert(!cg.beacons);
+const cameraBefore=camera.position.toArray(),targetBefore=controls.target.toArray();assert.equal(engageUnits(['VLCG']),null);assert.deepEqual(camera.position.toArray(),cameraBefore);assert.deepEqual(controls.target.toArray(),targetBefore);assert(!document.getElementById('incidentPanel').innerHTML.includes('class="crewRoster"'));assert.equal(player.engine,'VLCG');assert.equal(cg.crew,1);assert.equal(state.freeStaff,12);assert(!cg.beacons);
 const departingModel=cg.model;assert.equal(applyPlayerProfile({...initial,vehicle:'duster'},false).pending,true);assert.equal(cg.model,departingModel);assert.equal(cg.call,c.id);
 returnEngine(cg);assert.equal(cg.status,'ready');assert.equal(cg.model.userData.playerVehicle,'duster');assert.equal(player.engine,null);assert.equal(cg.crew,0);
 applyPlayerProfile(initial,false);
@@ -55,7 +55,7 @@ for(const variant of['van','duster','scenic']){
  assert.equal(cg.status,'scene');assert.equal(cg.model.userData.playerVehicle,variant);assert.equal(cg.command,true);assert.equal(player.engine,'VLCG');
  assert(c.radio.some(r=>r.sender==='Commandant Léa Martin'));
  returnEngine(cg);for(let n=0;n<4000&&cg.status!=='ready';n++)step();
- assert.equal(cg.status,'ready');assert(canChangePlayerVehicle(cg));assert.equal(cg.model.userData.playerVehicle,variant);assert.equal(cg.crew,0);assert.equal(player.engine,null);assert.equal(state.freeStaff,11);
+ assert.equal(cg.status,'ready');assert(canChangePlayerVehicle(cg));assert.equal(cg.model.userData.playerVehicle,variant);assert.equal(cg.crew,0);assert.equal(player.engine,null);assert.equal(state.freeStaff,12);
 }
 
 // Exercise the profile dialog handlers: pause, cancel, save, and restore a pre-existing pause.

@@ -15,7 +15,7 @@ import {recallCapacity,requestVolunteers} from './reinforcements.js';
 
 // Secondes réelles : à vitesse élevée, une attente en minutes de garde ne laisserait pas le temps de cliquer.
 export const AI_DISPATCH_SECONDS=4,PLAYER_SCENE_SECONDS=30;
-const REQUIREMENT_KINDS=[[/VSAV/,'VSAV'],[/VLI/,'VLI'],[/VSR/,'VSR'],[/EPA/,'EPA'],[/VPL/,'VPL'],[/CCF/,'CCF'],[/incendie/,'FPT'],[/VTU/,'VTU'],[/adapté/,'VTU']];
+const REQUIREMENT_KINDS=[[/VSAV/,'VSAV'],[/VSR/,'VSR'],[/EPA/,'EPA'],[/VPL/,'VPL'],[/CCF/,'CCF'],[/incendie/,'FPT'],[/VTU/,'VTU'],[/adapté/,'VTU']];
 export function reinforcementKinds(c,engines){
  const kinds=[];for(const r of assessMeans(c,engines).requirements||[]){if(!r.missing)continue;const kind=REQUIREMENT_KINDS.find(([pattern])=>pattern.test(r.label))?.[1];if(kind)for(let i=0;i<r.missing;i++)kinds.push(kind);}
  return kinds;

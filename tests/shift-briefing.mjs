@@ -16,7 +16,7 @@ assert.match(momentAtmosphere(23*60),/ville ralentit/);
 assert.equal(newShiftConditions(()=>0).key,'hot');
 
 const engines=[
- {kind:'VSAV',status:'ready'},{kind:'VLI',status:'ready'},{kind:'FPT',status:'ready'},
+ {kind:'VSAV',status:'ready'},{kind:'VSAV',status:'ready'},{kind:'FPT',status:'ready'},
  {kind:'VSR',status:'maintenance'},{kind:'EPA',status:'ready'},{kind:'VLCG',status:'ready'},
  {kind:'SAMU',external:true,status:'ready'}
 ];

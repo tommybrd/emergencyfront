@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import './game-environment.mjs';
+import * as T from '../dist/vendor/three.module.js';
 // Graine changée en v179 : avec 55, un blocage rare de priorité au carrefour retardait les deux SMUR de 35 min (aléa de circulation, sans lien avec la régulation).
 let seed=57;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const {state,engines,onCall,selectIncident,engageUnits,tickEngines,returnEngine,vehicleObstacles,camera,controls,district}=await import('../dist/scene.js');
@@ -10,8 +11,9 @@ const {vehicle}=await import('../dist/models.js');
 const {footprint,overlaps}=await import('../dist/vehicle-spacing.js');
 const smur=engines.find(e=>e.id==='SMUR 1'),ambulance=engines.find(e=>e.id==='SMUR 2');
 assert(ambulance.external&&ambulance.medicalAmbulance&&ambulance.medicalTransport);
-assert.equal(smur.model.userData.bodyStyle,'renault-scenic');assert.equal(ambulance.model.userData.bodyStyle,'renault-cell-ambulance');assert.equal(ambulance.model.userData.kind,'SAMU');assert.equal(ambulance.model.userData.rearDoors.length,2);
-const marks=[];ambulance.model.traverse(o=>{if(o.userData.signText)marks.push(o.userData.signText);});assert(marks.includes('SAMU 41')&&marks.includes('SMUR 2'));assert(!marks.some(m=>/POMPIERS|CIS CENTRE/.test(m)));
+assert.equal(smur.model.userData.bodyStyle,'renault-scenic');assert.equal(ambulance.model.userData.bodyStyle,'renault-master-smur');assert.equal(ambulance.model.userData.kind,'SAMU');assert.equal(ambulance.model.userData.rearDoors.length,2);
+{const u=ambulance.model.userData;assert(u.medicalAmbulance&&u.frontBlue.length>=6,'rampe, feux latéraux et calandre');assert.equal(u.registrationPlates.length,2);}
+{const drawn=vehicle(new T.Scene(),'SAMU',undefined,{medicalAmbulance:true,model3d:'origine'}),marks=[];drawn.traverse(o=>{if(o.userData.signText)marks.push(o.userData.signText);});assert(!marks.some(m=>/POMPIERS|CIS CENTRE/.test(m)));}
 // Les deux médecins traitent des victimes distinctes ; le transport ne vole pas celle d'un VSAV.
 const teams=[{id:'A',kind:'SAMU',call:99,status:'scene'},{id:'B',kind:'SAMU',call:99,status:'scene',medicalTransport:true}],multi={id:99,reconComplete:true,patients:[{severe:true,assignedTo:'VSAV 1'},{severe:true}]};
 for(const e of teams)tickMedical(e,multi,3,()=>{},teams);

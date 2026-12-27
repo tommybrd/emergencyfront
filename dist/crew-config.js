@@ -6,8 +6,8 @@ export function configureCrew(s,value){
  const guardSize=normalizeGuardSize(value);
  if(s.guardSize===guardSize){s.pendingGuardSize=null;return true;}
  if(s.roster?.some(p=>p.engine||p.atResidence||p.kind==='SPV'&&p.present)||(s.recallRequests||[]).some(r=>r.status==='enroute')||s.volunteerReturning?.length){s.pendingGuardSize=guardSize;return false;}
- const normal=guardSize-2,ids=Array.from({length:normal},(_,i)=>i<11?i+1:51+i-11),previous=new Map((s.roster||[]).map(p=>[p.id,p]));
- s.roster=ids.map((id,i)=>({...previous.get(id),id,slot:i<11?i:19+i-11,kind:'SPP',present:true,engine:null}));
- s.roster.push({...previous.get(12),id:12,slot:11,kind:'SPP',role:'nurse',present:true,engine:null},{...previous.get(13),id:13,slot:18,kind:'SPP',role:'captain',present:true,engine:null});
+ const normal=guardSize-1,ids=Array.from({length:normal},(_,i)=>i<12?i+1:51+i-12),previous=new Map((s.roster||[]).map(p=>[p.id,p]));
+ s.roster=ids.map((id,i)=>({...previous.get(id),id,role:undefined,slot:i<12?i:19+i-12,kind:'SPP',present:true,engine:null}));
+ s.roster.push({...previous.get(13),id:13,slot:18,kind:'SPP',role:'captain',present:true,engine:null});
  s.guardSize=guardSize;s.freeStaff=normal;s.volunteerPool=undefined;s.pendingGuardSize=null;return true;
 }
