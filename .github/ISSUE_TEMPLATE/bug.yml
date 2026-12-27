@@ -4,7 +4,7 @@ title: "[Problème] "
 body:
   - type: markdown
     attributes:
-      value: Merci d’aider à améliorer Emergency.io. Décrivez votre partie avec vos mots ; les détails techniques ne sont pas obligatoires.
+      value: Merci d’aider à améliorer EmergencyFront. Décrivez votre partie avec vos mots ; les détails techniques ne sont pas obligatoires.
   - type: textarea
     id: observed
     attributes:

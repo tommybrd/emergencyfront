@@ -1,8 +1,10 @@
-# Emergency.io
+# EmergencyFront
 
-Prenez la tête du CIS Valmont pour une journée de garde : recevez les appels, engagez vos équipages et coordonnez les secours dans une ville en 3D.
+Un jeu de pompiers, SAMU et police gratuit, dans l’esprit d’Emergency, à jouer dans le navigateur. Tenez une garde de 24 heures à Valmont : recevez les appels, engagez vos équipages et menez les interventions dans une ville en 3D.
 
-**[▶ Jouer à Emergency.io](https://tommybrd.github.io/emergencyfront/)**
+**[▶ Jouer à EmergencyFront](https://tommybrd.github.io/emergencyfront/?jouer)** · [Présentation du jeu](https://tommybrd.github.io/emergencyfront/presentation/)
+
+Projet indépendant, sans lien avec la série Emergency.
 
 Composez votre caserne, gérez les renforts et accompagnez les interventions : secours à personne, incendies et accidents. Entre les départs, la caserne vit au rythme de la journée.
 

@@ -1,4 +1,4 @@
-# Instructions pour les agents — Emergency.io / Valmont
+# Instructions pour les agents — EmergencyFront (ville de Valmont)
 
 Lire `CLOUD-HANDOFF.md`, `ROADMAP.md` et `VEHICLE-BASELINES.md` avant de reprendre le projet. L'instruction la plus récente du joueur prime sur ces documents. Les anciennes conversations et audits ne sont pas une preuve qu'une fonctionnalité reste à développer.
 

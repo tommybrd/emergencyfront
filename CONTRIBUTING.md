@@ -1,6 +1,6 @@
-# Contribuer à Emergency.io
+# Contribuer à EmergencyFront
 
-Bienvenue ! Emergency.io réunit des passionnés de sapeurs-pompiers autour d’un jeu de simulation accessible. Il n’est pas nécessaire de savoir coder pour contribuer : retours de partie, explications, documentation et propositions sont utiles.
+Bienvenue ! EmergencyFront réunit des passionnés de sapeurs-pompiers autour d’un jeu de simulation accessible. Il n’est pas nécessaire de savoir coder pour contribuer : retours de partie, explications, documentation et propositions sont utiles.
 
 ## Partager un retour ou une idée
 
