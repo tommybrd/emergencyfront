@@ -12,10 +12,10 @@ for(const [kind,options]of[['VSAV',{}],['VSAV',{ambulanceModel:'master'}],['VSAV
  const angle=wheel.rotation.x;rollWheels(model,0);assert.equal(wheel.rotation.x,angle);rollWheels(model,-r*.4);assert(Math.abs(wheel.rotation.x)<1e-8);model.scale.setScalar(.5);rollWheels(model,r*.2);assert(Math.abs(wheel.rotation.x-.4)<1e-8);
 }
 // Marche : jambes et bras balancés depuis la hanche quand la personne avance, retour au repos à l'arrêt, bras posé respecté.
-{const scene=new T.Scene(),walker=medicalResponder(scene,0,0),firefighter=person(scene,5,0,'',true),[leftLeg,rightLeg]=[walker.children[1],walker.children[2]],fixedArm=firefighter.children[4];
+{const scene=new T.Scene(),walker=medicalResponder(scene,0,0),firefighter=person(scene,5,0,'',true),[leftLeg,rightLeg]=[walker.children[1],walker.children[2]],fixedArm=firefighter.children[4];fixedArm.rotation.x=-1;
  updateWalkers(.016);for(let i=0;i<20;i++){walker.position.z+=.05;firefighter.position.z+=.05;updateWalkers(.033);}
  assert(Math.abs(leftLeg.rotation.x)>.05&&Math.sign(leftLeg.rotation.x)===-Math.sign(rightLeg.rotation.x),'legs swing in opposition while walking');
- walker.updateMatrixWorld(true);const box=new T.Box3().setFromObject(leftLeg);assert(box.max.y>.72&&box.max.y<.8,'the leg pivots at the hip');
+ walker.updateMatrixWorld(true);const box=new T.Box3().setFromObject(leftLeg);assert(Math.abs(leftLeg.position.y-.9116)<.03&&box.max.y>.85&&box.max.y<1,'the leg pivots at the hip');
  assert.equal(fixedArm.rotation.x,-1,'a posed arm (hose, stretcher) is left alone');
- for(let i=0;i<40;i++)updateWalkers(.033);assert(Math.abs(leftLeg.rotation.x)<1e-6&&Math.abs(leftLeg.position.y-.43)<1e-6,'back to rest when standing still');}
+ for(let i=0;i<40;i++)updateWalkers(.033);assert(Math.abs(leftLeg.rotation.x)<1e-6&&Math.abs(leftLeg.rotation.z)<1e-6,'back to rest when standing still');}
 console.log('PASS wheel rigs: tyres/rims/bolts/treads move together, distance/radius rotation, stop, reverse and vehicle scale; walking legs and arms swing from hip and shoulder');

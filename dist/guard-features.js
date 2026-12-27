@@ -4,7 +4,7 @@ import {createInterior,updateInterior} from './interior-scene.js';
 import {SECTORS,commandAvailable,assignSector} from './incident-coordination.js';
 import {longSupplyOptions,beginLongSupply,stopLongSupply} from './support-vehicles.js';
 import * as T from 'three';
-import {person,dressDepartureResponder,box,cylinder,mat} from './models.js';
+import {person,dressDepartureResponder,box,cylinder,dressedPerson} from './models.js';
 import {disposeObject} from './dispose.js';
 import {roads,block,vehiclePace,travelMultiplier} from './roads.js';
 import {setNozzle,stow,nozzleCount} from './hydraulics.js';
@@ -102,7 +102,7 @@ export function installGuardFeatures(api){
  for(let i=0;i<4;i++){box(market,3,.2,2.1,'#897552',55+i*5,.95,-44);box(market,3.2,.2,2.5,i%2?'#edd9ad':'#9d4137',55+i*5,2.3,-44);for(const dx of[-1.35,1.35])box(market,.09,2.25,.09,'#877962',55+i*5+dx,1.12,-44);}
  const rain=new T.InstancedMesh(new T.BoxGeometry(.035,1.3,.035),new T.MeshBasicMaterial({color:'#a4cadc',transparent:true,opacity:.5}),100);rain.visible=false;world.add(rain);const dummy=new T.Object3D();
  function record(c){if(records.has(c.id))return records.get(c.id);const root=new T.Group();world.add(root);const p=c.actionPoint||c.target;
-  const people=[person(root,p[0],p[1],'#374c67'),person(root,p[0]+1,p[1],'#374c67')];people.forEach(v=>v.visible=false);
+  const people=[dressedPerson(root,p[0],p[1],'station'),dressedPerson(root,p[0]+1,p[1],'station')];people.forEach(v=>v.visible=false);
   const witness=person(root,p[0]+6,p[1]+4,'#a18a61');witness.visible=false;
   const ring=new T.Mesh(new T.RingGeometry(18,18.25,48),new T.MeshBasicMaterial({color:'#ecc66d',side:T.DoubleSide,transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.set(p[0],.12,p[1]);root.add(ring);ring.visible=false;
   const animal=new T.Group();animal.position.set(p[0],4.6,p[1]);root.add(animal);box(animal,.42,.23,.22,'#ac845a');box(animal,.2,.22,.22,'#bd9a6e',.25,.07,0);for(const x of[.2,.32])box(animal,.065,.12,.1,'#ad8256',x,.2,0);animal.visible=false;
@@ -111,7 +111,7 @@ export function installGuardFeatures(api){
   const water=new T.Mesh(new T.CircleGeometry(6,24),new T.MeshStandardMaterial({color:'#487e98',transparent:true,opacity:.5,roughness:.15}));water.rotation.x=-Math.PI/2;water.position.set(p[0],.1,p[1]);root.add(water);water.visible=false;
   const pump=box(root,.8,.55,.8,'#b13631',p[0]+5,.4,p[1]);pump.visible=false;
   const thermal=new T.Group();thermal.position.set(p[0],1.8,p[1]);root.add(thermal);for(const [x,y]of[[-1,.2],[.8,1.3],[0,2]]){const hot=new T.Mesh(new T.SphereGeometry(.35,8,6),new T.MeshBasicMaterial({color:'#ffe23b',depthTest:false,transparent:true,opacity:.8}));hot.position.set(x,y,0);thermal.add(hot);}thermal.visible=false;
-  const patients=(c.patients||[]).slice(1,5).map((patient,i)=>{const m=person(root,p[0]+2+i*1.1,p[1]+1,patient.severe?'#b96152':'#798e66');m.rotation.z=Math.PI/2;m.position.y=.5;return {patient,model:m};});
+  const patients=(c.patients||[]).slice(1,5).map((patient,i)=>{const m=person(root,p[0]+2+i*1.1,p[1]+1,patient.severe?'#b96152':'#798e66');m.rotation.x=-Math.PI/2;m.position.y=.24;return {patient,model:m};});
   const r={root,people,witness,ring,animal,tree,ladder,water,pump,thermal,patients};records.set(c.id,r);return r;
  }
  function walk(model,path,t){if(!path?.length)return;const lengths=path.slice(1).map((p,i)=>Math.hypot(p[0]-path[i][0],p[1]-path[i][1])),total=lengths.reduce((a,b)=>a+b,0);let remaining=Math.max(0,Math.min(1,t))*total;for(let i=0;i<lengths.length;i++){if(remaining<=lengths[i]||i===lengths.length-1){const ratio=remaining/(lengths[i]||1);model.position.set(path[i][0]+(path[i+1][0]-path[i][0])*ratio,0,path[i][1]+(path[i+1][1]-path[i][1])*ratio);model.rotation.y=Math.atan2(path[i+1][0]-path[i][0],path[i+1][1]-path[i][1]);break;}remaining-=lengths[i];}}

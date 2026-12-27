@@ -33,6 +33,7 @@ globalThis.frame(performance.now());const avatars=[];world.traverse(o=>{if(o.use
 assert.equal(avatars.length,2);assert(avatars.every(a=>a.userData.outfit==='station'));
 applyPlayerProfile({...initial,outfit:'fire'},false);globalThis.frame(performance.now());assert(avatars.every(a=>a.userData.outfit==='fire'));
 const uniform=avatars[0].userData.uniform;dressCaptain(avatars[0],state.playerProfile);assert.equal(avatars[0].userData.uniform,uniform);
+for(const outfit of['command','fire','station'])dressCaptain(avatars[0],{...initial,outfit});
 const childCount=avatars[0].children.length;
 for(const outfit of['station','command','fire','station','command'])dressCaptain(avatars[0],{...initial,outfit});
 assert.equal(avatars[0].children.length,childCount,'outfit changes do not accumulate meshes');

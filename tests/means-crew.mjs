@@ -19,7 +19,7 @@ console.log('PASS reconnaissance-only means assessment, pending reinforcements, 
 
 const T=await import('../dist/vendor/three.module.js');
 const {setInsigniaState,applyPersonInsignia,applyEngineInsignia}=await import('../dist/crew-insignia.js');
-setInsigniaState(state);const avatar=new T.Group();
+setInsigniaState(state);const {person}=await import('../dist/models.js'),avatar=person(new T.Group(),0,0);
 applyPersonInsignia(avatar,{id:1,role:'captain'},{grade:'Capitaine'});
 assert.equal(avatar.userData.personGrade,'Capitaine');assert.equal(avatar.userData.rankPatch.userData.grade,'Capitaine');
 assert(avatar.userData.rankPatch.geometry.attributes.position.count>6);
@@ -30,7 +30,7 @@ const volunteer={id:202,kind:'SPV',slot:2};applyEngineInsignia(avatar,{localVolu
 console.log('PASS body rank follows actual identity, officer/nurse changes reuse the patch, missing crew hides it and local SPV resolve correctly');
 
 const {setHighVisibility}=await import('../dist/crew-insignia.js');
-setHighVisibility(avatar,true,'orange');assert(avatar.userData.highVisibility.visible);assert(avatar.userData.rankPatch.position.z>.22);setHighVisibility(avatar,false);assert(!avatar.userData.highVisibility.visible);
+setHighVisibility(avatar,true,'orange');assert(avatar.userData.highVisibility.visible);const over=avatar.userData.rankPatch.position.z;setHighVisibility(avatar,false);assert(over>avatar.userData.rankPatch.position.z,'galon posé sur le gilet');assert(!avatar.userData.highVisibility.visible);
 applyPersonInsignia(avatar,{id:2,grade:'Adjudant'});assert.equal(avatar.userData.personGrade,'Adjudant');
 setInsigniaState({calls:[{id:12,type:'AVP',status:'active'}],roster:[{id:42,grade:'Caporal'}]});applyEngineInsignia(avatar,{kind:'VSR',call:12,crewIds:[42]},0);assert.equal(avatar.userData.personGrade,'Caporal');assert(avatar.userData.highVisibility.visible);
 console.log('PASS explicit roster grade, readable chest patch and automatic accident vest');
@@ -38,7 +38,7 @@ console.log('PASS explicit roster grade, readable chest patch and automatic acci
 const roleState={calls:[{id:15,type:'AVP',status:'active'}],roster:[{id:71,grade:'Sapeur'},{id:72,grade:'Adjudant'},{id:73,role:'captain'}]};
 setInsigniaState(roleState);
 for(const kind of ['FPT','CCF','EPA','VSR','VSAV','PC','VPCE']){
- const unit={kind,call:15,crewIds:[71,72]},chief=new T.Group(),member=new T.Group();
+ const unit={kind,call:15,crewIds:[71,72]},chief=person(new T.Group(),0,0),member=person(new T.Group(),0,0);
  applyEngineInsignia(chief,unit,0);applyEngineInsignia(member,unit,1);
  assert.equal(chief.userData.personId,72);assert.equal(chief.userData.highVisibility.userData.color,'yellow');
  assert.equal(member.userData.personId,71);assert.equal(member.userData.highVisibility.userData.color,'orange');
@@ -47,7 +47,7 @@ for(const kind of ['FPT','CCF','EPA','VSR','VSAV','PC','VPCE']){
  roleState.calls[0].type='INC';applyEngineInsignia(chief,unit,0);assert(!chief.userData.highVisibility.visible,'pas de gilet hors accident');roleState.calls[0].type='AVP';
 }
 applyEngineInsignia(avatar,{kind:'VLCG',call:15,crewIds:[73]},0);assert.equal(avatar.userData.highVisibility.userData.color,'white');
-assert.equal(avatar.userData.highVisibility.userData.body.material.color.getHexString(),'f0f1e9');
+assert.equal(avatar.userData.highVisibility.userData.args.color,'#f0f1e9');
 const reusedVest=avatar.userData.highVisibility;setHighVisibility(avatar,true,'orange');assert.equal(avatar.userData.highVisibility,reusedVest);
 setInsigniaState(null);
 console.log('PASS white command, yellow actual chief and orange crew on fires and other interventions; reuse and removal');

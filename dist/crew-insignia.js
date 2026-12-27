@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {crewIdentity} from './crew-identity.js';
+import {crewIdentity,isWoman} from './crew-identity.js';
+import {recolorHat,setFace,setGear,setPatch} from './human-model.js';
 let state;
 const geometries=new Map(),material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.85});material.userData.shared=true;
 export function setInsigniaState(value){state=value;}
@@ -21,9 +22,9 @@ function geometry(grade){
 export function applyPersonInsignia(model,person,profile=state?.playerProfile){
  if(!model||!person){if(model?.userData.rankPatch)model.userData.rankPatch.visible=false;return;}
  const identity=crewIdentity(person,profile),grade=identity.grade;let patch=model.userData.rankPatch;
- if(!patch){patch=new T.Mesh(geometry(grade).clone(),material);patch.userData.grade=grade;patch.name='Galon de poitrine';patch.position.set(.085,1.25,.245);model.add(patch);model.userData.rankPatch=patch;}
+ if(!patch){patch=new T.Mesh(geometry(grade).clone(),material);patch.userData.grade=grade;patch.name='Galon de poitrine';model.add(patch);model.userData.rankPatch=patch;setPatch(model);}
  if(patch.userData.grade!==grade){patch.geometry.dispose();patch.geometry=geometry(grade).clone();patch.userData.grade=grade;}
- patch.visible=true;model.userData.personId=person.id;model.userData.personGrade=grade;
+ patch.visible=true;if(model.userData.personId!==person.id&&person.role!=='captain')setFace(model,person.id,isWoman(identity.name));model.userData.personId=person.id;model.userData.personGrade=grade;
 }
 export function applyEngineInsignia(model,engine,index=0){
  const ids=engine?.crewIds||[],roster=engine?.localVolunteer?engine.localCrew:state?.roster;
@@ -38,28 +39,17 @@ export function applyEngineInsignia(model,engine,index=0){
  setHighVisibility(model,state?.calls?.some(c=>c.id===engine?.call&&c.status!=='closed'&&(c.type==='AVP'||color==='white')),color);
 }
 
-const vestMaterials={white:new T.MeshStandardMaterial({color:'#f0f1e9',roughness:.85}),yellow:new T.MeshStandardMaterial({color:'#dbe83d',roughness:.85}),orange:new T.MeshStandardMaterial({color:'#ef832a',roughness:.85}),stripe:new T.MeshStandardMaterial({color:'#e4e9df',roughness:.55})};
-for(const m of Object.values(vestMaterials))m.userData.shared=true;
+const VEST={white:'#f0f1e9',yellow:'#dbe83d',orange:'#ef832a'};
 export function setHighVisibility(model,enabled,color='yellow'){
- if(!model)return;let vest=model.userData.highVisibility;
- if(!vest&&enabled){vest=new T.Group();vest.name='Gilet haute visibilité';model.add(vest);model.userData.highVisibility=vest;
- const add=(w,h,d,x,y,z,material)=>{const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);vest.add(mesh);return mesh;};
- vest.userData.body=add(.57,.59,.42,0,1.1,0,vestMaterials[color]);
- for(const y of [.91,1.05])add(.585,.055,.435,0,y,0,vestMaterials.stripe);
- for(const x of [-.18,.18])for(const z of [-.217,.217])add(.045,.27,.01,x,1.245,z,vestMaterials.stripe);
- }
- if(vest){vest.visible=!!enabled;vest.userData.body.material=vestMaterials[color]||vestMaterials.yellow;vest.userData.color=color;}
- if(model.userData.rankPatch)model.userData.rankPatch.position.z=.245;
+ if(!model)return;if(model.userData.outfit==='command'){enabled=true;color='white';}
+ let vest=model.userData.highVisibility;if(!vest&&!enabled)return;
+ if(!vest||enabled&&vest.userData.color!==color){vest=setGear(model,'vest','Gilet haute visibilité',{color:VEST[color]||VEST.yellow});vest.userData.color=color;model.userData.highVisibility=vest;}
+ if(vest.visible!==!!enabled||!vest.userData.placed){vest.visible=!!enabled;vest.userData.placed=true;if(model.userData.rankPatch)setPatch(model);}
 }
 
-// Game convention: yellow command helmet and a radio, retaining actual rank/EPI.
-const chiefYellow=new T.MeshStandardMaterial({color:'#e6b830',roughness:.45});chiefYellow.userData.shared=true;
-const chiefBlack=new T.MeshStandardMaterial({color:'#253139',roughness:.8});chiefBlack.userData.shared=true;
+// Convention du jeu : casque jaune, radio et pattes d'épaule pour le chef d'agrès, grade et EPI réels conservés.
 function markChief(model){
  if(!model||model.userData.chiefMarked)return;model.userData.chiefMarked=true;model.userData.operationalRole='chef-agres';model.name='Chef d’agrès';
- const helmet=model.userData.interventionHelmet;
- if(helmet){const shell=helmet.children[0]?.material;for(const part of helmet.children)if(part.isMesh&&part.material===shell)part.material=chiefYellow;}
- const add=(w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);model.add(o);return o;};
- add(.15,.23,.09,-.17,1.22,.205,chiefBlack).name='Radio chef d’agrès';add(.018,.18,.018,-.21,1.42,.205,chiefBlack);
- for(const x of[-.2,.2])add(.14,.035,.3,x,1.425,0,chiefYellow).name='Repère de fonction';
+ if(model.userData.interventionHelmet)recolorHat(model,'#e6b830');
+ setGear(model,'chief','Radio chef d’agrès');
 }

@@ -1,3 +1,4 @@
+import {patrolOfficer,FORCE_LOOK} from './outfits.js';
 import {setHighVisibility} from './crew-insignia.js';
 import {applyServiceSignals} from './service-signals.js';
 import * as T from 'three';
@@ -68,7 +69,7 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
   applyServiceSignals(model,'police');installBlueLedEffects(model);installAmberEffects(model);
   if(!info.unmarked&&model.userData.bodyStyle==='renault-scenic')scenicLivery(model,force);
   const beatRoads=beat({force}),road=beatRoads[i*5%beatRoads.length],dx=road.b[0]-road.a[0],dz=road.b[1]-road.a[1],d=Math.hypot(dx,dz);model.position.set((road.a[0]+road.b[0])/2-dz/d*2.1,.2,(road.a[1]+road.b[1])/2+dx/d*2.1);model.rotation.y=Math.atan2(dx,dz);
-  const officers=[person(world,0,0,info.uniform),person(world,0,0,info.uniform)];officers.forEach(p=>p.visible=false);
+  const officers=[patrolOfficer(world,FORCE_LOOK[force]),patrolOfficer(world,FORCE_LOOK[force])];officers.forEach(p=>p.visible=false);
   const n=units.filter(v=>v.force===force).length+1;
   units.push({id:force==='PN'?'Police '+n:force+' '+n,force,kind:'POLICE',size:2,model,officers,status:'patrol',service:true,segment:1,call:null,path:null,patrolIndex:i*5,stall:0});
  }

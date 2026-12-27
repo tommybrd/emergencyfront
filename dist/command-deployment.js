@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {box,cylinder,sign,person} from './models.js';
+import {box,cylinder,sign,person,dressedPerson} from './models.js';
 import {applyEngineInsignia} from './crew-insignia.js';
 import {block} from './roads.js';
 const clamp=v=>Math.max(0,Math.min(1,v));
@@ -25,7 +25,7 @@ function create(e){
  const mast=new T.Group();root.add(mast);mast.position.set(-.8,3.35,-3.3);cylinder(mast,.055,.065,3,'#b4c2c3',0,1.5,0,10);box(mast,.65,.1,.16,'#596c73',0,3.02,0);for(const x of[-.25,.25])cylinder(mast,.018,.018,.75,'#30434a',x,3.4,0,6);
  const chairs=[];for(const z of[-.7,.6]){const c=new T.Group();root.add(c);c.position.set(3.85,0,z-1.2);box(c,.43,.07,.43,'#304c60',0,.5,0);box(c,.07,.45,.43,'#304c60',.22,.74,0);for(const x of[-.17,.17])for(const zz of[-.17,.17])box(c,.04,.5,.04,'#8eaaa9',x,.25,zz);chairs.push(c);}
  const cones=[];for(const [x,z]of[[1.7,2.3],[4.4,2.3],[4.4,-4.3],[1.7,-4.3]]){const c=new T.Group();root.add(c);c.position.set(x,0,z);box(c,.48,.06,.48,'#28363a',0,.03,0);cylinder(c,0,.18,.55,'#ec8738',0,.31,0,10);cylinder(c,.07,.11,.12,'#e8e9d2',0,.32,0,10);cones.push(c);}
- const crew=Array.from({length:Math.min(3,e.crew||e.size||3)},()=>person(root,0,0,'#344859'));
+ const crew=Array.from({length:Math.min(3,e.crew||e.size||3)},()=>dressedPerson(root,0,0,'station'));
  root.traverse(o=>{if(o.userData.signText)o.scale.x=side;});
  return {root,awning,work,board,generator,cable,mast,chairs,cones,crew,side,progress:e.pcDeploymentProgress||0};
 }

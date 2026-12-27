@@ -23,7 +23,7 @@ export function createPlayerHome(world){
  box(root,1.05,1.6,.9,'#c3ae96',31,5.1,121);
  const [bx,bz]=PLAYER_HOME.bed;box(root,2.25,.45,3.7,'#836d54',bx,.55,bz);box(root,2.1,.2,3.5,'#d4dacf',bx,.88,bz);box(root,1.8,.2,.7,'#e8e5d9',bx,1.02,bz-1.35);
  box(root,1.8,.65,1.1,'#927b5e',31,0.75,bz-1.5);box(root,3.5,.9,1.6,'#647b77',22,.85,129);box(root,3.6,.4,.3,'#647b77',22,1.4,129.7);box(root,2,.45,1.5,'#a58c6c',22,.55,126.9);
- const sleeper=person(root,bx,bz,'#829096');sleeper.userData.role='player-sleeper';sleeper.rotation.x=-Math.PI/2;sleeper.position.y=1.02;sleeper.visible=false;
+ const sleeper=person(root,bx,bz,'#829096');sleeper.userData.role='player-sleeper';sleeper.rotation.x=-Math.PI/2;sleeper.position.y=1.14;sleeper.visible=false;
  const blanket=box(root,1.95,.15,2.2,'#7d9298',bx,1.14,bz+.37);
  for(const zz of[z-12,z+12])box(root,21,.65,.2,'#c0b9a0',24,.5,zz);box(root,.2,.65,24,'#c0b9a0',34.5,.5,z);tree(root,36,132,.65,1);
  const porch=box(root,.14,.25,.3,new T.MeshStandardMaterial({color:'#b7aa7c',emissive:'#ffe4a5',emissiveIntensity:0}),16.2,2.6,126.4);

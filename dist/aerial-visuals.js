@@ -1,3 +1,4 @@
+import {holdForward} from './human-model.js';
 import {applyEngineInsignia} from './crew-insignia.js';
 import {disposeObject} from './dispose.js';
 import * as T from 'three';
@@ -13,15 +14,15 @@ export function createAerialVisuals(world,engines){
   const tube=(color,radius,water=false)=>{const shape=dynamicTube(24,6),mesh=new T.Mesh(shape.geometry,water?new T.MeshBasicMaterial({color,transparent:true,opacity:.7,depthWrite:false}):new T.MeshStandardMaterial({color}));g.add(mesh);return{shape,mesh,radius};};
   const feed=tube('#d6c5a1',.115),riser=tube('#d6c5a1',.09),jet=tube('#c6f4ff',.18,true);
   const nozzle=cylinder(rig.basket,.1,.085,.7,'#343e44',0,1,.5,8);nozzle.visible=false;
-  const operator=person(rig.basket,0,0,'',true);operator.scale.setScalar(.8);
-  const medic=medicalResponder(rig.basket);setInterventionHelmet(medic,true);medic.scale.setScalar(.8);
+  const operator=person(rig.basket,0,0,'',true);operator.scale.setScalar(.9);holdForward(operator);
+  const medic=medicalResponder(rig.basket);setInterventionHelmet(medic,true);medic.scale.setScalar(.9);
   const worker=person(g,0,0,'',true),reel=new T.Mesh(new T.TorusGeometry(.38,.1,6,12),new T.MeshStandardMaterial({color:'#d6c5a1'}));g.add(reel);
   const stretcher=new T.Group();rig.basket.add(stretcher);stretcher.position.set(1.06,.38,0);
   box(stretcher,.76,.12,2,'#e6a441',0,0,0);box(stretcher,.65,.08,1.8,'#597d81',0,.1,0);
   for(const x of[-.4,.4])box(stretcher,.035,.2,2.1,'#d2d5ca',x,.12,0);
   for(const z of[-.75,.75])box(stretcher,1,.07,.07,'#d2d5ca',-.35,-.16,z);
   const bearers=[medicalResponder(g),medicalResponder(g)];bearers.forEach(p=>p.visible=false);
-  const patient=person(stretcher,0,0,'#a47863');patient.scale.setScalar(.7);patient.rotation.x=-Math.PI/2;patient.position.set(0,.23,.6);
+  const patient=person(stretcher,0,0,'#a47863');patient.scale.setScalar(.94);patient.rotation.x=-Math.PI/2;patient.position.set(0,.28,.8);
   records.set(e,{g,rig,feed,riser,jet,nozzle,operator,medic,worker,reel,stretcher,patient,bearers,lastGeometry:-Infinity});
  }
  engines.forEach(add);

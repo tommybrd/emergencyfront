@@ -1,3 +1,4 @@
+import {HAND} from './human-model.js';
 import * as T from 'three';
 import {box,cylinder,mat} from './models.js';
 import {walkRoute} from './building-actions.js';
@@ -33,9 +34,9 @@ export function updateEquipmentLockers(e,c,t,minute){
  return scene&&age>=0&&age<2.2&&c.complication?.status!=='active'&&!e.aerial?.mode&&!e.extricationTask&&!(e.hoses||[]).some(h=>h.progress>.05)?clamp(age/2.2):null;
 }
 export function createCarryTool(worker,kind){
- const tool=new T.Group();tool.name='Matériel porté depuis le véhicule';worker.children[4].add(tool);tool.position.set(0,-.28,.14);tool.visible=false;
- if(['VSAV','VLI','VTU','PC','VPCE'].includes(kind)){box(tool,.38,.27,.2,kind==='PC'?'#637b79':'#c63535',0,0,0);box(tool,.17,.04,.08,'#2a373d',0,.16,0);}
- else{const reel=new T.Mesh(new T.TorusGeometry(.24,.07,6,12),mat('#c6b795'));tool.add(reel);box(tool,.055,.055,.42,'#404d50',.15,0,0);}
+ const tool=new T.Group();tool.name='Matériel porté depuis le véhicule';worker.children[4].add(tool);tool.position.set(...HAND);tool.rotation.x=.9;tool.visible=false;
+ if(['VSAV','VLI','VTU','PC','VPCE'].includes(kind)){box(tool,.38,.27,.2,kind==='PC'?'#637b79':'#c63535',0,-.17,0);box(tool,.17,.04,.08,'#2a373d',0,-.01,0);}
+ else{const reel=new T.Mesh(new T.TorusGeometry(.24,.07,6,12),mat('#c6b795'));reel.position.y=-.24;tool.add(reel);box(tool,.045,.045,.3,'#404d50',0,-.01,0);}
  return tool;
 }
 export function prepareCrew(e,worker,tool,phase,end,t){

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {box,cylinder,person} from './models.js';
+import {box,cylinder,dressedPerson} from './models.js';
 import {nearestRoad,projectRoad} from './roads.js';
 import {streetRoute,smoothRoute} from './route3d.js';
 import {clearPlacement,clearMove} from './vehicle-spacing.js';
@@ -24,7 +24,7 @@ export function towTruck(world){
  const headlights=[];for(const side of[-1,1])headlights.push(box(g,.4,.22,.06,new T.MeshStandardMaterial({color:'#fff4d6',emissive:'#ffe4aa',emissiveIntensity:0}),side*.85,1.03,3.81));
  g.userData={kind:'VTU',length:8.1,wheels,headlights,amber,deck,ramp};return g;
 }
-function municipalWorker(parent,p){const model=person(parent,...p,'#d88836');box(model,.62,.34,.37,'#d8e28d',0,1.12,0);const broom=new T.Group();model.add(broom);const shaft=cylinder(broom,.025,.025,1.2,'#b7a783',.45,.65,.35,6);shaft.rotation.z=-.2;box(broom,.52,.12,.16,'#656855',.57,.1,.35);model.userData.broom=broom;return model;}
+function municipalWorker(parent,p){const model=dressedPerson(parent,...p,'worker',{top:'#c9702c',vest:'#d8e23c'});const broom=new T.Group();model.add(broom);const shaft=cylinder(broom,.025,.025,1.2,'#b7a783',.45,.65,.35,6);shaft.rotation.z=-.2;box(broom,.52,.12,.16,'#656855',.57,.1,.35);model.userData.broom=broom;return model;}
 function walk(model,target,minutes,clock){const dx=target[0]-model.position.x,dz=target[1]-model.position.z,d=Math.hypot(dx,dz),step=Math.min(d,minutes*3.84);if(d>.01){model.position.x+=dx/d*step;model.position.z+=dz/d*step;model.rotation.y=Math.atan2(dx,dz);}model.children[1].rotation.x=d>.2?Math.sin(clock*6)*.4:0;model.children[2].rotation.x=-model.children[1].rotation.x;return d<=step+.05;}
 
 export function createRoadClearance(world,{engines,vehicles,advance,release=()=>{},perimeter=()=>null,maxVehicles=2}){

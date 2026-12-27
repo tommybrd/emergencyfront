@@ -1,7 +1,7 @@
 // Équipes spécialisées départementales : elles viennent de loin, sur demande du centre.
 // Délais, durées et planning : équilibrage de jeu. Planning propre à la garde, sans hasard partagé.
 import * as T from 'three';
-import {vehicle,person,sign} from './models.js';
+import {vehicle,sign,dressedPerson,lightHelmet} from './models.js';
 import {roads,streetRoute} from './roads.js';
 import {smoothRoute} from './route3d.js';
 import {reserveParking} from './parking.js';
@@ -51,7 +51,7 @@ export function createSpecialists(world,{advance,actors,release}){
  function build(team){
   const info=TEAMS[team],model=vehicle(world,'VTU',info.color);model.name=info.label;model.visible=false;model.userData.kind='SPECIALIST';installRotaryBeacons(model);installBlueLedEffects(model);
   for(const side of[-1,1]){const label=sign(model,info.short,1.8,.36,side*1.2,1.3,0,info.color,'#14181b');label.rotation.y=side*Math.PI/2;}
-  const crew=[0,1,2].map(()=>{const p=person(world,0,0,info.color);p.visible=false;return p;});
+  const crew=[0,1,2].map(()=>{const p=dressedPerson(world,0,0,'specialist',{top:info.color});lightHelmet(p,info.color);p.visible=false;return p;});
   return {id:`${info.short} ${units.filter(u=>u.team===team).length+1}`,team,kind:'SPECIALIST',service:true,model,crew,status:'called',segment:1,path:null,call:null};
  }
  function route(v,target,parking=null){const p=v.model.position;v.parking=parking;v.path=smoothRoute(parking?[...streetRoute([p.x,p.z],parking.entry,{startYaw:v.model.rotation.y,endYaw:parking.yaw}),parking.approach,parking.target]:streetRoute([p.x,p.z],target,{startYaw:v.model.rotation.y}));v.segment=1;}

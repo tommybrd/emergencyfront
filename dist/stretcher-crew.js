@@ -5,7 +5,7 @@ export function stretcherEnd(stretcher,index){
  return new T.Vector3(0,0,index===0?STRETCHER_END:-STRETCHER_END).applyAxisAngle(up,stretcher.rotation.y).add(stretcher.position).setY(0);
 }
 export function stretcherGrip(person,carrying){
- person.children[3].rotation.x=person.children[4].rotation.x=carrying?-1.05:0;
+ person.children[3].rotation.x=person.children[4].rotation.x=carrying?-.5:0;
 }
 export function placeStretcherBearer(person,stretcher,index,moving=false,phase=0){
  person.position.copy(stretcherEnd(stretcher,index));

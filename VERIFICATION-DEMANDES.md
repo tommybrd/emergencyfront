@@ -967,3 +967,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Demandes : un seul bouton orange propre comme les bleus, le PC devient VPC, plus de VPCE.
 - Vérifié à l’image sur le VSAV 1 et le VPC, touche éteinte puis allumée ; tests `field-controls`, `lance-variable`, `fleet-layout`, `station-config`, `guard-features`.
 - Le nouveau modèle du VPC (ZE45_GaminG) n’est pas publié : sa fiche interdit les versions modifiées, l’accord de l’auteur est attendu.
+
+## Personnages plus réalistes v283 — 27 décembre 2026
+
+- Demande : rendre les personnages plus réalistes. Maquette validée avant le code.
+- Vérifié à l’image : les 17 tenues, feu de poubelle avec lance établie, malaise jusqu’au chargement dans le VSAV, passants.
+- Fluidité mesurée sur ordinateur contre la v282, aux mêmes points de vue : temps de rendu équivalent. Non mesurée sur téléphone.

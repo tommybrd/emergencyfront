@@ -1002,3 +1002,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Boîtier de commande : une seule touche ORANGE, du même modèle que les gyrophares bleus, allume ou coupe le balisage. Le choix du sens reste proposé sous les touches, rampe allumée, pour les engins qui ont une rampe complète.
 - Le PC 41 s’appelle VPC partout : parc, garages, radio, « Composer les CIS ».
 - Le VPCE et sa berce quittent le CIS Centre et ne se choisissent plus. Les gardes et compositions enregistrées sont reprises : son personnel est libéré.
+
+## Personnages plus réalistes v283 — 27 décembre 2026
+
+- Tous les personnages du jeu sont refaits : corps et visage modelés, mains, tissus, bandes réfléchissantes, casque F1, ARI, sacs et radios. Pompiers, SAMU, police, gendarmerie, hôpital, plongeurs, ouvriers, passants et victimes.
+- Huit visages, hommes et femmes. Chaque membre du personnel garde le sien d’une garde à l’autre, accordé à son prénom.
+- Trois niveaux de détail selon la distance : complet de près, allégé dans la rue, simple au loin.
+- Les gestes suivent : lance tenue à deux mains, binôme derrière le porte-lance, brancard porté par les poignées, victimes allongées sur le dos, pieds posés sur la chaussée et le trottoir.

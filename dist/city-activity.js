@@ -1,3 +1,4 @@
+import {setGear,setHat,wear} from './human-model.js';
 import * as T from 'three';
 import {box,cylinder,sign,person} from './models.js';
 import {block} from './roads.js';
@@ -20,7 +21,7 @@ export function createCityActivity(world){
  const label=sign(staticRoot,'ÉCOLE DES DEUX RIVES',school.w*.88,.75,sx,3,sz+.65,'#657e8a','#fff0ca');label.rotation.y=Math.PI;
  for(const x of[sx-3,sx+3]){cylinder(staticRoot,.1,.11,1.25,'#b76446',x,.62,sz-1,8);box(staticRoot,.4,.22,.4,'#d8ca67',x,1.3,sz-1);}
  for(const side of[-1,1]){box(staticRoot,school.w*.35,.04,.9,'#87916e',sx+side*school.w*.31,.1,sz-.3);box(staticRoot,school.w*.35,.75,.065,'#6b8b82',sx+side*school.w*.31,.48,sz-1.4);}
- for(let i=0;i<6;i++){const start=[sx-7+i*2,sz-3],end=[sx+(i%2?1:-1),sz];const child=actor('school',i%2?'#bb8f59':'#7e769b',walkRoute(start,end),i<4?.72:1,i);if(child&&i<4){box(child,.34,.4,.17,['#d45b48','#517c9a'][i%2],0,1.05,-.24);}}
+ for(let i=0;i<6;i++){const start=[sx-7+i*2,sz-3],end=[sx+(i%2?1:-1),sz];const child=actor('school',i%2?'#bb8f59':'#7e769b',walkRoute(start,end),i<4?.72:1,i);if(child&&i<4)setGear(child,'rucksack','Cartable',{color:['#d45b48','#517c9a'][i%2]});}
  // Customers walk to shopfronts and stay at the café terrace at opening hours.
  for(const [i,x]of[22,93,118].entries()){
   const start=[x-5,4.5],end=[x+2,2];actor(i===1?'cafe':'shops',['#bc8767','#7a9573','#96829a'][i],walkRoute(start,end),1,i);
@@ -32,7 +33,7 @@ export function createCityActivity(world){
  actor('promenade','#9a765f',[[141,56],[141,108],[141,154]],1,2);
  // Deliveries, parks and public events give each district a distinct rhythm.
  visualRandom(()=>{
-  for(let i=0;i<2;i++){const courier=actor('delivery',i?'#6f8492':'#9b765a',walkRoute([12+i*8,-3],[23+i*8,2]),1,6+i);if(courier)box(courier,.48,.55,.3,'#806443',0,1.08,-.28);}
+  for(let i=0;i<2;i++){const courier=actor('delivery',i?'#6f8492':'#9b765a',walkRoute([12+i*8,-3],[23+i*8,2]),1,6+i);if(courier)setGear(courier,'rucksack','Sac de livraison',{color:'#806443'});}
   for(let i=0;i<3;i++)actor('park',['#78906e','#8d7085','#6e8298'][i],[[250+i*2,82],[270+i*3,95],[286+i*2,84]],i===0?.75:1,8+i);
   for(let i=0;i<4;i++)actor('market',['#a66f59','#718a72','#6d8194','#a08a5f'][i],[[50+i*2,-49],[60+i*3,-44],[72+i*2,-49]],1,12+i);
   for(let i=0;i<6;i++)actor('stadium',['#825e55','#667f96','#a08056'][i%3],[[304+i,95],[318+i*.5,95],[327-i,91]],1,18+i);
@@ -46,7 +47,7 @@ export function createCityActivity(world){
  sign(staticRoot,'TRAVAUX · RÉNOVATION',site.w*.8,.6,x,1.25,z+4.12,'#d3ac5f','#263638');
  for(let i=0;i<3;i++){
   const m=actor('work',['#6c8585','#9a8564','#71818e'][i],walkRoute([x-5+i*3,z+2],[x+5-i*2,z+2]),1,i);
-  if(m){box(m,.55,.35,.33,'#dfb550',0,1.18,0);cylinder(m,.26,.26,.14,'#e3bf55',0,1.84,0,10);}
+  if(m){wear(m,'worker',{top:['#6c8585','#9a8564','#71818e'][i]});setHat(m,'worker','#e3bf55','Casque de chantier');}
  }
  const wheelbarrow=new T.Group();staticRoot.add(wheelbarrow);wheelbarrow.position.set(x+4,0,z+3);box(wheelbarrow,.8,.35,1.1,'#638987',0,.68,0);const wheel=cylinder(wheelbarrow,.2,.2,.15,'#2f3b3b',0,.23,.65,10);wheel.rotation.z=Math.PI/2;for(const xx of[-.3,.3])box(wheelbarrow,.055,.055,1.8,'#728780',xx,.46,-.15);
  batchStatic(staticRoot);

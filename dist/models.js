@@ -1,7 +1,8 @@
 import {dusterModel} from './duster.js';import {scenicModel,scenicLivery,SCENIC_SKINS} from './scenic.js';import {masterModel} from './master.js';
 import {equipmentLocker} from './equipment-maneuvers.js';
 import {installVehicleLivery} from './vehicle-livery.js';
-import {applyPersonInsignia} from './crew-insignia.js';
+import {applyPersonInsignia,setHighVisibility} from './crew-insignia.js';
+import {createHuman,wear,setHat,setGear} from './human-model.js';
 import {installRollingWheels} from './wheel-motion.js';
 import {importedVehicle,importedPolice,importedEngine,modelFor,modelReady,mountImportedPlate} from './vehicle-models.js';
 import {registerWalker} from './walk-animation.js';
@@ -17,23 +18,19 @@ export function cylinder(parent,r1,r2,h,color,x=0,y=0,z=0,n=12){const m=new T.Me
 export function textTexture(text,{background='#cf372a',color='#ffffff',size=64,width=512,height=128}={}){const c=document.createElement('canvas');c.width=width;c.height=height;const x=c.getContext('2d');if(background){x.fillStyle=background;x.fillRect(0,0,width,height);}x.fillStyle=color;x.font=`bold ${size}px Arial`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,width/2,height/2,width-16);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
 export function sign(parent,text,w,h,x,y,z,bg='#f0e7d3',fg='#32393a'){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:textTexture(text,{background:bg,color:fg}),transparent:bg===null,depthWrite:bg!==null,side:T.DoubleSide}));m.position.set(x,y,z);m.userData.signText=text;m.userData.signStyle={background:bg,color:fg};m.userData.liveryDecal=/CIS CENTRE|SAPEURS-POMPIERS|AMBULANCE|INFIRMIER|SMUR|SAMU|CHEF DE GARDE|POSTE DE COMMANDEMENT|BERCE ALIMENTATION|SECOURS ROUTIER|CCGC/.test(text);parent.add(m);return m;}
 export function tree(parent,x,z,size=1,type=0){const g=new T.Group();g.userData.treeClearance=1.15*size;g.position.set(x,0,z);g.scale.setScalar(size);size=1;parent.add(g);cylinder(g,.2*size,.32*size,3*size,'#6c5745',0,1.5*size,0,6);const palette=['#53754b','#718b50','#3e6b58','#89924c'];for(let i=0;i<3;i++){const m=new T.Mesh(new T.IcosahedronGeometry((1.65-i*.28)*size,1),mat(palette[type%4]));m.position.set(i===1?.65*size:i===2?-.55*size:0,(3.6+i*.6)*size,i===2?.5*size:0);m.scale.y=1.1;m.castShadow=true;g.add(m);}return g;}
-export function person(parent,x,z,color='#394e66',firefighter=false){const g=new T.Group();g.position.set(x,0,z);parent.add(g);g.userData.person=true;registerWalker(g);const body=box(g,.52,.73,.3,firefighter?'#323b39':color,0,1.06,0);box(g,.2,.63,.23,'#273039',-.15,.43,0);box(g,.2,.63,.23,'#273039',.15,.43,0);box(g,.14,.64,.18,firefighter?'#323b39':color,-.36,1.01,0);const arm=box(g,.14,.64,.18,firefighter?'#323b39':color,.36,1.01,0);const head=new T.Mesh(new T.SphereGeometry(.23,8,6),mat('#c99775'));head.position.y=1.65;g.add(head);if(firefighter){g.userData.interventionHelmet=helmetF1(g);box(g,.54,.09,.32,'#dad474',0,.98,0);box(g,.22,.11,.25,'#dbd77c',-.15,.43,0);box(g,.22,.11,.25,'#dbd77c',.15,.43,0);breathingApparatus(g);arm.rotation.x=-1;}return g;}
-// ARI : dossard noir, bouteille et sangles posés PAR-DESSUS le gilet (z ±.22), masque pendu sur la poitrine.
-export function breathingApparatus(g){const a=new T.Group();a.name='Appareil respiratoire isolant';g.add(a);g.userData.breathingApparatus=a;
- box(a,.36,.62,.05,'#1f2528',0,1.08,-.245);cylinder(a,.12,.12,.56,'#c8ced0',0,1.04,-.36,10);cylinder(a,.122,.122,.06,'#d23b2f',0,1.29,-.36,10);cylinder(a,.04,.04,.1,'#2b3134',0,1.37,-.36,6);
- for(const x of[-.15,.15]){box(a,.06,.6,.03,'#1f2528',x,1.1,.235);box(a,.06,.05,.47,'#1f2528',x,1.39,0);}box(a,.5,.07,.03,'#1f2528',0,.86,.235);
- box(a,.2,.17,.07,'#2b3134',0,1.18,.27);box(a,.15,.1,.03,'#9fb7bf',0,1.21,.31);return a;}
+// Personne du jeu : civile à la couleur donnée, ou sapeur-pompier en tenue de feu sous ARI.
+export function person(parent,x,z,color='#394e66',firefighter=false){
+ const g=createHuman(parent,x,z,firefighter?'fire':'civil',firefighter?{}:{top:color});registerWalker(g);
+ if(firefighter){helmetF1(g);breathingApparatus(g);}return g;
+}
+export function dressedPerson(parent,x,z,look,options={}){const g=createHuman(parent,x,z,look,options);registerWalker(g);return g;}
+export function helmetF1(g,color='#dfe4e6'){return g.userData.interventionHelmet=setHat(g,'f1',color,'Casque F1');}
+export function lightHelmet(g,color,options={},name='Casque F2'){return g.userData.interventionHelmet=setHat(g,'f2',color,name,options);}
+// ARI : bouteille, dosseret et sangles par-dessus le gilet, masque pendu sur la poitrine ou porté.
+export function breathingApparatus(g,mask=false){return g.userData.breathingApparatus=setGear(g,'ari','Appareil respiratoire isolant',{mask});}
 export function forestResponder(parent,x=0,z=0){
- const g=person(parent,x,z,'#c97932');g.name='Sapeur-pompier · feux de forêt';g.userData.uniform='forest';
- for(const side of[-1,1]){box(g,.22,.08,.25,'#e2dd8b',side*.15,.43,0);box(g,.16,.07,.2,'#e2dd8b',side*.36,1.02,0);}
- box(g,.54,.08,.32,'#e2dd8b',0,.99,0);box(g,.05,.51,.025,'#555046',0,1.12,.165);
- const helmet=new T.Group();helmet.name='Casque léger feux de forêt';g.add(helmet);g.userData.interventionHelmet=helmet;
- const shell=new T.Mesh(new T.SphereGeometry(.265,12,8,0,Math.PI*2,0,Math.PI*.57),mat('#e0c13b'));shell.position.y=1.76;helmet.add(shell);
- box(helmet,.51,.045,.35,'#e0c13b',0,1.76,.1);
- box(helmet,.41,.28,.035,'#827653',0,1.57,-.23);
- box(helmet,.4,.12,.035,'#293d44',0,1.83,.23);box(helmet,.32,.07,.045,'#93b0b1',0,1.83,.25);
- for(const side of[-1,1])box(helmet,.028,.2,.025,'#4d4d40',side*.18,1.6,.1);
- return g;
+ const g=dressedPerson(parent,x,z,'forest');g.name='Sapeur-pompier · feux de forêt';g.userData.uniform='forest';
+ lightHelmet(g,'#e2bd34',{neck:'#b3591f'},'Casque léger feux de forêt');return g;
 }
 export function vehicle(parent,kind='FPT',color='#bd292b',options={}){
  if(kind==='VSAV')options={...options,ambulanceModel:'cell'};
@@ -131,13 +128,6 @@ function pickupModel(parent,kind='VLCG',hilux=false){
  if(!smur){const hoodBands=chevronPanel(g,.86,1.36,2.28,0,yellow);for(const mesh of hoodBands){const a=mesh.geometry.attributes.position;for(let i=0;i<a.count;i++){const z=a.getY(i);a.setXYZ(i,a.getX(i),1.456-(z-1.3)*.07,z);}mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();}}
  const blueStart=g.children.length;box(g,1.52,.055,.38,black,0,2.17,.08);for(let i=0;i<8;i++){const x=-.665+i*.19;beacons.push(box(g,.17,.14,.25,new T.MeshStandardMaterial({color:'#1856bd',emissive:'#0754ff',emissiveIntensity:0}),x,2.26,.1));rearAmber.push(box(g,.16,.09,.04,new T.MeshStandardMaterial({color:'#dba441',emissive:'#ff9d16',emissiveIntensity:0}),x,1.95,back-.05));}
  const light=new T.PointLight('#0754ff',0,15,2),ring=new T.Mesh(new T.RingGeometry(3.5,3.58,32),mat('#83d3e6'));light.position.set(0,2.5,.1);ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);g.userData={blueParts:g.children.slice(blueStart).filter(p=>p.geometry&&(beacons.includes(p)||p.position.y>2.1)),kind,bodyStyle:'hilux-pickup',playerVehicle:kind==='VLCG'?(hilux?'hilux':'van'):undefined,length:5.2,wheels,headlights,beacons,rearAmber,light,ring};return g;
-}
-export function helmetF1(parent,color='#c5cece'){
- const h=new T.Group();h.name='Casque F1';parent.add(h);
- const shell=new T.Mesh(new T.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI*.67),mat(color,.28,.55));shell.position.set(0,1.73,-.035);shell.scale.set(1,1.04,1.08);h.add(shell);
- box(h,.12,.055,.38,color,0,2.015,-.04);box(h,.5,.065,.12,'#303b3e',0,1.79,.22);
- for(const side of[-1,1]){box(h,.09,.2,.23,color,side*.255,1.62,-.07);box(h,.06,.12,.07,'#262e33',side*.23,1.47,.03);}
- const visor=new T.Mesh(new T.SphereGeometry(.285,12,5,-.88,1.76,.75,.92),mat('#9a8751',.22,.6));visor.position.set(0,1.73,.005);h.add(visor);box(h,.42,.26,.055,'#555e5c',0,1.43,-.245);return h;
 }
 function frontBumper(g,width,y,height,front,color){
  const w=width/2,depth=.24,shape=new T.Shape();
@@ -609,61 +599,31 @@ function pumpRear(g,back,color,lightPump){
 function vsavAmberBar(g,back){for(const x of[-.74,.74])box(g,.11,.06,.04,new T.MeshStandardMaterial({color:'#d8322a',emissive:'#ff2a1c',emissiveIntensity:.25}),x,2.93,back-.07).name='Feu rouge du bandeau arrière';const start=g.children.length;box(g,1.3,.085,.03,'#273034',0,2.93,back-.065);const lamps=Array.from({length:8},(_,i)=>box(g,.135,.055,.04,new T.MeshStandardMaterial({color:'#dc971f',emissive:'#ffa415',emissiveIntensity:.03,roughness:.23}),-.54+i*.154,2.93,back-.085));for(const part of g.children.slice(start))part.userData.amberPart=true;return lamps;}
 function vsavBlueBar(g,back,factor=1){box(g,1.98*factor,.035,.24,'#273034',0,2.93,back+.02);box(g,1.96*factor,.02,.22,'#d0d9d4',0,3.03,back+.02);return Array.from({length:8},(_,i)=>box(g,.205*factor,.07,.2,new T.MeshStandardMaterial({color:'#1856bd',emissive:'#0754ff',emissiveIntensity:.15,roughness:.23}),(-.805+i*.23)*factor,2.985,back+.02));}
 
-export function dressMedicalResponder(g,enabled=true){
- let kit=g.userData.medicalUniform;
- if(!kit){
-  kit={original:g.children.slice(0,5).map(m=>m.material),parts:[],stationParts:[]};g.userData.medicalUniform=kit;
-  const add=(parent,w,h,d,color,x,y,z)=>{const part=box(parent,w,h,d,color,x,y,z);kit.parts.push(part);return part;},station=(parent,w,h,d,color,x,y,z)=>{const part=box(parent,w,h,d,color,x,y,z);kit.stationParts.push(part);return part;};
-  add(g.children[0],.535,.085,.32,'#bd4e45',0,.18,0);
-  add(g.children[0],.535,.05,.325,'#c5d0cd',0,-.2,0);
-  add(g.children[0],.14,.09,.018,'#d9e4df',-.15,.02,.162);
-  for(const i of[1,2]){add(g.children[i],.215,.065,.245,'#bac9c7',0,-.14,0);add(g.children[i],.22,.15,.33,'#1c282f',0,-.28,.035);}
-  for(const i of[3,4]){add(g.children[i],.155,.05,.195,'#b7cacb',0,-.14,0);add(g.children[i],.15,.15,.19,'#8bc9de',0,-.32,0);}
-  // Tenue légère du CIS : tee-shirt bleu nuit à liseré rouge et bandes claires au bas du pantalon.
-  station(g.children[0],.535,.035,.325,'#c84a43',0,.2,0);
-  // Shield sewn onto the outside of the upper sleeve, separate from the rank patch.
-  const badge=new T.Group();badge.name='Écusson de manche';badge.position.set(-.075,.18,0);badge.rotation.y=-Math.PI/2;g.children[3].add(badge);
-  panel(badge,[[-.065,.075,0],[.065,.075,0],[.06,-.035,0],[0,-.085,0],[-.06,-.035,0]],'#dfbf65');
-  panel(badge,[[-.052,.063,.002],[.052,.063,.002],[.046,-.03,.002],[0,-.067,.002],[-.046,-.03,.002]],'#254252');
-  panel(badge,[[0,.046,.004],[.028,-.022,.004],[0,-.048,.004],[-.028,-.022,.004]],'#d75140');
-  kit.stationParts.push(badge);
-  for(const i of[1,2])for(const y of[-.08,-.18])station(g.children[i],.215,.045,.245,'#d7dfdc',0,y,0);
- }
- for(const part of kit.parts)part.visible=enabled;
- for(const part of kit.stationParts)part.visible=!enabled;
- g.children.slice(0,5).forEach((m,i)=>m.material=enabled?mat(i===1||i===2?'#203349':'#29455e'):mat(i===1||i===2?'#1d2b36':'#263b4e'));
- g.userData.uniform=enabled?'ssuap':'station';
-}
+export function dressMedicalResponder(g,enabled=true){const look=enabled?'ssuap':'station';wear(g,look);g.userData.uniform=look;}
 export function dressDepartureResponder(g,e,enabled=true){
- const medical=!e?.firstAid&&['VSAV','VLI','VTU','PC','VPCE','VPL'].includes(e?.kind);
- dressMedicalResponder(g,!!enabled&&medical);
- let kit=g.userData.departureUniform;
- if(!kit&&enabled&&!medical){kit=new T.Group();kit.name='Tenue de départ incendie';g.add(kit);g.userData.departureUniform=kit;
-  box(kit,.55,.07,.33,'#e0df8a',0,.98,0);for(const side of[-1,1]){box(kit,.22,.08,.25,'#e0df8a',side*.15,.43,0);box(kit,.16,.06,.2,'#e0df8a',side*.36,1.03,0);}
- }
- if(kit)kit.visible=!!enabled&&!medical;
- if(enabled&&!medical){for(const i of[0,3,4])g.children[i].material=mat(e?.kind==='CCF'?'#c97932':'#323b39');g.userData.uniform=e?.kind==='CCF'?'forest':'fire';}
- let dive=g.userData.departureDiveKit;
- if(enabled&&e?.kind==='VPL'&&!dive){dive=new T.Group();g.add(dive);g.userData.departureDiveKit=dive;box(dive,.57,.45,.37,'#e78d35',0,1.14,0);cylinder(dive,.125,.125,.65,'#bdcccd',0,1.1,-.33,10);box(dive,.34,.16,.055,'#24343b',0,1.69,.22);}
- if(dive)dive.visible=!!enabled&&e?.kind==='VPL';
- if(enabled&&e?.kind==='VPL'){for(const p of g.userData.medicalUniform?.parts||[])p.visible=false;for(const i of[0,3,4])g.children[i].material=mat('#202d35');g.userData.uniform='diver';}
- setInterventionHelmet(g,!!enabled&&!medical);
+ const medical=!e?.firstAid&&['VSAV','VLI','VTU','PC','VPCE','VPL'].includes(e?.kind),look=!enabled?'station':e?.kind==='VPL'?'diver':medical?'ssuap':e?.kind==='CCF'?'forest':'fire',fire=look==='fire'||look==='forest';
+ wear(g,look);g.userData.uniform=look;
+ if(look==='diver')setHat(g,'dive','#171e22','Cagoule et masque de plongée');
+ else if(look==='forest')lightHelmet(g,'#e2bd34',{neck:'#b3591f'},'Casque léger feux de forêt');
+ else if(look==='fire')helmetF1(g);
+ const hat=g.userData.human.hat;if(hat)hat.node.visible=fire||look==='diver';
 }
+// Un chef de centre en tenue de feu ou en chasuble de commandement garde son casque blanc.
 export function setInterventionHelmet(g,enabled){
- if(!g.userData.interventionHelmet&&enabled)g.userData.interventionHelmet=helmetF1(g,'#e9e8dc');
+ if(['fire','command'].includes(g.userData.outfit))enabled=true;
+ if(!g.userData.interventionHelmet&&enabled)helmetF1(g);
  if(g.userData.interventionHelmet)g.userData.interventionHelmet.visible=!!enabled;
 }
-export function medicalResponder(parent,x=0,z=0){const g=person(parent,x,z,'#29455e');g.name='Sapeur-pompier · secours à personne';dressMedicalResponder(g);return g;}
-export function smurResponder(parent,x=0,z=0){const g=person(parent,x,z,'#f1f1ea');g.name='Personnel SMUR · tenue blanche';g.userData.uniform='smur-white';for(const i of[0,1,2,3,4])g.children[i].material=mat(i===1||i===2?'#e7e9e5':'#f5f5ee');box(g,.54,.055,.325,'#2785bc',0,.93,.01);box(g,.18,.08,.025,'#2785bc',0,1.3,.165);return g;}
-export function captain(parent,x=0,z=0,profile=DEFAULT_PROFILE){const g=person(parent,x,z,'#25364f');g.userData.role='captain';dressCaptain(g,profile);return g;}
+export function medicalResponder(parent,x=0,z=0){const g=dressedPerson(parent,x,z,'ssuap');g.name='Sapeur-pompier · secours à personne';g.userData.uniform='ssuap';return g;}
+export function smurResponder(parent,x=0,z=0){const g=dressedPerson(parent,x,z,'smur');g.name='Personnel SMUR · tenue blanche';g.userData.uniform='smur-white';return g;}
+export function captain(parent,x=0,z=0,profile=DEFAULT_PROFILE){const g=dressedPerson(parent,x,z,'station',{face:'gris'});g.userData.role='captain';dressCaptain(g,profile);return g;}
 export function dressCaptain(g,profile=DEFAULT_PROFILE){
  const key=profile.outfit+':'+profile.grade;g.userData.playerName=profile.name;
  if(g.userData.uniformKey===key)return;
- disposeObject(g.userData.uniform);const uniform=new T.Group();g.add(uniform);g.userData.uniform=uniform;g.userData.uniformKey=key;g.userData.outfit=profile.outfit;g.userData.grade=profile.grade;
- const fire=profile.outfit==='fire',station=profile.outfit==='station';
- for(const i of[0,3,4])g.children[i].material=mat(fire?'#3e4645':'#25364f');
- if(!station){box(uniform,.56,.58,.34,fire?'#3e4645':'#f0f1e9',0,1.12,0);box(uniform,.58,.07,.36,fire?'#dde581':'#e9eeee',0,1,0);helmetF1(uniform,'#e9e8dc');if(fire){for(const side of[-1,1])box(uniform,.21,.09,.25,'#dde581',side*.15,.42,0);box(uniform,.46,.07,.02,'#dde581',0,1.3,.185);box(uniform,.47,.11,.035,'#60717a',0,1.69,.245);}}
- else {box(uniform,.53,.05,.015,'#c95143',0,1.2,.16);}
+ g.userData.uniform='captain:'+key;g.userData.uniformKey=key;g.userData.outfit=profile.outfit;g.userData.grade=profile.grade;
+ wear(g,profile.outfit==='fire'?'fire':'station');
+ if(profile.outfit!=='station')helmetF1(g,'#e9e8dc').visible=true;else if(g.userData.interventionHelmet)g.userData.interventionHelmet.visible=false;
+ setHighVisibility(g,profile.outfit==='command','white');
  applyPersonInsignia(g,{id:1,role:'captain'},profile);
 }
 

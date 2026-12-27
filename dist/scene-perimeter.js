@@ -1,6 +1,6 @@
 import {applyEngineInsignia} from './crew-insignia.js';
 import * as T from 'three';
-import {forestResponder,person,medicalResponder,box,cylinder} from './models.js';
+import {forestResponder,person,medicalResponder,box,cylinder,dressedPerson} from './models.js';
 import {nearestRoad,roads,block} from './roads.js';
 import {planCivilian} from './civilian-routing.js';
 import {disposeObject} from './dispose.js';
@@ -39,7 +39,7 @@ export function createScenePerimeters(world,{engines,vehicles,release=()=>{}}){
    const cleanup=c.roadCleanup&&c.roadCleanup.phase!=='done',holdCleanup=cleanup&&!c.roadCleanup.reopenRequested;
    const needed=holdCleanup||hazardous&&c.status!=='closed'&&c.siteCompletedAt==null&&!!owner;
    if(!r){if(needed&&owner){make(c,owner,minute);owner.perimeterCrew=1;}continue;}
-   if(cleanup&&c.roadCleanup.reopenRequested&&!r.municipal){r.municipal=true;const position=r.worker.position.clone(),yaw=r.worker.rotation.y;disposeObject(r.worker);r.worker=person(r.group,position.x,position.z,'#db913d');r.worker.rotation.y=yaw;box(r.worker,.62,.28,.37,'#d9e58b',0,1.1,0);r.base=r.zone.points[0].slice();}
+   if(cleanup&&c.roadCleanup.reopenRequested&&!r.municipal){r.municipal=true;const position=r.worker.position.clone(),yaw=r.worker.rotation.y;disposeObject(r.worker);r.worker=dressedPerson(r.group,position.x,position.z,'worker',{top:'#c9702c',vest:'#d8e23c'});r.worker.rotation.y=yaw;r.base=r.zone.points[0].slice();}
    const dt=Math.max(0,Math.min(1,minute-r.at));r.at=minute;
    if(needed&&['packing','leaving'].includes(r.phase)){r.phase='laying';r.index=r.cones.findIndex(cone=>!cone.visible);if(r.index<0)r.phase='active';}
    if(!needed&&!['packing','leaving'].includes(r.phase)){r.phase='packing';r.index=r.cones.length-1;r.worker.visible=true;c.perimeter='Repli du balisage';}

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {person,box} from './models.js';
+import {box,dressedPerson} from './models.js';
 import {waterMinutes} from './hydraulics.js';
 export function beginStationRefill(e){
  if(!e.capacity||e.water>=e.capacity-.01)return false;
@@ -21,7 +21,7 @@ export function updateStationRefillVisual(e){
   box(group,.16,.65,.16,'#719491',width+1,.15,back);
   const points=[new T.Vector3(width+1,.4,back),new T.Vector3(width+.9,.03,back-.7),new T.Vector3(.4,.04,back-.8),new T.Vector3(0,.6,back)];
   group.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),16,.055,6,false),new T.MeshStandardMaterial({color:'#c8af70'})));
-  const operator=person(group,width+.7,back-.2,'#263b48');operator.rotation.y=-Math.PI/2;e.stationRefillVisual=group;
+  const operator=dressedPerson(group,width+.7,back-.2,'station');operator.rotation.y=-Math.PI/2;e.stationRefillVisual=group;
  }
  if(e.stationRefillVisual)e.stationRefillVisual.visible=e.status==='refilling';
 }

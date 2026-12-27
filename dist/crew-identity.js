@@ -1,5 +1,7 @@
 import {GRADES} from './player-profile.js';
 const names=['Alexandre','Camille','Julien','Sarah','Thomas','Léa','Hugo','Emma','Lucas','Manon','Antoine','Julie','Maxime','Chloé','Nicolas','Élodie','Baptiste','Clara','Romain','Marine','Adrien','Lucie','Benjamin','Pauline','Mathieu','Anaïs','Quentin','Laura','Simon','Alice','Florian','Margaux','Clément','Mélanie','Valentin','Justine','Guillaume','Audrey','Raphaël','Céline','Dylan','Inès','Pierre','Océane','Vincent','Maëlle','Louis','Amandine','Théo','Charlotte'];
+// Prénoms rangés en alternance : masculin, féminin.
+export const isWoman=name=>names.indexOf(name)%2===1;
 const grades=['Sergent','Caporal','Sapeur','Adjudant','Caporal-chef','Sapeur'];
 export function crewIdentity(p,profile){
  if(p.role==='captain')return {name:profile?.name||p.name||'Vous',grade:GRADES[profile?.grade||p.grade]||'Capitaine',rank:10};

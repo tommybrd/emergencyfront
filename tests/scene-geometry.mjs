@@ -113,11 +113,10 @@ console.log('PASS EPA ladder check on the apron, outside the bay');}
 // Le chef d'agrès (comme les binômes) porte un ARI visible au-dessus de son gilet jaune.
 {const {person}=await import('../dist/models.js');const {setHighVisibility}=await import('../dist/crew-insignia.js');
 const ff=person(new T.Group(),0,0,'',true);setHighVisibility(ff,true,'yellow');
-const ari=ff.userData.breathingApparatus,vestBack=-ff.userData.highVisibility.userData.body.geometry.parameters.depth/2;
+const ari=ff.userData.breathingApparatus,vest=ff.userData.highVisibility;for(const m of[ari,vest])m.geometry.computeBoundingBox();
 assert(ari?.visible,'firefighter carries a breathing apparatus');
-const bottle=ari.children.find(o=>o.geometry?.type==='CylinderGeometry');
-assert(bottle.position.z+bottle.geometry.parameters.radiusTop<vestBack,'bottle sits fully outside the vest');
-assert(ari.children.some(o=>o.position.z>.25),'mask hangs on the chest');
+assert(ari.geometry.boundingBox.min.z<vest.geometry.boundingBox.min.z-.1,'bottle sits outside the vest');
+assert(ari.geometry.boundingBox.max.z>vest.geometry.boundingBox.max.z+.03,'mask hangs on the chest');
 assert(!person(new T.Group(),0,0,'#c97932').userData.breathingApparatus,'no ARI on forest or medical outfits');
 console.log('PASS crew chief and attack crews wear a visible ARI');}
 
