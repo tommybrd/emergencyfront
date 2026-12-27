@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Valmont, un jeu d’urgence open source</title>
-<meta name="description" content="Valmont est un projet open source pour les passionnés de jeux d’urgence : une garde de 24 heures avec les pompiers, le SAMU et la police, dans le navigateur.">
+<title>EmergencyFront, un jeu d’urgence open source</title>
+<meta name="description" content="EmergencyFront est un projet open source pour les passionnés de jeux d’urgence : une garde de 24 heures avec les pompiers, le SAMU et la police, dans le navigateur.">
 <meta name="theme-color" content="#16252b">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -25,6 +25,9 @@ header{display:flex;align-items:center;gap:12px;padding:22px 0}
 .ecusson{display:grid;place-items:center;width:34px;height:41px;background:var(--rouge);clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%);font:700 20px/1 'Barlow Condensed',sans-serif;padding-bottom:4px}
 header b{font:700 24px/1 'Barlow Condensed',sans-serif;margin-right:auto}
 header a{font-size:15px;padding:10px 0}
+header b,header a{white-space:nowrap}
+@media (max-width:420px){header{gap:9px}header b{font-size:21px}header a{font-size:14px}header .num{margin-left:0}}
+@media (max-width:345px){.ecusson{display:none}}
 
 .debut{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(28px,4vw,56px);align-items:center;padding:36px 0 72px}
 h1{font-size:clamp(38px,4.3vw,54px)}
@@ -137,7 +140,7 @@ footer p{margin-right:auto}
 </head>
 <body>
 <header>
- <span class="ecusson" aria-hidden="true">41</span><b>Valmont <span class="num">v<span data-version>280</span></span></b>
+ <span class="ecusson" aria-hidden="true">41</span><b>EmergencyFront <span class="num">v<span data-version>280</span></span></b>
  <a href="https://github.com/tommybrd/emergencyfront">Code source</a>
 </header>
 
@@ -145,7 +148,7 @@ footer p{margin-right:auto}
 <div class="debut">
  <div>
   <h1>Un jeu open source pour les passionnés de jeux d’urgence</h1>
-  <p>Valmont est une simulation de secours dans une ville en 3D. On y tient une garde de 24 heures avec les pompiers, le SAMU et la police.</p>
+  <p>EmergencyFront est une simulation de secours dans Valmont, une ville fictive en 3D. On y tient une garde de 24 heures avec les pompiers, le SAMU et la police.</p>
   <p>Il est gratuit et s’ouvre dans le navigateur, sans rien installer.</p>
   <div class="version"><strong>Version <span data-version>280</span></strong><span>Mise à jour le <time data-date datetime="2026-12-27">27 décembre 2026</time></span><a href="#nouveautes">Voir les nouveautés</a></div>
   <div class="liens"><a class="bouton" href="https://tommybrd.github.io/emergencyfront/?jouer">Jouer</a><a href="#participer">Participer au projet</a></div>
@@ -167,7 +170,7 @@ footer p{margin-right:auto}
 <section id="projet">
  <h2>Le projet</h2>
  <div class="texte">
-  <p>Valmont réunit des passionnés de sapeurs-pompiers et de jeux d’urgence autour d’un jeu simple à prendre en main. On cherche une ville vivante, des interventions cohérentes et des actions que l’on voit à l’écran.</p>
+  <p>EmergencyFront réunit des passionnés de sapeurs-pompiers et de jeux d’urgence autour d’un jeu simple à prendre en main. On cherche une ville vivante, des interventions cohérentes et des actions que l’on voit à l’écran.</p>
   <p>Le code est public, sous licence MIT : chacun peut le lire, le modifier et le réutiliser. Il est écrit en JavaScript, avec Three.js pour la 3D.</p>
   <p>C’est un jeu. Les durées et les fréquences sont des réglages, pas des consignes opérationnelles.</p>
  </div>
