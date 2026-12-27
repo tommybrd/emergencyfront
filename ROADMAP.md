@@ -983,3 +983,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Feux du modèle seulement : deux gyrophares avant, un arrière, deux feux de calandre, six LED orange à l’arrière.
 - Le mât d’éclairage noir et son gyrophare sortent du toit à l’arrière quand on éclaire la zone, et disparaissent une fois rentrés.
 - Le FPTL garde sa silhouette de fourgon léger.
+
+## Piste barrée v280 — 27 décembre 2026
+
+- Sur une piste forestière, un engin arrêté derrière un véhicule en stationnement attendait sans fin son tour de passage. Il fait maintenant un retour de sécurité, puis s’arrête au plus près. L’attente derrière un véhicule qui circule ne change pas (`dist/traffic-control.js`, `dist/scene.js`).

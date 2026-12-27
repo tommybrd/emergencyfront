@@ -17,7 +17,7 @@ export function createTrafficControl(crossings,roads=[]){
  const trails=roads.filter(r=>r.trail),mouths=trails.flatMap(r=>[r.a,r.b]).filter((p,i,a)=>a.findIndex(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01)===i&&roads.some(r=>!r.trail&&[r.a,r.b].some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01)));
  for(const p of mouths){const i=zones.findIndex(z=>z.id==='junction-'+crossings.findIndex(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01));if(i>=0)zones.splice(i,1);}
  if(trails.length)zones.push({id:'forest',label:'Passage alterné · piste',contains:(x,z,pad=0)=>mouths.some(p=>Math.hypot(x-p[0],z-p[1])<20+pad)||trails.some(r=>{const dx=r.b[0]-r.a[0],dz=r.b[1]-r.a[1],t=Math.max(0,Math.min(1,((x-r.a[0])*dx+(z-r.a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-r.a[0]-t*dx,z-r.a[1]-t*dz)<1.3+pad;})});
- let serial=0;const records=new Map(zones.map(z=>[z.id,{owner:null,shared:new Set(),queue:new Map(),since:new Map()}]));
+ let serial=0,parked=[];const records=new Map(zones.map(z=>[z.id,{owner:null,shared:new Set(),queue:new Map(),since:new Map()}]));
  // Issue de secours : l'attente à un passage réservé remet à zéro le compteur de blocage de l'engin,
  // qui ne pouvait donc jamais servir. Un engin seul qui peut avancer passe après ZONE_PATIENCE minutes.
  const ZONE_PATIENCE=1.5;
@@ -36,7 +36,7 @@ export function createTrafficControl(crossings,roads=[]){
   const ev=exitPoint(v,zone),eo=exitPoint(o,zone);return !!ev&&!!eo&&Math.hypot(ev[0]-eo[0],ev[1]-eo[1])<6;
  }
  function update(vehicles,minute){
-  const active=vehicles.filter(v=>!v.escortWaiting&&!(v.parkingExitPending&&!v.parkingExitGranted)&&(v.path||v.status==='departing'&&(v.wasAtStation||inStation(...point(v)))&&minute>=v.departAt)),obstacles=vehicles.map(v=>v.model);
+  const active=vehicles.filter(v=>!v.escortWaiting&&!(v.parkingExitPending&&!v.parkingExitGranted)&&(v.path||v.status==='departing'&&(v.wasAtStation||inStation(...point(v)))&&minute>=v.departAt)),obstacles=vehicles.map(v=>v.model);parked=vehicles.filter(v=>!v.path).map(v=>v.model);
   for(const zone of zones){const record=records.get(zone.id),wanted=new Set(),inside=[];
    for(const v of active){if(zone.id==='staff-parking'&&!v.personal)continue;const pad=halfLength(v)+1,at=point(v),occupies=!!v.path&&zone.contains(...at,pad);
     if(occupies)inside.push(v);
@@ -89,7 +89,9 @@ export function createTrafficControl(crossings,roads=[]){
  function reason(v,x,z){for(const zone of zones){if(zone.id==='staff-parking'&&!v.personal)continue;const pad=halfLength(v)+1;if(!zone.contains(x,z,pad))continue;const record=records.get(zone.id);if(holds(record,v))continue;
    return zone.label;
   }return null;}
+ // Piste tenue par un autre véhicule : l'attente est normale, sauf si un véhicule à l'arrêt barre déjà la voie devant v.
+ function trailTaken(v){const owner=records.get('forest')?.owner;return !!owner&&owner!==v&&canStep(v,[],parked);}
  function stationGranted(v){return records.get('station').owner===v;}
  function release(v){for(const r of records.values()){r.queue.delete(v);r.since.delete(v);r.shared.delete(v);if(r.owner===v)r.owner=null;}}
- return{update,reason,stationGranted,release,zones,records};
+ return{update,reason,trailTaken,stationGranted,release,zones,records};
 }

@@ -950,3 +950,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Demande : convertir le Midlum FPT de François.G et l’utiliser pour le FPT.
 - Vérifié à l’image, de jour et de nuit, sous plusieurs angles, et par test (`tests/imported-engines.mjs`, `tests/vehicle-models.mjs`).
+
+## Piste barrée v280 — 27 décembre 2026
+
+- Trouvé par le contrôle complet de la v279 ; défaut antérieur au Midlum, reproduit aussi en v278.
+- Vérifié sur 40 tirages à la même adresse et par test (`tests/blocked-street.mjs`, deux adresses rejouées).
