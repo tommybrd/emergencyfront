@@ -1,3 +1,4 @@
+import {disposeObject} from './dispose.js';
 // Équipes spécialisées départementales : elles viennent de loin, sur demande du centre.
 // Délais, durées et planning : équilibrage de jeu. Planning propre à la garde, sans hasard partagé.
 import * as T from 'three';
@@ -53,7 +54,7 @@ export function createSpecialists(world,{advance,actors,release}){
   const info=TEAMS[team],model=vehicle(world,'VTU',info.color);model.name=info.label;model.visible=false;model.userData.kind='SPECIALIST';installRotaryBeacons(model);installBlueLedEffects(model);
   for(const side of[-1,1]){const label=sign(model,info.short,1.8,.36,side*1.2,1.3,0,info.color,'#14181b');label.rotation.y=side*Math.PI/2;}
   const crew=[0,1,2].map(()=>{const p=dressedPerson(world,0,0,'specialist',{top:info.color});lightHelmet(p,info.color);p.visible=false;return p;});
-  return {id:`${info.short} ${units.filter(u=>u.team===team).length+1}`,team,kind:'SPECIALIST',service:true,model,crew,status:'called',segment:1,path:null,call:null};
+  return {id:`${info.short} ${made[team]=(made[team]||0)+1}`,team,kind:'SPECIALIST',service:true,model,crew,status:'called',segment:1,path:null,call:null};
  }
  function route(v,target,parking=null){const p=v.model.position;v.parking=parking;v.path=smoothRoute(parking?[...streetRoute([p.x,p.z],parking.entry,{startYaw:v.model.rotation.y,endYaw:parking.yaw}),parking.approach,parking.target]:streetRoute([p.x,p.z],target,{startYaw:v.model.rotation.y}));v.segment=1;}
  // Entrée en milieu de rue, sur la voie de droite : apparaître dans un carrefour y bloquait tout le monde.
@@ -66,7 +67,9 @@ export function createSpecialists(world,{advance,actors,release}){
   const info=TEAMS[spec.team],v=build(spec.team);units.push(v);v.call=c.id;v.arriveAt=s.minute+Math.max(1,info.delay-ENTRY_DRIVE);spec.state=`En route · ~${info.delay} min`;
   return {message:`${info.label} demandée pour l’intervention n°${c.id} · arrivée dans ${info.delay} min.`};
  }
+ const made={};
  function update(s,dt){
+  for(let i=units.length-1;i>=0;i--){const v=units[i];if(!v.retired)continue;release(v);disposeObject(v.model);v.crew.forEach(disposeObject);units.splice(i,1);}
   for(const v of units){
    if(v.retired)continue;
    const c=s.calls.find(c=>c.id===v.call);

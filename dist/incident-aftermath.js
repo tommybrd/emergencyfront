@@ -54,5 +54,5 @@ export function createIncidentAftermath(world,{limit=24,lifetime=1440}={}){
    }
   }
  }
- return {records,capture,update,obstacles:()=>[...records.values()].flatMap(r=>r.obstacle?[r.obstacle]:[]),clear(){for(const id of records.keys())remove(id);}};
+ return {records,capture,update,trim(keep){while(records.size>keep)remove(records.keys().next().value);},obstacles:()=>[...records.values()].flatMap(r=>r.obstacle?[r.obstacle]:[]),clear(){for(const id of records.keys())remove(id);}};
 }

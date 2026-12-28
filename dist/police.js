@@ -1,3 +1,4 @@
+import {disposeObject} from './dispose.js';
 import {wrecksPending} from './road-clearance.js';
 import {patrolOfficer,FORCE_LOOK} from './outfits.js';
 import {setHighVisibility} from './crew-insignia.js';
@@ -47,6 +48,7 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
  const patrolRoads=roads.filter(r=>!r.trail&&!r.name.includes('(simulation)')&&Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1])>50),units=[];
  // La gendarmerie du joueur tourne hors de la ville, sur la voie rapide.
  const expressRoads=patrolRoads.filter(r=>r.express),beat=v=>v.force==='GN'&&expressRoads.length?expressRoads:patrolRoads;
+ const made={};
  function addPatrol(force='PN',home=null){
   const i=units.length,info=FORCES[force];
   // Peugeot 5008 pour la Police nationale, Renault Scénic IV pour les autres forces : rampe et feux de calandre fournis par le modèle, gyrophare magnétique seul pour la BAC.
@@ -55,7 +57,7 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
   if(!info.unmarked&&model.userData.bodyStyle==='renault-scenic')scenicLivery(model,force);
   const beatRoads=beat({force}),road=beatRoads[i*5%beatRoads.length],dx=road.b[0]-road.a[0],dz=road.b[1]-road.a[1],d=Math.hypot(dx,dz);model.position.set((road.a[0]+road.b[0])/2-dz/d*2.1,.2,(road.a[1]+road.b[1])/2+dx/d*2.1);model.rotation.y=Math.atan2(dx,dz);
   const officers=[patrolOfficer(world,FORCE_LOOK[force]),patrolOfficer(world,FORCE_LOOK[force])];officers.forEach(p=>p.visible=false);
-  const n=units.filter(v=>v.force===force).length+1;
+  const n=made[force]=(made[force]||0)+1;
   units.push({id:force==='PN'?'Police '+n:force+' '+n,force,kind:'POLICE',size:2,model,officers,status:'patrol',service:true,segment:1,call:null,path:null,patrolIndex:i*5,stall:0,post:postOfForce(force),home});
   if(home)park(units.at(-1));
  }
@@ -123,6 +125,8 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
   // Chef de salle : aucune patrouille ne s'engage seule, le joueur demande chaque force depuis la fiche.
   const manual=s.role==='salle';
   if(!manual)for(const c of s.calls)if(needsPolice(c)&&rural(c)&&!units.some(v=>v.call===c.id))request(s,c,'GN');
+  // Une patrouille partie pour de bon quitte aussi la mémoire.
+  for(let i=units.length-1;i>=0;i--){const v=units[i];if(!v.retired||v===own)continue;release(v);disposeObject(v.model);v.officers.forEach(disposeObject);units.splice(i,1);}
   const uncovered=manual?[]:s.calls.filter(c=>needsPolice(c)&&!rural(c)&&!units.some(v=>v.call===c.id));
   const available=units.filter(v=>v.force==='PN'&&!v.retired&&!v.guarding).filter(v=>!v.call||!s.calls.some(c=>c.id===v.call&&needsPolice(c))).length;
   for(let i=available;i<uncovered.length;i++){addPatrol();const v=units.at(-1);v.model.visible=false;v.respawnAt=s.minute;}

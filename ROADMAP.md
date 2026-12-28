@@ -1113,3 +1113,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Issue 27 : un menu resté actif (« Vitesse du jeu ») ne garde plus les flèches du personnage (`typing.js`).
 - Voiture du SMUR garée à contresens : elle laisse passer le VSAV, puis prend la même route derrière lui.
 - Deux recalages automatiques au plus au même endroit ; ensuite le retour de sécurité au CIS reprend la main.
+
+## Protection de la mémoire v299 — 28 décembre 2026
+
+- Textes des panneaux et des véhicules partagés : 553 textures en ville deviennent 162, soit 372 Mo au plus ramenés à 241 Mo, sans changement à l’image.
+- Patrouilles et équipes spécialisées parties pour de bon effacées ; personnes supprimées avec leur groupe retirées de la foule.
+- Plafonds vérifiés toutes les 20 s (`memory-guard.js`) : 16 000 objets, 6 500 formes, 360 textures, 500 modèles de personnes, 300 textes. Au-delà, seul ce qui est caché ou ancien est libéré.
+- Carte graphique à court de mémoire : pause, puis reprise automatique. Le diagnostic du jeu indique objets, formes et textures.

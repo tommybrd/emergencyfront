@@ -306,9 +306,17 @@ const NEAR=11,MID=42,MAX_NEAR=8;let turn=0;const seen=new T.Vector3(),list=[];
 export const crowdStats={near:0,mid:0,far:0};
 export function updateCrowd(camera,force=false){
  const now=performance.now();if(!force&&now-turn<90)return;turn=now;list.length=0;
- for(const g of people){if(!g.parent){people.delete(g);continue;}let shown=true;for(let o=g;o;o=o.parent)if(!o.visible){shown=false;break;}if(!shown)continue;const h=g.userData.human;h.d=seen.setFromMatrixPosition(g.matrixWorld).distanceTo(camera.position);list.push(g);if(ground&&h.d<MID)stand(g,Math.abs(seen.y)<.02&&Math.abs(g.rotation.x)<.3&&Math.abs(g.rotation.z)<.3?ground(seen.x,seen.z):0);}
+ for(const g of people){if(!g.parent||g.userData.removed){people.delete(g);continue;}let shown=true;for(let o=g;o;o=o.parent)if(!o.visible){shown=false;break;}if(!shown)continue;const h=g.userData.human;h.d=seen.setFromMatrixPosition(g.matrixWorld).distanceTo(camera.position);list.push(g);if(ground&&h.d<MID)stand(g,Math.abs(seen.y)<.02&&Math.abs(g.rotation.x)<.3&&Math.abs(g.rotation.z)<.3?ground(seen.x,seen.z):0);}
  list.sort((a,b)=>a.userData.human.d-b.userData.human.d);crowdStats.near=crowdStats.mid=crowdStats.far=0;let work=2;
  list.forEach((g,i)=>{const h=g.userData.human,near=NEAR*(h.level===0?1.12:1),mid=MID*(h.level<=1?1.1:1),want=h.d<near&&i<MAX_NEAR?0:h.d<mid?1:2,hat=h.hat,hair=!(hat?.node.visible&&HAIRLESS.has(hat.style));
   if(want!==h.level||hair!==h.hair){const ready=known(h.bodyKey,want)&&known(`tete|${h.o.face}|${hair}`,want);if(ready||work>0||force){if(!ready)work--;refresh(g,want);}}
   crowdStats[['near','mid','far'][h.level]]++;});
+}
+
+// Modèles de personnes gardés en mémoire (tenue × visage × distance) : au-delà du plafond, ceux que personne ne porte sont libérés et seront refaits au besoin.
+export const bakedCount=()=>baked.size;
+export function trimBaked(limit){
+ if(baked.size<=limit)return 0;const used=new Set();let freed=0;for(const g of people)if(g.parent&&!g.userData.removed)g.traverse(o=>{if(o.geometry)used.add(o.geometry);});
+ for(const [key,value]of baked){if(baked.size<=limit)break;const parts=[value].flat();if(parts.some(p=>used.has(p.geometry)))continue;for(const p of parts){p.geometry.dispose();for(const e of p.extras||[])e.geometry.dispose();}baked.delete(key);freed++;}
+ return freed;
 }

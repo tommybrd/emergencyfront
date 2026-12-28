@@ -21,7 +21,7 @@ const free=l=>l&&Math.abs(l.part.rotation.x-l.applied)<1e-6;
 export function updateWalkers(dt){
  dt=Math.min(Math.max(dt,0),.1);
  for(const g of walkers){
-  if(!g.parent){walkers.delete(g);continue;}
+  if(!g.parent||g.userData.removed){walkers.delete(g);continue;}
   const r=g.userData.walkRig||rig(g);
   const moved=Math.hypot(g.position.x-r.last.x,g.position.z-r.last.z);r.last.copy(g.position);
   if(!g.visible)continue;

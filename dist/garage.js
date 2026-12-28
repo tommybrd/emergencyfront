@@ -1,3 +1,4 @@
+import {freeMap} from './dispose.js';
 import {STATION_FENCES,rearBayWalls,bayStaffDoor} from './station-access.js';
 import * as T from 'three';
 import {box,sign,cylinder,textTexture,mat} from './models.js';
@@ -70,7 +71,7 @@ export function createBayDoor(parent,{home,front,width,height=5.25,yaw=0,color='
 }
 function nameDoor(door,id){
  if(door.vehicleId===id)return;door.vehicleId=id;door.root.name='Garage · '+(id||'travée libre');
- for(const panel of[door.label,door.header]){panel.material.map.dispose();panel.material.map=textTexture(id||'LIBRE',panel.userData.signStyle);panel.material.needsUpdate=true;panel.userData.signText=id||'LIBRE';}
+ for(const panel of[door.label,door.header]){freeMap(panel.material);panel.material.map=textTexture(id||'LIBRE',panel.userData.signStyle);panel.material.needsUpdate=true;panel.userData.signText=id||'LIBRE';}
 }
 // Point sur l'aire, 7 m devant la porte, dans l'axe de la travée.
 export function routineApronPoint(door){

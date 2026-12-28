@@ -1062,3 +1062,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Le contrôle complet de la v297 avait trois échecs : `immersion-updates` et `sport-outing` (défauts réels, corrigés), `scene-geometry` (attendait encore le message radio du panneau).
 - Flèches vérifiées dans le jeu avec de vraies touches ; blocages rejoués sur neuf tirages, retours sur huit.
+
+## Protection de la mémoire v299 — 28 décembre 2026
+
+- Garde de 24 heures jouée dans le navigateur, avant et après : textures en fin de garde 401 puis 138, objets 14 073 puis 12 214, mémoire du script 100 Mo puis 87 Mo.
+- `tests/memory-guard.mjs` : partage, effacement des départs, plafonds et temps de repos.
