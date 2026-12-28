@@ -31,7 +31,7 @@ const c={id:501,type:'SUAP',name:'Malaise sur la voie publique',setting:'sidewal
 state.calls.push(c);game.onCall(c);state.freeStaff=14;game.dispatchUnits([own.id],c);assert.equal(own.status,'departing');
 // Au déclenchement : l'onglet Bip s'ouvre seul, sans bipeur commandant.
 {const kitHtml=()=>document.getElementById('agresKit').innerHTML;renderRolePanel();assert.match(kitHtml(),/ringing[^]*Malaise sur la voie publique[^]*data-kit-go/);assert.doesNotMatch(document.getElementById('captainPager').innerHTML||'',/VOTRE ENGIN/);
- game.agresKitAction('go');assert.equal(agresBody().boarding,true,'« J’y vais » : le personnage rejoint son engin');assert.doesNotMatch(kitHtml(),/kitBody/,'Le bip se referme');game.agresKey('ArrowUp');frames(1);game.agresKey('ArrowUp',false);}
+ game.agresKitAction('go');assert.equal(agresBody().boarding,true,'« Acquitter » : le bip se tait et le personnage rejoint son engin');assert.doesNotMatch(kitHtml(),/kitBody/,'Le bip se referme');game.agresKey('ArrowUp');frames(1);game.agresKey('ArrowUp',false);}
 // Au départ, la tenue de l'engin revient d'office et le bip garde le déclenchement.
 frames(2);assert.equal(agresKitState().worn,'sap');assert.equal(agresKitState().vest,false,'Pas de gilet d’office hors accident');{const type=c.type;c.type='AVP';assert.equal(agresKitState().vest,true,'Gilet d’office sur accident');c.type=type;}assert.match(agresKitState().pages[0].detail,/Malaise/);
 agresKitAction('tab','pager');assert.match(document.getElementById('agresKit').innerHTML,/kitPager[^]*Malaise/);agresKitAction('tab','pager');assert.doesNotMatch(document.getElementById('agresKit').innerHTML,/kitBody/,'Un second clic referme l’onglet');

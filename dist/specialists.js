@@ -7,6 +7,7 @@ import {smoothRoute} from './route3d.js';
 import {reserveParking} from './parking.js';
 import {clearPlacement} from './vehicle-spacing.js';
 import {installRotaryBeacons,installBlueLedEffects,updateBlueLedEffects,updateRotaryBeacons} from './rotary-beacons.js';
+import {updateTailLights} from './tail-lights.js';
 // Point d'entrée en ville : quelques minutes de route avant les lieux, le délai annoncé compte déjà le trajet.
 export const ENTRY_DISTANCE=60,ENTRY_DRIVE=6;
 export const TEAMS={
@@ -93,6 +94,6 @@ export function createSpecialists(world,{advance,actors,release}){
   return {text:`${team.id} : mission terminée${c.patients?.length?', victime accessible':', zone sûre'}.`,finished:!c.victimCount};
  }
  // Gyrophares en route vers l'intervention, éteints sur place et au retour.
- function lights(t,night){for(const v of units){if(v.retired||v.model.visible===false)continue;const blue=v.status==='enroute';v.beacons=blue;updateBlueLedEffects(v.model,blue,t*1000,night);updateRotaryBeacons(v.model,blue,t,v.model.position);v.model.userData.headlights?.forEach(l=>l.material.emissiveIntensity=night||blue?3:0);if(v.model.userData.light){v.model.userData.light.visible=blue;v.model.userData.light.intensity=blue?(night?3:1):0;}}}
+ function lights(t,night,eye){for(const v of units){if(v.retired||v.model.visible===false)continue;const blue=v.status==='enroute';v.beacons=blue;updateBlueLedEffects(v.model,blue,t*1000,night);updateRotaryBeacons(v.model,blue,t,eye);v.model.userData.headlights?.forEach(l=>l.material.emissiveIntensity=night||blue?3:0);updateTailLights(v.model,night||blue,night);if(v.model.userData.light){v.model.userData.light.visible=blue;v.model.userData.light.intensity=blue?(night?3:1):0;}}}
  return {units,entries:lanes,request,update,tick,lights};
 }

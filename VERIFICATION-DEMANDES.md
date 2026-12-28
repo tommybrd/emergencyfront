@@ -1046,3 +1046,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Maquette ordinateur et téléphone validée par le joueur avant le code.
 - `tests/ideas.mjs` avec un faux GitHub : clé, récap, lien, file d’attente, réseau coupé, clé refusée. Parcours complet joué dans Chrome en 1280 × 800 et 390 × 844, sans vraie requête.
+
+## Premières issues du jeu v296 — 28 décembre 2026
+
+- Issues 13 à 16, écrites par le joueur avec le bouton « 💡 Idée ».
+- `tests/tail-lights.mjs` : feux présents, à l’arrière, allumés et éteints, aucun verre devant les phares, gyrophare de la BAC, orange au départ. Seize véhicules photographiés de face et de dos, jour et nuit.

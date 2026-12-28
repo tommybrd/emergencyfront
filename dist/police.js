@@ -4,6 +4,7 @@ import {applyServiceSignals} from './service-signals.js';
 import * as T from 'three';
 import {FORCE_RANK} from './police-missions.js';
 import {vehicle} from './models.js';
+import {updateTailLights} from './tail-lights.js';
 import {scenicLivery,SCENIC_SKINS} from './scenic.js';
 import {roads,streetRoute,nearestRoad} from './roads.js';
 import {vehicleTimeScale} from './simulation-clock.js';
@@ -161,7 +162,7 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
   if(opj){v.opj=true;v.id='OPJ '+units.filter(u=>u.opj).length;}else setForceStatus(c,v,`Demandée · départ ~${delay} min`);
   return {message:`${opj?'OPJ':'Concours '+info.label} demandé pour l’intervention n°${c.id} · départ ${info.base||'du commissariat'} dans ${delay} min.`};
  }
- function lights(t,night){for(const v of units){if(v.retired)continue;if(v.parked&&!v.call&&!policeBeacons(v)){if(v.dark)continue;v.dark=true;v.model.userData.headlights.forEach(l=>l.material.emissiveIntensity=0);updateBlueLedEffects(v.model,false,0,night);updateRotaryBeacons(v.model,false,0,v.model.position);v.model.userData.light.visible=false;continue;}v.dark=false;v.model.userData.headlights.forEach(l=>l.material.emissiveIntensity=night||v.call!=null||v.status!=='ready'?3:0);const blue=policeBeacons(v);updateBlueLedEffects(v.model,blue,t*1000,night);updateRotaryBeacons(v.model,blue,t,v.model.position);updateAmberEffects(v.model,v.status==='scene','alternate',t*1000,night);v.model.userData.light.visible=blue&&v.model.userData.beacons.length>0;v.model.userData.light.intensity=blue?(night?3:1):0;}}
+ function lights(t,night,eye){for(const v of units){if(v.retired)continue;if(v.parked&&!v.call&&!policeBeacons(v)){if(v.dark)continue;v.dark=true;v.model.userData.headlights.forEach(l=>l.material.emissiveIntensity=0);updateTailLights(v.model,false);updateBlueLedEffects(v.model,false,0,night);updateRotaryBeacons(v.model,false,0,eye);v.model.userData.light.visible=false;continue;}v.dark=false;const lamps=night||v.call!=null||v.status!=='ready';v.model.userData.headlights.forEach(l=>l.material.emissiveIntensity=lamps?3:0);updateTailLights(v.model,lamps,night);const blue=policeBeacons(v);updateBlueLedEffects(v.model,blue,t*1000,night);updateRotaryBeacons(v.model,blue,t,eye);updateAmberEffects(v.model,v.status==='scene','alternate',t*1000,night);v.model.userData.light.visible=blue&&v.model.userData.beacons.length>0;v.model.userData.light.intensity=blue?(night?3:1):0;}}
  // Les petites pièces d'une voiture ne sont dessinées que de près ; les calques n'affectent ni les feux ni leur état.
  function detail(eye){
   for(const v of units){

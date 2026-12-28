@@ -7,3 +7,4 @@
 5. **Fidèle au modèle** : aucun feu ajouté, sauf deux petits feux de calandre quand il n'y en a pas.
 6. **Lumières** : un véhicule n'ajoute jamais de lampe qui échappe à `dist/light-budget.js`. Changer le nombre de lampes actives fige l'image.
 7. **Contrôle** : comparer avant et après sous des angles différents de ceux du calcul ; l'écart doit rester invisible.
+8. **Optiques dégagées.** `feux-rouges.mjs` retire le verre posé devant les phares, clignotants et feux arrière (il serait opaque comme les vitres) et isole les feux rouges dans `rougeGauche` et `rougeDroit`, allumés avec les phares. Chaque nouveau modèle a sa ligne dans `FEUX` : la teinte de ses verres rouges. À la main : `node tools/vehicules/feux-rouges.mjs <modele.js> <modele-avant-allegement.js>`.

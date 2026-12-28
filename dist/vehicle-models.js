@@ -101,6 +101,8 @@ const SPECS={'vsav-master-alkis':{
 // Pièces communes aux véhicules importés.
 const rollers=(g,source)=>source.data.wheels.map(([x,y,z,radius,name='roue'])=>{const rig=new T.Group();rig.name='Roue complète · pneu et jante';rig.position.set(x,y,z);rig.userData.wheelRadius=radius;g.add(rig);part(rig,source,name,'Pneu et jante').rotation.y=x>0?0:Math.PI;return rig;});
 const headlamps=(g,source)=>['phareGauche','phareDroit'].map(name=>{const o=middle(source,name);return at(part(g,source,name,'Phare',{origin:o,material:new T.MeshStandardMaterial({color:'#a7b2b6',emissive:'#fff1b3',emissiveIntensity:0,roughness:.25,side:T.DoubleSide})}),o);});
+// Feux arrière rouges, isolés de la carrosserie par tools/vehicules/feux-rouges.mjs.
+const taillamps=(g,source)=>['rougeGauche','rougeDroit'].filter(name=>source.data.parts[name]).map(name=>{const o=middle(source,name);return at(part(g,source,name,'Feu arrière',{origin:o,material:new T.MeshStandardMaterial({vertexColors:true,emissive:'#f20d08',emissiveIntensity:0,roughness:.3,side:T.DoubleSide}),tinted:true}),o);});
 const lampsOf=(g,source,prefix,label,build)=>Object.keys(source.data.parts).filter(k=>k.startsWith(prefix)).map(name=>{const o=middle(source,name);return at(part(g,source,name,label,{origin:o,material:build(),tinted:true}),o);});
 const cap=(g,source,name,clear)=>{const m=part(g,source,name,'Capot de rampe',{material:clear?clearCover():tint()});m.castShadow=false;return m;};
 const windows=(g,source)=>{const m=part(g,source,'vitres','Vitres',{material:glazing()});m.castShadow=m.receiveShadow=false;};
@@ -109,11 +111,11 @@ const amberTint=()=>{if(!amberCover){amberCover=tint().clone();amberCover.color.
 export function importedPolice(parent){
  const id='police-5008-alkis',source=ready.get(id),g=new T.Group(),[,,length]=source.data.size,front=length/2;g.name='Peugeot 5008 · Police nationale';parent.add(g);
  part(g,source,'corps','Carrosserie 5008');part(g,source,'marquage','Livrée Police nationale',{material:skin(source)});windows(g,source);
- const wheels=rollers(g,source),headlights=headlamps(g,source),blue=led('#0a3cff'),roof=lampsOf(g,source,'feuAvant','Feu bleu',blue),grille=lampsOf(g,source,'calandre','Feu de calandre',blue),rearAmber=lampsOf(g,source,'orange','Balisage orange',led('#ff6a00')),beacons=[...roof,...grille],bar=[part(g,source,'socleAvant','Rampe de toit'),cap(g,source,'capotAvant')];
+ const wheels=rollers(g,source),headlights=headlamps(g,source),tailLights=taillamps(g,source),blue=led('#0a3cff'),roof=lampsOf(g,source,'feuAvant','Feu bleu',blue),grille=lampsOf(g,source,'calandre','Feu de calandre',blue),rearAmber=lampsOf(g,source,'orange','Balisage orange',led('#ff6a00')),beacons=[...roof,...grille],bar=[part(g,source,'socleAvant','Rampe de toit'),cap(g,source,'capotAvant')];
  for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=[.42,.3,-.1];}roof.forEach(l=>{l.userData.halo=[.5,.38,l.position.z>-.35?.16:-.12];l.userData.sousCapot=true;});for(const l of grille)l.userData.halo=[.4,.32,.1];
  for(const name of Object.keys(source.data.parts).filter(k=>/^(cligno|signature)/.test(k)))part(g,source,name,name.startsWith('signature')?'Signature lumineuse':'Clignotant').userData.indicator=true;
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.3,-.35);const ring=new T.Mesh(new T.RingGeometry(3,3.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
- g.userData={kind:'VLCG',bodyStyle:'peugeot-5008',modelOrigin:'alkis-urgencesmods',length,wheels,rollingWheels:true,headlights,beacons,frontBlue:beacons,rearBlue:[],blueParts:[...beacons,...bar],nativeBlue:{Front:{lamps:beacons,parts:[...beacons,...bar]},Rear:{lamps:[],parts:[]}},blueMounts:{Front:{y:1.68,z:-.35},Rear:{y:1.68,z:-1.5}},
+ g.userData={kind:'VLCG',bodyStyle:'peugeot-5008',modelOrigin:'alkis-urgencesmods',length,wheels,rollingWheels:true,headlights,tailLights,beacons,frontBlue:beacons,rearBlue:[],blueParts:[...beacons,...bar],nativeBlue:{Front:{lamps:beacons,parts:[...beacons,...bar]},Rear:{lamps:[],parts:[]}},blueMounts:{Front:{y:1.68,z:-.35},Rear:{y:1.68,z:-1.5}},
   rearAmber,amberMountY:1.68,amberTop:1.7,rearSurfaceZ:-front+.2,penetrationLights:[],noPenetrationLights:true,platePositions:[[0,.55,front+.01],[0,.6,-front+.08]],light,ring};
  return g;
 }
@@ -122,15 +124,15 @@ export const SCENIC='scenic-skotaz';
 export function importedScenic(parent,color,{unmarked=false,paint}={}){
  const source=ready.get(SCENIC),g=new T.Group(),length=source.data.size[2],front=length/2;g.name='Renault Scénic';parent.add(g);
  part(g,source,'corps','Carrosserie Scénic');const body=part(g,source,'marquage','Livrée Scénic',{material:paint(null,null,color)});body.userData.marking=true;windows(g,source);
- const wheels=rollers(g,source),headlights=headlamps(g,source),blue=led('#0a3cff');let beacons,bar,rearAmber=[];
- if(unmarked){const base=new T.Mesh(new T.CylinderGeometry(.095,.11,.03,18),new T.MeshStandardMaterial({color:'#14181b',roughness:.6})),lamp=new T.Mesh(new T.LatheGeometry([[0,-.06],[.09,-.06],[.085,.02],[.065,.055],[0,.065]].map(p=>new T.Vector2(...p)),18),new T.MeshStandardMaterial({color:'#2f55d4',emissive:'#0a3cff',emissiveIntensity:0,roughness:.2}));base.position.set(.36,1.695,.02);lamp.position.set(.36,1.77,.02);base.name='Embase aimantée';lamp.name='Gyrophare aimanté';g.add(base,lamp);beacons=[lamp];bar=[base];}
+ const wheels=rollers(g,source),headlights=headlamps(g,source),tailLights=taillamps(g,source),blue=led('#0a3cff');let beacons,bar,rearAmber=[];
+ if(unmarked){const base=new T.Mesh(new T.CylinderGeometry(.095,.11,.03,18),new T.MeshStandardMaterial({color:'#14181b',roughness:.6})),lamp=new T.Mesh(new T.LatheGeometry([[0,-.06],[.09,-.06],[.085,.02],[.065,.055],[0,.065]].map(p=>new T.Vector2(...p)),18),new T.MeshStandardMaterial({color:'#2f55d4',emissive:'#0a3cff',emissiveIntensity:0,roughness:.2}));base.position.set(.36,1.695,.02);lamp.position.set(.36,1.77,.02);base.name='Embase aimantée';lamp.name='Gyrophare aimanté';lamp.userData.rotatif=true;lamp.userData.halo=[.5,.42,0];g.add(base,lamp);beacons=[lamp];bar=[base];}
  else{
   const roof=lampsOf(g,source,'feuAvant','Feu bleu',blue),grille=lampsOf(g,source,'calandre','Feu de calandre',blue);rearAmber=lampsOf(g,source,'orange','Balisage orange',led('#ff6a00'));beacons=[...roof,...grille];bar=[part(g,source,'socleAvant','Rampe de toit'),part(g,source,'boitierCalandre','Boîtiers de calandre'),cap(g,source,'capotAvant')];
   for(const l of roof){l.userData.halo=[.5,.38,.12];l.userData.sousCapot=true;}for(const l of grille)l.userData.halo=[.36,.26,.08];for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=[.42,.3,-.1];}
  }
  for(const name of Object.keys(source.data.parts).filter(k=>k.startsWith('cligno')))part(g,source,name,'Clignotant').userData.indicator=true;
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.3,0);const ring=new T.Mesh(new T.RingGeometry(3,3.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
- g.userData={kind:'VLCG',bodyStyle:'renault-scenic',modelOrigin:'skotaz-urgencesmods',length,wheels,rollingWheels:true,headlights,beacons,frontBlue:beacons,rearBlue:[],blueParts:[...beacons,...bar],nativeBlue:{Front:{lamps:beacons,parts:[...beacons,...bar]},Rear:{lamps:[],parts:[]}},blueMounts:{Front:{y:1.68,z:-.05},Rear:{y:1.68,z:-1.4}},
+ g.userData={kind:'VLCG',bodyStyle:'renault-scenic',modelOrigin:'skotaz-urgencesmods',length,wheels,rollingWheels:true,headlights,tailLights,beacons,frontBlue:beacons,rearBlue:[],blueParts:[...beacons,...bar],nativeBlue:{Front:{lamps:beacons,parts:[...beacons,...bar]},Rear:{lamps:[],parts:[]}},blueMounts:{Front:{y:1.68,z:-.05},Rear:{y:1.68,z:-1.4}},
   rearAmber,amberMountY:1.68,amberTop:1.7,rearSurfaceZ:-front+.2,penetrationLights:[],noPenetrationLights:true,platePositions:[[0,.33,front+.01],[0,.72,-front+.08]],light,ring};
  // La fonction n'est pas énumérable : l'état du véhicule reste une simple donnée.
  Object.defineProperty(g.userData,'dress',{value:(key,skin)=>{body.material=paint(key,skin,color);},enumerable:false});
@@ -142,7 +144,7 @@ export function importedVehicle(parent,id){
  const painted={marking:true,material:skin(source)};
  part(g,source,'corps','Carrosserie Master');part(g,source,'marquage','Marquages Master',painted);
  windows(g,source);
- const wheels=rollers(g,source),headlights=headlamps(g,source);
+ const wheels=rollers(g,source),headlights=headlamps(g,source),tailLights=taillamps(g,source);
  // Feux bleus : le montage d'origine du modèle, remplaçable par les choix de « Composer les CIS ».
  const frontBlue=lampsOf(g,source,'feuAvant','Feu bleu',spec.lamp),rearBlue=lampsOf(g,source,'feuArriere','Feu bleu',spec.lamp),rearAmber=lampsOf(g,source,'orange','Balisage orange',spec.amberLamp),base=(name,label,zone)=>[...(data.parts[name]?[part(g,source,name,label)]:[]),cap(g,source,spec.covers[zone],spec.clearCovers)],bases={Front:base('socleAvant','Embases des gyrophares','Front'),Rear:base('socleArriere','Rampe arrière','Rear')};
  // Modules à deux couleurs : la LED bleue passe juste derrière l'orange, qui reste visible au repos.
@@ -161,7 +163,7 @@ export function importedVehicle(parent,id){
  const grilleLights=spec.grille?grilleLamps(g,spec.grille):[];
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,2.9,.8);const ring=new T.Mesh(new T.RingGeometry(4,4.08,32),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
  const lift=m=>({...m,y:m.y+LIFT}),[py,rx,ry,rz]=spec.plates;
- g.userData={kind:spec.kind||'VSAV',...(spec.kind==='SAMU'?{medicalAmbulance:true}:{}),bodyStyle:spec.bodyStyle,model3d:id,modelOrigin:spec.origin,length,wheels,rollingWheels:true,headlights,beacons:[...frontBlue,...rearBlue],frontBlue,rearBlue,blueParts:[...frontBlue,...rearBlue,...bases.Front,...bases.Rear],
+ g.userData={kind:spec.kind||'VSAV',...(spec.kind==='SAMU'?{medicalAmbulance:true}:{}),bodyStyle:spec.bodyStyle,model3d:id,modelOrigin:spec.origin,length,wheels,rollingWheels:true,headlights,tailLights,beacons:[...frontBlue,...rearBlue],frontBlue,rearBlue,blueParts:[...frontBlue,...rearBlue,...bases.Front,...bases.Rear],
   nativeBlue:{Front:{lamps:frontBlue,parts:[...frontBlue,...bases.Front]},Rear:{lamps:rearBlue,parts:[...rearBlue,...bases.Rear]}},blueMounts:{Front:lift(spec.blueMounts.Front),Rear:lift(spec.blueMounts.Rear)},
   rearAmber,amberMountY:spec.amberMountY+LIFT,amberTop:spec.amberTop+LIFT,rearSurfaceZ:spec.rearSurfaceZ,rearDoors,interior,cot,identityAt:spec.identity&&{...lift(spec.identity),nameY:spec.identity.nameY+LIFT},penetrationLights:[],noPenetrationLights:true,grilleLights,
   platePositions:[[0,py+LIFT,front+.02],[rx,ry+LIFT,rz]],light,ring};
@@ -201,7 +203,7 @@ export function importedEngine(parent,id){
  if(spec.shutters)part(g,source,spec.shutters,'Rideaux des coffres',{material:skin(source)});
  // Dévidoirs arrière : le second est le premier décalé, et l'un des deux descend avec l'équipe d'alimentation.
  const reels=(spec.reels?[0,spec.reels[1]]:[]).map((x,i)=>{const reel=new T.Group();reel.name='Dévidoir arrière';reel.position.x=x;g.add(reel);part(reel,source,i&&spec.reels[3]||spec.reels[0],'Dévidoir');return reel;});
- const wheels=rollers(g,source),headlights=headlamps(g,source),pick=(test,label,build)=>names.filter(k=>test.test(k)).flatMap(k=>{const o=middle(source,k),lamp=at(part(g,source,k,label,{origin:o,material:build(),tinted:true}),o);lamp.userData.part=k;return lamp;});
+ const wheels=rollers(g,source),headlights=headlamps(g,source),tailLights=taillamps(g,source),pick=(test,label,build)=>names.filter(k=>test.test(k)).flatMap(k=>{const o=middle(source,k),lamp=at(part(g,source,k,label,{origin:o,material:build(),tinted:true}),o);lamp.userData.part=k;return lamp;});
  const frontBlue=pick(spec.front,'Feu bleu',blue),rearBlue=pick(spec.rear,'Feu bleu',blue),rearAmber=spec.orange?pick(spec.orange,'Balisage orange',led('#ff6a00')):[];
  for(const l of frontBlue)if(l.userData.part.startsWith('calandre'))l.name='Feu de calandre';for(const l of [...frontBlue,...rearBlue]){l.userData.halo=spec.halo(l);l.userData.sousCapot=l.name!=='Feu de calandre'&&!l.userData.part.startsWith('feuHayon');l.userData.rotatif=!!spec.rotatifs?.test(l.userData.part);}
  for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=spec.amberHalo(l);}
@@ -212,7 +214,7 @@ export function importedEngine(parent,id){
  const grilleLights=spec.grille?grilleLamps(g,spec.grille):[];
  const light=new T.PointLight('#0754ff',0,15,2);light.position.set(0,spec.top,length*.35);const ring=new T.Mesh(new T.RingGeometry(spec.ring,spec.ring+.08,48),new T.MeshBasicMaterial({color:'#83d3e6',transparent:true,opacity:.65,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.07;ring.visible=light.visible=false;g.add(light,ring);
  const lift=m=>({...m,y:m.y+LIFT}),zone=(lamps,extra,name)=>({lamps,parts:[...lamps,...extra],choices:spec.native?.[name]||spec.native});
- g.userData={kind:spec.kind,bodyStyle:spec.bodyStyle,modelOrigin:spec.origin,playerVehicle:spec.player,...(spec.kind==='SAMU'?{}:{bodyRed:'#c60406'}),length,wheels,rollingWheels:true,headlights,frontBlue,rearBlue,beacons:[...frontBlue,...rearBlue],blueParts:[...frontBlue,...rearBlue,...caps.Front,...caps.Rear],
+ g.userData={kind:spec.kind,bodyStyle:spec.bodyStyle,modelOrigin:spec.origin,playerVehicle:spec.player,...(spec.kind==='SAMU'?{}:{bodyRed:'#c60406'}),length,wheels,rollingWheels:true,headlights,tailLights,frontBlue,rearBlue,beacons:[...frontBlue,...rearBlue],blueParts:[...frontBlue,...rearBlue,...caps.Front,...caps.Rear],
   nativeBlue:{Front:zone(frontBlue,caps.Front,'Front'),Rear:zone(rearBlue,caps.Rear,'Rear')},blueMounts:{Front:lift(spec.mounts[0]),Rear:lift(spec.mounts[1])},rearAmber,amberMountY:spec.amber.y+LIFT,amberTop:spec.amber.top+LIFT,rearSurfaceZ:spec.amber.z,
   identityAt:{...lift(spec.labels),nameY:spec.labels.nameY+LIFT},platePositions:spec.plates.map(([x,y,z])=>[x,y+LIFT,z]),penetrationLights:[],noPenetrationLights:true,grilleLights,signMount:spec.sign&&[spec.sign[0]+LIFT,spec.sign[1]],light,ring};
  if(reels.length){g.userData.carriedHoseReels=reels;g.userData.rearOverhang=spec.reels[2];}if(spec.mast)g.userData.mastMount=[spec.mast[0],spec.mast[1]+LIFT,spec.mast[2]];

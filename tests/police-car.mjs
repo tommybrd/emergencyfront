@@ -31,7 +31,8 @@ const gn=scenicLivery(car('GN'),'GN'),pm=scenicLivery(car('PM'),'PM'),bac=car('B
 const paint=o=>o.getObjectByName('Livrée Scénic').material;assert.notEqual(paint(gn),paint(pm));assert.equal(paint(gn),paint(scenicLivery(car('GN'),'GN')),'Peinture partagée');assert(paint(gn).map&&!paint(bac).map);
 const dims=new T.Box3().setFromObject(gn.getObjectByName('Carrosserie Scénic')).getSize(new T.Vector3());assert(Math.abs(dims.z-4.6)<.15&&dims.x<2.3,'Dimensions Scénic : '+dims.toArray());
 assert.equal(v.wheels.length,4);assert(v.wheels.every(w=>Math.abs(w.position.y-w.userData.wheelRadius)<.01));assert.deepEqual([v.beacons.length,v.rearAmber.length,bac.userData.beacons.length,bac.userData.rearAmber.length],[10,4,1,0]);
-for(const m of [gn,bac]){installBlueLedEffects(m);const on=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(m,true,t);m.userData.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&on.add(i));}assert.equal(on.size,m.userData.beacons.length,'Tous les feux clignotent');}
+{const m=gn;installBlueLedEffects(m);const on=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(m,true,t);m.userData.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&on.add(i));}assert.equal(on.size,m.userData.beacons.length,'Tous les feux clignotent');}
+installBlueLedEffects(bac);assert.deepEqual([bac.userData.blueLedEffects.domes.length,bac.userData.blueLedEffects.lamps.length],[1,0],'BAC : gyrophare tournant, pas de LED');
 installAmberEffects(gn);assert(v.amberEffects.beam.position.z<-2.2,'Lueur orange derrière la voiture');
 updateHazardLamps(gn,true,0);assert(v.hazardLamps.length>=4&&v.hazardLamps.every(l=>l.mesh.visible));updateHazardLamps(gn,false,0);assert(!bac.getObjectByName('Capot de rampe'));}
 console.log('PASS Peugeot 5008 Police nationale : dimensions, rampe, calandre, balisage, clignotants, réglages et autres forces inchangées');

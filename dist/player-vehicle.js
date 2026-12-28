@@ -1,4 +1,5 @@
 import {vehicle,addPenetrationLights} from './models.js';
+import {updateTailLights} from './tail-lights.js';
 import {installBlueLedEffects,installRotaryBeacons,installAmberEffects} from './rotary-beacons.js';
 import {disposeObject} from './dispose.js';
 import {CIS_YARD_PARKING} from './station-layout.js';
@@ -9,7 +10,7 @@ export const playerBasePoint=e=>e.kind==='VLCG'&&e.cisParked?CIS_YARD_PARKING.po
 export const playerBaseYaw=e=>e.kind==='VLCG'&&e.cisParked?CIS_YARD_PARKING.yaw:e.baseYaw??(e.kind==='VLCG'&&e.model.userData.playerVehicle==='car'?PLAYER_PARKING.yaw:0);
 export function canChangePlayerVehicle(e){const home=e&&playerBasePoint(e);return e?.kind==='VLCG'&&e.status==='ready'&&!e.atResidence&&!e.crew&&!e.path&&Math.hypot(e.model.position.x-home[0],e.model.position.z-home[1])<1;}
 function lightsOff(model){
- model.userData.headlights.forEach(l=>l.material.emissiveIntensity=0);model.userData.beacons.forEach(l=>l.material.emissiveIntensity=0);model.userData.penetrationLights?.forEach(l=>{l.material.emissiveIntensity=0;if(l.userData.glow)l.userData.glow.visible=false;});model.userData.light.visible=false;model.userData.ring.visible=false;
+ model.userData.headlights.forEach(l=>l.material.emissiveIntensity=0);updateTailLights(model,false);model.userData.beacons.forEach(l=>l.material.emissiveIntensity=0);model.userData.penetrationLights?.forEach(l=>{l.material.emissiveIntensity=0;if(l.userData.glow)l.userData.glow.visible=false;});model.userData.light.visible=false;model.userData.ring.visible=false;
  updateBlueLedEffects(model,false,0,false);updateRotaryBeacons(model,false,0,model.position);updateAmberEffects(model,false,'alternate',0,false);
 }
 function initialize(e){

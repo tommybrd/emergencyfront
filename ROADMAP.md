@@ -1090,3 +1090,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Sans clé, GitHub s’ouvre pré-rempli ; avec une clé limitée aux issues, l’envoi est direct. Réseau coupé ou clé refusée : le message est gardé.
 - Le nom du joueur et la clé ne sortent jamais. Stockage propre au jeu (`emergencyfront-ideas-*`), car MarketFront partage la même adresse.
 - Traitement : seules les issues écrites par `tommybrd` sont prises en compte ; maquette avant tout nouvel écran.
+
+## Premières issues du jeu v296 — 28 décembre 2026
+
+- Feux arrière rouges sur les quinze modèles importés, allumés avec les phares (`tail-lights.js`, pièces isolées par `tools/vehicules/feux-rouges.mjs`). Aucune lampe ajoutée à la scène.
+- Phares, clignotants et feux du Scénic, 5008, VTU, SMUR 1, SMUR 2, Kangoo et FPTL dégagés : depuis la v293, leur verre était devenu opaque comme les vitres.
+- BAC : le gyrophare aimanté tourne au lieu de clignoter. Les gyrophares ronds de la police réagissent à la position de la caméra.
+- Orange éteint au départ et en route ; il s’allume sur les lieux et pendant le transport, ou à la main.
+- Bip : un seul bouton « Acquitter » remplace « J’y vais » et « Reçu ».
