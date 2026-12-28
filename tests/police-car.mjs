@@ -32,5 +32,6 @@ const paint=o=>o.getObjectByName('Livrée Scénic').material;assert.notEqual(pai
 const dims=new T.Box3().setFromObject(gn.getObjectByName('Carrosserie Scénic')).getSize(new T.Vector3());assert(Math.abs(dims.z-4.6)<.15&&dims.x<2.3,'Dimensions Scénic : '+dims.toArray());
 assert.equal(v.wheels.length,4);assert(v.wheels.every(w=>Math.abs(w.position.y-w.userData.wheelRadius)<.01));assert.deepEqual([v.beacons.length,v.rearAmber.length,bac.userData.beacons.length,bac.userData.rearAmber.length],[10,4,1,0]);
 for(const m of [gn,bac]){installBlueLedEffects(m);const on=new Set();for(let t=0;t<9000;t+=20){updateBlueLedEffects(m,true,t);m.userData.beacons.forEach((l,i)=>l.material.emissiveIntensity>1&&on.add(i));}assert.equal(on.size,m.userData.beacons.length,'Tous les feux clignotent');}
+installAmberEffects(gn);assert(v.amberEffects.beam.position.z<-2.2,'Lueur orange derrière la voiture');
 updateHazardLamps(gn,true,0);assert(v.hazardLamps.length>=4&&v.hazardLamps.every(l=>l.mesh.visible));updateHazardLamps(gn,false,0);assert(!bac.getObjectByName('Capot de rampe'));}
 console.log('PASS Peugeot 5008 Police nationale : dimensions, rampe, calandre, balisage, clignotants, réglages et autres forces inchangées');

@@ -31,11 +31,13 @@ function band(c,{band:color,bandInk,stripe,text,mark,ink}){
  }
  hood(c,mark,ink);tail(c,mark,color,bandInk);roof(c,mark,ink);
 }
+// Vue de l'intérieur, la tôle est sombre : sans cela, les inscriptions du flanc opposé se lisent à l'envers à travers les vitres.
+const lining=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.018);');};
 const paints=new Map();
 // Matériau partagé par toutes les voitures d'un même service ; sans habillage, la caisse reste unie (BAC, voiture banalisée).
 export function scenicPaint(key,skin,color){
  const id=skin?key:'uni'+color;if(paints.has(id))return paints.get(id);
- const material=new T.MeshStandardMaterial({color:skin?'#ffffff':color,roughness:.34,metalness:.12,side:T.DoubleSide});material.userData.shared=true;paints.set(id,material);if(!skin)return material;
+ const material=new T.MeshStandardMaterial({color:skin?'#ffffff':color,roughness:.34,metalness:.12,side:T.DoubleSide});material.userData.shared=true;paints.set(id,material);material.onBeforeCompile=lining;material.customProgramCacheKey=()=>'scenic';if(!skin)return material;
  const canvas=document.createElement('canvas');canvas.width=canvas.height=SIZE;const c=canvas.getContext('2d');c.fillStyle=skin.color;c.fillRect(0,0,SIZE,SIZE);
  if(c.beginPath){if(key==='GN')gendarmerie(c);else band(c,skin);const stripes=key==='GN'?[YELLOW,RED]:skin.chevron;if(stripes){chevrons(c,HOOD,stripes);chevrons(c,TAIL,stripes,.13);}}
  material.map=new T.CanvasTexture(canvas);material.map.colorSpace=T.SRGBColorSpace;material.map.anisotropy=8;return material;

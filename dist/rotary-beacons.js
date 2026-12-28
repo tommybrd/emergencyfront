@@ -98,7 +98,10 @@ export function installAmberEffects(model){
  if(model.userData.amberEffects||!model.userData.rearAmber?.length)return;
  const group=new T.Group();group.name='Lumière de la rampe orange';model.add(group);const center=new T.Vector3();
  const lamps=model.userData.rearAmber.map(lamp=>{vivid(lamp);const glow=lampGlow('#ff7a00',.8,0);glow.position.copy(lamp.position);glow.position.z-=.065;glow.scale.set(.8,.7,1);fitHalo(glow,lamp);group.add(glow);center.add(lamp.position);return{lamp,glow};});center.divideScalar(lamps.length);
- const beam=new T.SpotLight('#ff8b0b',0,15,.9,.8,1.7),target=new T.Object3D();beam.position.copy(center);beam.position.z-=.25;target.position.set(center.x,.1,center.z-7);group.add(beam,target);beam.target=target;beam.castShadow=false;beam.visible=false;
+ const beam=new T.SpotLight('#ff8b0b',0,15,.9,.8,1.7),target=new T.Object3D();beam.position.copy(center);beam.position.z-=.25;
+ // Lampes montées dans la rampe de toit : la lueur part de l'arrière de la caisse, sinon elle brûle le pavillon.
+ const back=model.userData.rearSurfaceZ;if(back!=null&&center.z-back>.6)beam.position.z=back-.35;
+ target.position.set(center.x,.1,beam.position.z-6.75);group.add(beam,target);beam.target=target;beam.castShadow=false;beam.visible=false;
  const rotators=model.userData.signalAmber?.startsWith('round')?rotaryItems(group,model.userData.rearAmber,'#ff9d16',model):[];
  model.userData.amberEffects={group,lamps,beam,rotators};
 }

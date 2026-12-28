@@ -1015,3 +1015,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Contrôle complet de la v289 : le convoi SMUR et VSAV se coupait à un carrefour (25 m d’écart) ; corrigé et rejoué.
 - Même contrôle : la patrouille du joueur restait bloquée derrière un engin arrêté ; 38 tirages au sort sur 40 repartent en moins de 20 secondes, un autre en 40 secondes, le dernier est replacé par le filet de sécurité.
 - Tests : `imported-engines`, `immersion-updates`, `smur-escort`, `traffic-control`.
+
+## Nouveau Renault Scénic v291 — 28 décembre 2026
+
+- Demande : reprendre notre Scénic d’après le Scénic 2020 Douane, puis le publier une fois l’accord obtenu.
+- Vérifié à l’image : six voitures en studio de jour et de nuit, puis en jeu dans les trois postes et une patrouille engagée de nuit.
+- Corrigé avant publication : lueur orange sur le toit la nuit, inscriptions lisibles à l’envers à travers les vitres.
+- Tests : `police-car`, `police-post`, `police-forces`, `imported-engines`, `signal-options`.

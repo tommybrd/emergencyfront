@@ -166,4 +166,4 @@ D'après **Renault Master 2020 VSAV TIB BSPP**, publié par **ITXZ** sur Urgence
 
 Fichier : `dist/vehicules/scenic-skotaz.js`
 
-D'après **Renault Scénic 2020 Douane**, publié sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-scenic-2020-douane-els/). Crédits de la fiche : Skotaz (modèle d'origine), VTR (textures). Fiche sous CC BY-NC-ND, modification soumise à l'accord des auteurs ; usage non commercial. Modifications : conversion, allègement, retrait des marquages Douane, habillages Police municipale, Gendarmerie, CODIS, chef de groupe et SAMU dessinés pour le jeu (`dist/scenic-livery.js`).
+D'après **Renault Scénic 2020 Douane**, publié sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-scenic-2020-douane-els/). Crédits de la fiche : Skotaz (modèle d'origine), VTR (textures). Fiche sous CC BY-NC-ND, modification soumise à l’accord des auteurs, géré par l’éditeur du site ; usage non commercial. Aucune réutilisation sans cet accord. Modifications : conversion, allègement, retrait des marquages Douane, habillages Police municipale, Gendarmerie, CODIS, chef de groupe et SAMU dessinés pour le jeu (`dist/scenic-livery.js`).

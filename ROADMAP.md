@@ -1059,3 +1059,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Le gyrophare arrière de l’EPA suit toujours la tourelle.
 - Escorte médicale : au carrefour, le SMUR qui suit le VSAV passe avec lui, et le VSAV ralentit s’il est distancé (`traffic-control.js`, `followedPace`).
 - Police : serrée contre un camion arrêté sur la chaussée, la patrouille recule ou avance de quelques mètres puis repart (`makeRoom` dans `police.js`).
+
+## Nouveau Renault Scénic v291 — 28 décembre 2026
+
+- Scénic converti d’après Skotaz et VTR (`scenic-skotaz`), accord des auteurs confirmé par l’éditeur du site. Une seule carrosserie, peinte par service (`scenic-livery.js`) : Police municipale, gendarmerie, CODIS, chef de groupe et SAMU ; BAC en voiture unie avec gyrophare aimanté.
+- La Police nationale garde le Peugeot 5008. L’ancien Scénic dessiné ne sert plus que si le fichier du modèle ne se charge pas.
+- Balisage orange monté dans une rampe de toit : la lueur part de l’arrière de la voiture, elle n’éclaire plus le pavillon (`installAmberEffects`).
+- Page d’accueil : photos des trois voitures et des trois postes refaites, nouveauté v291.
