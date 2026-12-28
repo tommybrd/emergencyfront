@@ -1070,6 +1070,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 ## Analyseur de performances v300 — 28 décembre 2026
 
-- Vue de la caserne, fenêtre de 1920 × 929 sur le même Mac : 18 à 25 images par seconde avant, 49 à 57 après.
+- Vue de la caserne, fenêtre de 1920 × 929, même Mac. Mac chargé par d’autres programmes : 18 à 25 images par seconde avant, 49 à 57 après. Mac au calme : 59 dans les deux cas, temps de calcul par image de 12 à 13,5 ms avant, 8 ms après.
+- Intervention de nuit, Mac au calme : 59 images par seconde avant et après, gain de calcul faible (9 à 11 ms, puis 8 à 9 ms).
 - Circulation comparée à l’ancienne sur trois tirages de 6 000 pas : positions, états et attentes identiques.
 - `tests/performance-report.mjs` : calculs, conclusion, absence de donnée personnelle, matières en une passe, rectangles des passages. La protection mémoire accepte un moteur 3D sans compteur.
