@@ -82,11 +82,11 @@ for(const kind of ['VSAV','VLCG']){const m=build(new T.Group(),kind,undefined,{i
   const g=make(kind),domes=g.userData.blueLedEffects.domes;assert.equal(domes.length,n,kind+' : gyrophares rotatifs');if(!n)continue;
   updateBlueLedEffects(g,true,0,true);updateRotaryBeacons(g,true,0,view);const before=domes.map(d=>d.rotor.rotation.y),peak=domes.map(()=>0),low=domes.map(()=>9);
   assert(domes.every(d=>d.rotor.visible&&d.sweep.visible&&d.glow.visible));
-  for(let t=0;t<2;t+=.01){updateRotaryBeacons(g,true,t,view);domes.forEach((d,i)=>{const v=d.lamp.material.emissiveIntensity;peak[i]=Math.max(peak[i],v);low[i]=Math.min(low[i],v);assert(Math.hypot(d.glow.position.x-d.lamp.position.x,d.glow.position.z-d.lamp.position.z)<.08);});}
-  assert(peak.every(v=>v>2.9)&&low.every(v=>v>.5&&v<.7),kind+' : un éclat par tour, jamais éteint');updateRotaryBeacons(g,true,.1,view);assert(domes.every((d,i)=>Math.abs(d.rotor.rotation.y-before[i])>.9));
-  // Les faisceaux ne captent pas les clics et disparaissent feux éteints ; pas de balayage au sol en plein jour.
+  for(let t=0;t<2;t+=.01){updateRotaryBeacons(g,true,t,view);domes.forEach((d,i)=>{const v=d.lamp.material.emissiveIntensity;peak[i]=Math.max(peak[i],v);low[i]=Math.min(low[i],v);assert(Math.hypot(d.glow.position.x-d.lamp.position.x,d.glow.position.z-d.lamp.position.z)<.14);});}
+  assert(peak.every(v=>v>2.9)&&low.every(v=>v>1.2&&v<1.4),kind+' : un éclat par tour, jamais éteint');updateRotaryBeacons(g,true,.1,view);assert(domes.every((d,i)=>Math.abs(d.rotor.rotation.y-before[i])>.6));
+  // Les faisceaux ne captent pas les clics et disparaissent feux éteints ; balayage au sol plus léger en plein jour.
   g.updateMatrixWorld(true);const ray=new T.Raycaster(new T.Vector3(0,20,g.userData.length/2+3),new T.Vector3(0,-1,0)),hits=[];for(const d of domes)for(const m of[...d.rotor.children,d.sweep])ray.intersectObject(m,false,hits);assert.equal(hits.length,0);
-  updateBlueLedEffects(g,true,0,false);updateRotaryBeacons(g,true,.2,view);assert(domes.every(d=>!d.sweep.visible&&d.rotor.visible));
+  updateBlueLedEffects(g,true,0,false);updateRotaryBeacons(g,true,.2,view);assert(domes.every(d=>d.sweep.visible&&d.floor.opacity<.4&&d.rotor.visible));
   updateBlueLedEffects(g,false,0);updateRotaryBeacons(g,false,0,view);assert(domes.every(d=>!d.rotor.visible&&!d.sweep.visible&&!d.glow.visible));
   if(kind==='EPA'){g.userData.aerialRig.follow(1);updateRotaryBeacons(g,true,0,view);const d=domes.find(d=>g.userData.rearBlue.includes(d.lamp));assert(Math.abs(d.rotor.position.x-d.lamp.position.x)<1e-6&&Math.abs(d.lamp.position.x)>1,'le gyrophare arrière suit la tourelle');}
  }}

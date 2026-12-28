@@ -1072,3 +1072,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Deux véhicules face à face à côté d’un engin garé ne s’attendent plus l’un l’autre : celui qui attend pour doubler libère le carrefour, ne tient plus compte d’un véhicule déjà à sa hauteur, et passe à côté d’un véhicule lui-même bloqué si la place suffit (`overtaking.js`, `traffic-control.js`).
 - Un camion trop près pour doubler peut reculer jusqu’à trois fois, et revoit sa trajectoire si un autre se gare devant lui pendant la manœuvre.
 - Barré à moins de 40 m de l’intervention par un engin déjà sur les lieux, il s’arrête là et l’équipage finit à pied, sans retour au CIS (`lastMetres` dans `scene.js`).
+
+## Véhicules allégés, gyrophares et gels d’image v293 — 28 décembre 2026
+
+- Plus d’intérieur de cabine : `tools/vehicules/alleger.mjs` retire de chaque modèle ce qui ne se voit jamais du dehors ; vitres opaques. FPT : 31 102 → 24 969 triangles. Les quinze modèles perdent de 12 à 45 % de leurs triangles. Cellules arrière des VSAV et de l’ambulance du SMUR conservées.
+- Règle inscrite dans `tools/vehicules/README.md` et appliquée d’office par le convertisseur ; poids contrôlé par `tests/vehicle-weight.mjs`.
+- Budget de lumières (`light-budget.js`) : allumer un gyrophare, une rampe orange ou le mât du FPT ne fige plus l’image.
+- Gyrophares ronds : un tour par seconde environ, lueur continue, balayage au sol visible aussi de jour.

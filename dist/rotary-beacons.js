@@ -31,7 +31,8 @@ const pierce=(lamp,on)=>{if(lamp.userData.sousCapot)lamp.renderOrder=on?1:-1;};
 const vivid=lamp=>{lamp.material.toneMapped=false;lamp.material.needsUpdate=true;};
 // Vrais gyrophares ronds des modèles importés (`userData.rotatif`) : l'ampoule reste allumée et le miroir tourne.
 // On voit un éclat quand le faisceau passe face à la caméra, la lueur se déplace dans le dôme et le faisceau balaie les alentours.
-const TURN={speed:10.5,drift:.45,sharp:5};
+// Un tour par seconde environ et une lueur qui ne s'éteint jamais : plus vite ou plus contrasté, on croit voir un clignotement de loin.
+const TURN={speed:6.6,drift:.35,sharp:3};
 let beamParts=null;
 // Éventail plat : plein éclat près du dôme, fondu au bout et sur les bords.
 function fan(near,far,half,upright,soft=0){
@@ -52,14 +53,14 @@ function rotatingDome(group,lamp,index){
 function updateDomes(model,enabled,seconds,camera){
  const rig=model.userData.blueLedEffects,domes=rig?.domes||[],night=rig?.night,light=model.userData.light;
  for(const d of domes){
-  const {lamp,glow,rotor,sweep}=d;glow.visible=rotor.visible=!!enabled;sweep.visible=!!enabled&&!!night;
+  const {lamp,glow,rotor,sweep}=d;glow.visible=rotor.visible=!!enabled;sweep.visible=!!enabled;
   if(!enabled){lamp.material.emissiveIntensity=.03;pierce(lamp,false);continue;}
   const angle=(seconds*d.speed+d.phase+rig.offset)%(Math.PI*2),x=lamp.position.x,y=lamp.position.y,z=lamp.position.z,s=Math.sin(model.rotation.y),c=Math.cos(model.rotation.y);
   const wx=model.position.x+x*c+z*s,wz=model.position.z+z*c-x*s,view=camera?Math.atan2(camera.x-wx,camera.z-wz)-model.rotation.y:0,facing=Math.max(0,Math.cos(angle-view)),flash=facing**TURN.sharp;
-  lamp.material.emissiveIntensity=.6+2.4*flash;pierce(lamp,true);
-  glow.position.set(x+Math.sin(angle)*.07,y,z+Math.cos(angle)*.07);glow.material.opacity=.32+.66*flash;const k=.6+(night?.75:.95)*flash;glow.scale.set(d.size[0]*k,d.size[1]*k,1);
-  rotor.position.set(x,y,z);rotor.rotation.y=angle;d.air.opacity=night?.42:.26;
-  sweep.position.set(x,.1,z);sweep.rotation.y=angle;d.floor.opacity=.5;
+  lamp.material.emissiveIntensity=1.3+1.7*flash;pierce(lamp,true);
+  glow.position.set(x+Math.sin(angle)*.13,y,z+Math.cos(angle)*.13);glow.material.opacity=.62+.34*flash;const k=.85+(night?.45:.6)*flash;glow.scale.set(d.size[0]*k,d.size[1]*k,1);
+  rotor.position.set(x,y,z);rotor.rotation.y=angle;d.air.opacity=night?.5:.42;
+  sweep.position.set(x,.1,z);sweep.rotation.y=angle;d.floor.opacity=night?.5:.3;
  }
  // La lumière d'ambiance tourne avec le premier gyrophare : façades et carrosserie s'éclairent tour à tour.
  if(domes.length&&light){const home=light.userData.home||=light.position.clone(),d=domes[0],a=d.rotor.rotation.y;light.position.set(enabled?d.lamp.position.x+Math.sin(a)*3:home.x,home.y,enabled?d.lamp.position.z+Math.cos(a)*3:home.z);}

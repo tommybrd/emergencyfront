@@ -49,7 +49,8 @@ function skin(source){
  source.skin=new T.MeshStandardMaterial({map,roughness:.5,side:T.DoubleSide});source.skin.userData.shared=true;return source.skin;
 }
 let glass=null;
-const glazing=()=>{if(!glass){glass=new T.MeshStandardMaterial({color:'#20282c',transparent:true,opacity:.5,roughness:.15,depthWrite:false,side:T.DoubleSide});glass.userData.shared=true;}return glass;};
+// Vitres opaques : les cabines n'ont plus d'intérieur (tools/vehicules/alleger.mjs), rien ne doit se voir au travers.
+const glazing=()=>{if(!glass){glass=new T.MeshStandardMaterial({color:'#141a1d',roughness:.15,side:T.DoubleSide});glass.userData.shared=true;}return glass;};
 function part(parent,source,name,label,{origin=[0,0,0],material=null,marking=false,tinted=!material}={}){
  const mesh=new T.Mesh(geometry(source,name,origin,tinted),material||paintwork());mesh.name=label;mesh.castShadow=true;mesh.receiveShadow=true;if(marking)mesh.userData.marking=true;parent.add(mesh);return mesh;
 }

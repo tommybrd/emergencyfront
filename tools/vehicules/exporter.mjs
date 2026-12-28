@@ -1,5 +1,6 @@
 // node tools/vehicules/exporter.mjs <recette> <dossier des modèles> : écrit dist/vehicules/<id>.js
 // Le fichier d'origine n'est jamais publié : seule la géométrie allégée et recolorée du véhicule l'est.
+import {alleger} from './alleger.mjs';
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {readModel} from './fichier.mjs';import {convert} from './convert.mjs';import {simplify} from './simplify.mjs';
 const SCALE=8000,cross=(p)=>{const u=[p[3]-p[0],p[4]-p[1],p[5]-p[2]],v=[p[6]-p[0],p[7]-p[1],p[8]-p[2]];return [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];},unit=n=>{const l=Math.hypot(...n)||1;return n.map(v=>v/l);};
@@ -34,7 +35,7 @@ export function build(model,recipe){
  return {id:recipe.id,size:r.box.size.map(v=>+v.toFixed(3)),wheels:r.wheels.map(w=>[...w.mid,w.radius].map(v=>+v.toFixed(4))),...data};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- const [,,name,folder]=process.argv,recipe=(await import(`./recettes/${name}.mjs`)).default,{model}=readModel(path.join(folder,recipe.source)),data=build(model,recipe);
+ const [,,name,folder]=process.argv,recipe=(await import(`./recettes/${name}.mjs`)).default,{model}=readModel(path.join(folder,recipe.source)),{data}=alleger(build(model,recipe));
  const target=fileURLToPath(new URL(`../../dist/vehicules/${recipe.id}.js`,import.meta.url));
  fs.writeFileSync(target,`// Fichier généré par tools/vehicules/exporter.mjs · auteur du modèle et licence : credits.html\nexport default ${JSON.stringify(data)};\n`);
  console.log(`${recipe.id} : ${data.triangles} triangles, ${data.vertices} sommets, ${(fs.statSync(target).size/1024).toFixed(0)} Ko`);for(const [k,[,n]]of Object.entries(data.parts))console.log(' ',k,n/3);

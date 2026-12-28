@@ -1029,3 +1029,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Mesure sur 40 tirages au sort (trois interventions, cinq engins chacune) : un engin renvoyé au CIS dans 13 cas en v290, dans 2 cas en v292.
 - Seuil du test ramené de 60 à 50 % des camions sur la chaussée : le résultat varie avec les adresses tirées.
 - Reste possible : un renvoi au CIS quand plusieurs engins manœuvrent ensemble dans la même rue.
+
+## Véhicules allégés, gyrophares et gels d’image v293 — 28 décembre 2026
+
+- Origine : « ils clignotent », « le FPT est un peu lourd », « virer tout ce qui est cabine avant ».
+- Mesure sur Mac : chaque lampe supplémentaire figeait l’image 130 à 165 ms ; après correction, 44 ms au plus à l’arrivée du FPT, 34 ms à l’allumage du mât.
+- Comparaison avant/après de chaque modèle sous 60 angles : moins de 0,1 % de l’image change en moyenne.
+- Non mesuré : fluidité sur téléphone.
