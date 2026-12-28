@@ -1,3 +1,4 @@
+import {wrecksPending} from './road-clearance.js';
 import {patrolOfficer,FORCE_LOOK} from './outfits.js';
 import {setHighVisibility} from './crew-insignia.js';
 import {applyServiceSignals} from './service-signals.js';
@@ -103,6 +104,8 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
   const p=v.model.position;if(!c||v.status!=='enroute'||v.stall<6||Math.hypot(p.x-c.target[0],p.z-c.target[1])>22)return false;
   v.parking={...v.parking,target:[p.x,p.z],yaw:v.model.rotation.y};return true;
  }
+ // Accident terminé : la patrouille reste auprès des épaves jusqu'au passage de la dépanneuse.
+ const guards=(v,c,minute)=>v.status==='scene'&&v.model.visible!==false&&v.force!=='BAC'&&!v.opj&&!c?.policeReleased&&(c?.status==='closed'||c?.siteCompletedAt!=null)&&wrecksPending(c,minute);
  function engage(s,v,c){
   v.call=c.id;v.lastCall=c.id;v.status='enroute';v.stall=0;v.alertAt=s.minute;v.sceneSince=undefined;if(c.forAgres===v.id)c.forAgres=null;release(v);
   const parking=reserveParking(v,c,actors());route(v,parking.target,parking);setStatus(c,v,'En route');onPlayerCall(v,c);
@@ -121,7 +124,7 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
   const manual=s.role==='salle';
   if(!manual)for(const c of s.calls)if(needsPolice(c)&&rural(c)&&!units.some(v=>v.call===c.id))request(s,c,'GN');
   const uncovered=manual?[]:s.calls.filter(c=>needsPolice(c)&&!rural(c)&&!units.some(v=>v.call===c.id));
-  const available=units.filter(v=>v.force==='PN'&&!v.retired).filter(v=>!v.call||!s.calls.some(c=>c.id===v.call&&needsPolice(c))).length;
+  const available=units.filter(v=>v.force==='PN'&&!v.retired&&!v.guarding).filter(v=>!v.call||!s.calls.some(c=>c.id===v.call&&needsPolice(c))).length;
   for(let i=available;i<uncovered.length;i++){addPatrol();const v=units.at(-1);v.model.visible=false;v.respawnAt=s.minute;}
 
   for(const v of units){
@@ -129,7 +132,8 @@ export function createPolice(world,{advance,actors,release,player=()=>null,posts
    if(v.signalCall!==v.call){v.signalCall=v.call;v.beacons=undefined;v.siren=false;v.sirenCut=false;}
    const current=s.calls.find(c=>c.id===v.call);
    for(const p of v.officers)setHighVisibility(p,current?.type==='AVP'&&v.status==='scene');if(v.status==='scene'&&v.model.visible!==false){const blocked=actors().some(e=>e!==v&&e.path?.length&&e.model.position.distanceTo(v.model.position)<14&&!clearMove(e.model,e.path[Math.min(e.segment,e.path.length-1)][0],e.path[Math.min(e.segment,e.path.length-1)][1],e.model.rotation.y,[v.model]));v.blockingTime=blocked?(v.blockingTime||0)+dt:0;const chosen=v===own&&!!v.parking?.chosen;if(chosen&&v.blockingTime>3&&!v.blockingTold){v.blockingTold=true;onPlayerBlocks(v);}if(!blocked)v.blockingTold=false;if(v===own&&driving())v.blockingTime=0;if(v.blockingTime>(chosen?30:3)&&v===own){v.blockingTime=0;const parking=current&&reserveParking(v,current,actors());if(parking&&clearPlacement(v.model,parking.target[0],parking.target[1],parking.yaw,actors().filter(a=>a!==v).map(a=>a.model))){v.parking=parking;v.model.position.set(parking.target[0],.2,parking.target[1]);v.model.rotation.y=parking.yaw;}}else if(v.blockingTime>3&&v!==own){release(v);v.model.visible=false;v.officers.forEach(p=>p.visible=false);v.path=null;v.respawnAt=s.minute+10;v.blockingTime=0;if(current)current.policeStatus='Repositionnement';}}
-   if(v.call&&(!current||current.status==='closed'||current.siteCompletedAt!=null)){release(v);if(v.requested||v.home&&!roams(v,manual)){const waiting=v.status==='called';v.call=null;v.officers.forEach(p=>p.visible=false);if(v.home&&(waiting||v.model.visible===false)){park(v);continue;}if(v.model.visible===false){v.retired=true;v.path=null;continue;}v.requested=!v.home;homeward(v);continue;}v.call=null;v.parking=null;v.status='patrol';v.path=null;v.officers.forEach(p=>p.visible=false);}
+   v.guarding=guards(v,current,s.minute);
+   if(v.call&&!v.guarding&&(!current||current.status==='closed'||current.siteCompletedAt!=null)){release(v);if(v.requested||v.home&&!roams(v,manual)){const waiting=v.status==='called';v.call=null;v.officers.forEach(p=>p.visible=false);if(v.home&&(waiting||v.model.visible===false)){park(v);continue;}if(v.model.visible===false){v.retired=true;v.path=null;continue;}v.requested=!v.home;homeward(v);continue;}v.call=null;v.parking=null;v.status='patrol';v.path=null;v.officers.forEach(p=>p.visible=false);}
    const c=!manual&&v!==own&&v.force==='PN'&&!v.requested&&!v.call&&s.calls.find(c=>needsPolice(c)&&!rural(c)&&!units.some(o=>o.call===c.id));
    if(c){v.call=c.id;v.status='enroute';v.stall=0;const parking=reserveParking(v,c,actors());route(v,parking.target,parking);c.policeStatus='En route';}
    // Départ demandé : la voiture quitte sa place à l'heure annoncée.

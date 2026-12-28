@@ -10,6 +10,8 @@ const point=v=>[v.model.position.x,v.model.position.z];
 // Municipal depot at the eastern edge of town, away from the CIS and CH.
 export const DEPOT={target:[367,122],entry:[362.1,135],exit:[362.1,110],yaw:Math.PI};
 export const cleanupActive=c=>!!c.roadCleanup&&!['done'].includes(c.roadCleanup.phase);
+// La police garde les épaves jusqu'à l'enlèvement de la dernière, deux heures de jeu au plus.
+export const wrecksPending=(c,minute)=>!!c&&c.type==='AVP'&&['queued','enroute','loading','returning'].includes(c.roadCleanup?.phase)&&minute-(c.siteCompletedAt??c.closedAt??minute)<120;
 export function cleanupPanel(c){const job=c.roadCleanup;if(!job)return '';return `<p class="cleanupStatus" role="status">${job.phase==='done'?'✓ Chaussée dégagée':job.phase==='queued'?'↗ Dépannage demandé':job.phase==='enroute'?'↗ Dépanneuse en route':job.phase==='loading'?'⚒ Dépannage et nettoyage':job.phase==='reopening'?'↗ Repli du balisage':'↗ Épave en cours d’évacuation'}${job.total?` · ${job.removed}/${job.total} véhicule(s)`:''}</p>`;}
 
 export function towTruck(world){

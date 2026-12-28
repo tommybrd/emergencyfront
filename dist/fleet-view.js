@@ -15,7 +15,7 @@ function reserveCard({force,delay,target,engaged,locked},forces){
  return `<button data-police-force="${force}" title="${forces[force].label} · ${action}" class="fleetCard isAvailable" ${locked||engaged||target==null?'disabled':''}><span class="mini">${force}</span><span class="fleetInfo">${action}</span></button>`;
 }
 const waits=v=>v.parked&&v.status!=='called';
-export const policeStatusText=v=>waits(v)?POLICE_POSTS[v.post]?.at||'Au commissariat':(POLICE_STATUS[v.status]||POLICE_STATUS.enroute)[0];
+export const policeStatusText=v=>v.guarding?'Attend la dépanneuse':waits(v)?POLICE_POSTS[v.post]?.at||'Au commissariat':(POLICE_STATUS[v.status]||POLICE_STATUS.enroute)[0];
 const FOCUS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>';
 // Une section par poste : ses voitures, et l'icône qui y amène la vue.
 export function policeFleet(units,forces,reserve=[]){

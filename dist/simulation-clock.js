@@ -1,7 +1,7 @@
 // Both the background timer and animation frame share one clock, so time is
 // never counted twice. Small batches also keep long-tab resumes responsive.
-// pace : vitesse choisie par le joueur (1 normal, 2, 5) ; elle accélère tout le jeu d'un même pas.
-export const PACES=[1,2,5];
+// pace : vitesse choisie par le joueur (1 normal, 3, 5, 10) ; elle accélère tout le jeu d'un même pas.
+export const PACES=[1,3,5,10];
 export const paceOf=state=>PACES.includes(state.pace)?state.pace:1;
 export function simulationClock({now=()=>performance.now(),paused,advance,pace=()=>1}){
  let last=now(),debt=0;

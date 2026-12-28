@@ -1098,3 +1098,12 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - BAC : le gyrophare aimanté tourne au lieu de clignoter. Les gyrophares ronds de la police réagissent à la position de la caméra.
 - Orange éteint au départ et en route ; il s’allume sur les lieux et pendant le transport, ou à la main.
 - Bip : un seul bouton « Acquitter » remplace « J’y vais » et « Reçu ».
+
+## Issues 17 à 26 v297 — 28 décembre 2026
+
+- Blocages : un engin arrêté dans la rue garde une sortie possible depuis sa vraie place ; un SMUR ou un VSAV coincé près du but se range sur le côté ; l’escorte ne rejoint plus le VSAV à contresens ; deux carrefours voisins ne s’attendent plus l’un l’autre ; un court recalage automatique précède le retour forcé au CIS.
+- « Débloquer » existe aussi pour le SMUR et la police.
+- Chef d’agrès VSAV : bilan avec constantes au SAMU, puis au CODIS les moyens et le transport (`vsav-bilan.js`).
+- VSR : mât d’éclairage ; le panneau orange se déploie sans message radio.
+- Police : reste sur l’accident jusqu’au départ de la dernière épave (deux heures au plus), tête nue, et sa ligne passe du rouge au vert à l’arrivée dans la fiche intervention.
+- Vitesses : Normal, ×3, ×5 et ×10.

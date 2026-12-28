@@ -5,14 +5,14 @@ export function conciseRadio(message){
   .replace(/^rentré au CIS — disponible en remise\./i,'Au CIS, disponible.')
   .replace(/ (?:Engagez VPL 1|Prévenez la régulation médicale)\./g,'').replace('Établissez les lances et l’alimentation.','Établissement nécessaire.')
   .replace('Aucun feu constaté. Vérifications en cours, pas de lance nécessaire.','Aucun feu constaté. Vérifications en cours.')
-  .replace('Objectif de prise en charge ajusté au bilan : ','Bilan reçu : ').replace('Mise en sécurité effectuée : ','Énergies : ')
+  .replace(/^Bilan SAMU : /,'').replace('Objectif de prise en charge ajusté au bilan : ','Bilan reçu : ').replace('Mise en sécurité effectuée : ','Énergies : ')
   .replace('Évacuation préventive demandée. Regroupement des occupants hors de la zone menacée.','Évacuation demandée. Regroupez les occupants à l’abri.')
   .replace(/\s+/g,' ').trim();
  const parts=text.match(/[^.!?]+[.!?]?/g)||[text],short=parts.slice(0,2).join('').trim();return short.charAt(0).toUpperCase()+short.slice(1);
 }
 export function formatRadio(intervention,sender,message){
  const unit=/^(?:Capitaine|Lieutenant|Commandant|Colonel)/.test(sender)?'VLCG':sender;
- const address=unit.startsWith('Centre → ')?unit.slice(9)+', ici '+(/^SMUR \d/.test(unit.slice(9))?'Centre 15':/^(?:Police|BAC|GN) \d/.test(unit.slice(9))?'Centre 17':'Centre de secours'):/^SMUR \d/.test(unit)?'Centre 15, ici '+unit:/^(?:Police|BAC|GN) \d/.test(unit)?'Centre 17, ici '+unit:unit==='Centre'?'Moyens engagés, ici Centre de secours':'Centre de secours, ici '+unit;
+ const address=unit.startsWith('Centre → ')?unit.slice(9)+', ici '+(/^SMUR \d/.test(unit.slice(9))?'Centre 15':/^(?:Police|BAC|GN) \d/.test(unit.slice(9))?'Centre 17':'Centre de secours'):/^SMUR \d/.test(unit)?'Centre 15, ici '+unit:/^(?:Police|BAC|GN) \d/.test(unit)?'Centre 17, ici '+unit:/^Bilan SAMU/.test(message)?'Centre 15, ici '+unit:unit==='Centre'?'Moyens engagés, ici Centre de secours':'Centre de secours, ici '+unit;
  return `${address}, intervention ${intervention}. ${conciseRadio(message)}`;
 }
 // Short radio traffic, never a second reading of the entire incident file.

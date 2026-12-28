@@ -6,6 +6,7 @@ import {fireCapable} from './operations.js';
 import {canRoadRefill,roadRefillStatus} from './road-refill.js';
 import {radioTitle} from './radio-titles.js';
 import {situationWithMeans} from './command.js';
+import {givesBilan,samuSent,samuBilan,codisBilan} from './vsav-bilan.js';
 import {nozzleAllowed,nozzleCount,nozzleLimit,protectsAccident} from './hydraulics.js';
 import {rescueTruck,extricationStatus} from './extrication.js';
 import {ANY_ENGINE,ANY_SMUR,callLead,manyPosts} from './player-role.js';
@@ -95,9 +96,11 @@ export function sceneOrders(e,c,engines,vsav=null){
  if(serviceOf(e)==='samu'){for(const o of smurOrders(e,c,engines))give('smur',o);return result();}
  if(serviceOf(e)==='police'){for(const o of policeOrders(e,c,{bac:!!c.policeForces?.BAC}))give('police',o);return result();}
  const count=nozzleCount(e),limit=nozzleLimit(e);
+ const samu=givesBilan(e,c)&&!samuSent(e,c)&&c.reconComplete?samuBilan(e,c):null;
+ if(samu)reports.push({key:'samu',title:'Bilan au SAMU',text:samu});
  if(leadsCall(e,c,engines)){
   if(!c.reconComplete&&!c.reconLaunched&&!(c.reconProgress>0))order('recon','Partir en reconnaissance',{primary:true});
-  if(c.reconComplete&&!c.bilanSent&&!c.prevention)reports.push({key:'bilan',title:'Bilan',text:situationWithMeans(c,engines).message});
+  if(c.reconComplete&&!c.bilanSent&&!c.prevention&&!samu)reports.push(givesBilan(e,c)?{key:'bilan',title:'Bilan au CODIS',text:codisBilan(e,c,engines).message}:{key:'bilan',title:'Bilan',text:situationWithMeans(c,engines).message});
  }
  if(c.accessClosed&&c.reconComplete&&!c.accessTask)order('access','Ouvrir la porte',{primary:true});
  const next=vsav?.find(x=>x.await);if(next)order(`vsav:${next.key}`,escapeHtml(next.button),{primary:true});
@@ -134,11 +137,11 @@ function agresScreen(s,e,c,engines,options={}){
  const vsav=options.vsav?options.vsav.map(x=>step(x.done,x.title,'',x.await)).join(''):'';
  const crews=`<small>${fire?`${count} / ${nozzleLimit(e)} binômes engagés`:c.reconComplete?(c.victimCount?'L’équipage prend les victimes en charge.':'Aucune lance nécessaire.'):'Après la reconnaissance.'}</small>`;
  const recon=step(c.reconComplete,'Reconnaissance',started&&!c.reconComplete?`<small>${Math.round((c.reconProgress||0)*100)} %</small>`:'',!c.reconComplete);
- const bilan=step(c.bilanSent,'Bilan à la salle','',c.reconComplete&&!c.bilanSent);
+ const medical=givesBilan(e,c),samu=medical?step(samuSent(e,c),'Bilan au SAMU','',c.reconComplete&&!samuSent(e,c)):'',bilan=step(c.bilanSent,medical?'Bilan au CODIS':'Bilan à la salle','',c.reconComplete&&!c.bilanSent&&(!medical||samuSent(e,c)));
  const access=c.accessClosed&&c.reconComplete?step(false,'Accès fermé',c.accessTask?'<small>Ouverture en cours</small>':'',true):'';
  // FPT sur accident : protection incendie, puis désincarcération si une victime est coincée.
  const road=roadWork(e,c)?roadSteps(e,c):'';
- return head+card+orders+`<ol class="agresSteps">${leads?recon+(c.prevention?'':bilan):''}${access}${vsav||road||step(count>0||!fire&&c.reconComplete,'Binômes',crews,fire&&!count)}</ol>`;
+ return head+card+orders+`<ol class="agresSteps">${leads?recon:''}${samu}${leads&&!c.prevention?bilan:''}${access}${vsav||road||step(count>0||!fire&&c.reconComplete,'Binômes',crews,fire&&!count)}</ol>`;
 }
 
 // Tablette du chef d'agrès : barre d'application, écran, onglets (intervention, ticket, bilan, moyens).

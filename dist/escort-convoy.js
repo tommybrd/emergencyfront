@@ -45,3 +45,11 @@ export function followedPace(vsav,vli){
  if(distance<10.8)return .5;
  return distance<25?.12:.6;
 }
+
+// La voiture d'escorte rejoint-elle la route du VSAV devant lui, dans le même sens et sans grand détour ?
+export function joinsAhead(joining,point,next,reach){
+ let length=0;for(let i=1;i<joining.length;i++)length+=Math.hypot(joining[i][0]-joining[i-1][0],joining[i][1]-joining[i-1][1]);
+ if(length>reach+45)return false;
+ for(let i=joining.length-2;i>=0;i--){const x=point[0]-joining[i][0],z=point[1]-joining[i][1],d=Math.hypot(x,z);if(d<1)continue;const dx=next[0]-point[0],dz=next[1]-point[1];return x*dx+z*dz>=.3*d*Math.hypot(dx,dz);}
+ return true;
+}

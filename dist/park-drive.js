@@ -1,5 +1,5 @@
 // Garer son engin soi-même : une fois sur les lieux et à bord, les flèches le font avancer, reculer et tourner.
-import {clearMove,footprint,overlaps} from './vehicle-spacing.js';
+import {clearMove,clearPlacement,footprint,overlaps} from './vehicle-spacing.js';
 import {parkingManeuversClear} from './parking.js';
 import {placementError,tacticalKinds} from './tactical-placement.js';
 import {nearestRoad,block} from './roads.js';
@@ -48,4 +48,26 @@ export function parkedAt(model,others=[]){
   options.push({target,yaw,exit:at,entry:[at[0]-h[0]*16,at[1]-h[1]*16],approach:[target[0]-Math.sin(yaw)*3,target[1]-Math.cos(yaw)*3]});
  }
  return options.find(p=>parkingManeuversClear(model,p,others,true,true))||options[0];
+}
+
+// Rue barrée devant l'intervention : l'engin recule ou avance un peu et se range le long de son trottoir,
+// au lieu de rester au milieu de la voie où il bloquerait les suivants.
+export function kerbSlot(model,others=[]){
+ const start=[model.position.x,model.position.z],{road,distance:off}=nearestRoad(start),dx=road.b[0]-road.a[0],dz=road.b[1]-road.a[1],len=Math.hypot(dx,dz);
+ if(off>4.6||len<18||road.trail||road.express||road.ramp)return null;
+ const way=(dx*Math.sin(model.rotation.y)+dz*Math.cos(model.rotation.y))/len>=0?1:-1,h=[dx/len*way,dz/len*way],yaw=Math.atan2(...h);
+ if(Math.abs(Math.sin(model.rotation.y-yaw))>.45)return null;
+ const around=others.filter(o=>o!==model),s=((start[0]-road.a[0])*h[0]+(start[1]-road.a[1])*h[1]),from=way>0?0:-len,to=way>0?len:0,margin=(model.userData.length||4.5)/2+14;
+ const point=(along,right)=>{const base=[road.a[0]+h[0]*along,road.a[1]+h[1]*along];return[base[0]-h[1]*right,base[1]+h[0]*right];};
+ for(const move of[7,9,-9,-11,-13,-16,-19,-22,-25])for(const right of[6.1,3.2]){
+  if(s+move<from+margin||s+move>to-margin)continue;
+  const target=point(s+move,right),back=move<0;if(wet(model,...target,yaw)||inside(model,...target,yaw)||!clearPlacement(model,...target,yaw,around))continue;
+  const route=[point(s+(back?move+8:move-6),2.1),target];if(Math.abs(move)<9)route.shift();
+  const probe={position:{x:start[0],z:start[1]},rotation:{y:model.rotation.y},scale:model.scale,userData:model.userData};let free=true;
+  for(const q of route){const a=Math.atan2(q[0]-probe.position.x,q[1]-probe.position.z)+(back?Math.PI:0);if(!clearMove(probe,...q,a,around)){free=false;break;}probe.position.x=q[0];probe.position.z=q[1];probe.rotation.y=a;}
+  if(!free||!clearMove(probe,...target,yaw,around))continue;
+  if(back)for(const q of route)q.gear=-1;
+  return{path:[start,...route],yaw,target};
+ }
+ return null;
 }

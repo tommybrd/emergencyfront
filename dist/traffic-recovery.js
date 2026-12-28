@@ -3,7 +3,7 @@ import {clearMove,clearPlacement} from './vehicle-spacing.js';
 
 export const MANUAL_RECOVERY_DISTANCE=12;
 export function canManualRecovery(v){
- return !!(v.path?.length>1&&['enroute','transport','returning','positioning','moving'].includes(v.status)&&(v.trafficWaiting||v.controlWaiting)&&!v.aerial?.mode&&!v.hydrant&&!v.ladderDeployed);
+ return !!(v.path?.length>1&&v.model?.visible!==false&&(['enroute','transport','returning','positioning','moving'].includes(v.status)||v.kind==='POLICE'&&v.status==='patrol')&&(v.trafficWaiting||v.controlWaiting)&&!v.aerial?.mode&&!v.hydrant&&!v.ladderDeployed);
 }
 // Explicit player recovery stays on the existing route. Try ahead first, then
 // retreat along the approach; never change lanes or skip a whole intersection.

@@ -1051,3 +1051,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Issues 13 à 16, écrites par le joueur avec le bouton « 💡 Idée ».
 - `tests/tail-lights.mjs` : feux présents, à l’arrière, allumés et éteints, aucun verre devant les phares, gyrophare de la BAC, orange au départ. Seize véhicules photographiés de face et de dos, jour et nuit.
+
+## Issues 17 à 26 v297 — 28 décembre 2026
+
+- `tests/vehicle-deadlocks.mjs` : accident à quatre engins rejoué sur trois tirages, carrefours voisins, déblocage du SMUR et de la police.
+- `tests/player-roles.mjs` : ordre et contenu des deux bilans. `tests/road-clearance.mjs` : police présente jusqu’à la dernière épave. `tests/imported-engines.mjs` : mât et panneau du VSR.
+- `tests/street-parking.mjs` échouait en v296 (engin à 59 m) ; il passe et limite désormais les retours forcés au CIS.

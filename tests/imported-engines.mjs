@@ -39,6 +39,9 @@ assert.equal(make('VLCG').userData.playerVehicle,'van');const hilux=make('VLCG',
 const config=loadServiceSignals(),kangoo=make('VLCG');applyServiceSignals(kangoo,'van',config);assert.equal(kangoo.userData.beacons.length,4);config.van.signalFront='round-single';applyServiceSignals(kangoo,'van',config);assert.equal(kangoo.userData.beacons.length,1);config.van.signalFront='standard';applyServiceSignals(kangoo,'van',config);assert.equal(kangoo.userData.beacons.length,4);
 // VSR : panneau de signalisation caché tant qu'il est replié.
 const road={kind:'VSR',model:make('VSR'),status:'scene'};updateRoadSign(road,1);assert(!road.model.userData.roadSign.pivot.visible);road.roadSignDeployed=true;updateRoadSign(road,2);assert(road.model.userData.roadSign.pivot.visible);
+// et son mât d'éclairage, rentré au repos ; le panneau se déploie sans message radio.
+installSceneLighting(new T.Scene(),road);assert(!road.zoneLightRig.mount.visible);road.zoneLighting=true;updateSceneLighting(road,2);assert(road.zoneLightRig.mount.visible&&road.zoneLightRig.lights.every(l=>l.light.visible));road.zoneLighting=false;updateSceneLighting(road,3);assert(!road.zoneLightRig.mount.visible);
+{const {supportAction}=await import('../dist/support-console.js');assert.deepEqual(supportAction({kind:'VSR',status:'scene'},null,'road-sign',{},[],[]),{});}
 // FPT : dévidoirs séparés, rideaux gardés sans livrée, mât rentré au repos, réglages enregistrés sans effet sur les feux d'origine.
 {const w=new T.Scene(),g=vehicle(w,'FPT',undefined,{id:'FPTSR',signalFront:'standard',signalRear:'round-single'}),u=g.userData;assert.equal(u.beacons.length,5);assert.equal(u.carriedHoseReels.length,2);assert(u.rearOverhang>.5&&u.carriedHoseReels.every(r=>r.parent===g&&r.children.length===1));
  applyVehicleLivery(g,'plain');assert(g.children.find(o=>o.name==='Rideaux des coffres').material.map);

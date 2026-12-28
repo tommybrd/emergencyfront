@@ -62,6 +62,24 @@ export function createTrafficControl(crossings,roads=[]){
     if(!holds(record,v)&&priority(v)<=Math.max(...holders.map(priority))&&holders.some(o=>convoy(v,o)||follows(v,o,zone)))record.shared.add(v);
    }
   }
+  untangle(active,obstacles);
+ }
+ // Passage que v attend à son prochain pas : celui d'un autre, sinon null.
+ function awaited(v){
+  const a=point(v),b=v.path?.[v.segment||1];if(!b)return null;const d=Math.hypot(b[0]-a[0],b[1]-a[1]),k=d<.001?0:Math.min(.5,d)/d,x=a[0]+(b[0]-a[0])*k,z=a[1]+(b[1]-a[1])*k,pad=halfLength(v)+1;
+  return zones.find(zone=>!(zone.id==='staff-parking'&&!v.personal)&&zone.contains(x,z,pad)&&!holds(records.get(zone.id),v))||null;
+ }
+ // Deux carrefours voisins : chacun tient le sien et attend celui de l'autre. Le moins avancé cède son passage, sinon la rue se fige.
+ function untangle(active,obstacles){
+  for(const zone of zones){
+   if(!zone.id.startsWith('junction-'))continue;
+   const record=records.get(zone.id),v=record.owner,other=v&&awaited(v);if(!other||!other.id.startsWith('junction-'))continue;
+   const rival=records.get(other.id),o=rival.owner;if(!o||o===v||awaited(o)!==zone)continue;
+   const deep=(q,w)=>w.contains(...point(q),-2)?0:1,rank=(q,w)=>deep(q,w)*10+priority(q);
+   const first=rank(v,zone)<=rank(o,other)?v:o,taken=first===v?rival:record;
+   if(!canStep(first,active,obstacles))continue;
+   taken.owner=first;taken.shared.clear();
+  }
  }
  // Un véhicule qui attend pour doubler laisse le carrefour à celui d'en face, sinon chacun attend l'autre.
  function canStep(v,active,obstacles){if(v.passHold)return false;const p=v.model.position,target=v.path?.[v.segment||1];if(!target)return true;const dx=target[0]-p.x,dz=target[1]-p.z,d=Math.hypot(dx,dz);if(d<.07)return true;const step=Math.min(.5,d),yaw=Math.atan2(dx,dz)+(target.gear===-1?Math.PI:0);return !(target.gear!==-1&&queueLeader(v,active,dx,dz,yaw))&&clearMove(v.model,p.x+dx/d*step,p.z+dz/d*step,yaw,obstacles);}
