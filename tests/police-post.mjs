@@ -40,7 +40,10 @@ const tell=(own,c,key,title)=>{later+=20000;open('action');assert.doesNotMatch(h
 }
 // Rixe : les secours attendent la sécurisation ordonnée par le joueur ; sans ordre, l'équipage la fait seul.
 {
- const own=start('Police 1'),c=add({...policeMissionCall(POLICE_MISSIONS.find(m=>m.id==='pol-rixe'),state.minute),id:702});arrive(own,c);
+ const own=start('Police 1'),c=add({...policeMissionCall(POLICE_MISSIONS.find(m=>m.id==='pol-rixe'),state.minute),id:702});
+ // Coincée en route, la voiture est replacée plus loin et garde sa mission.
+ assert(run(200,()=>own.call===c.id));own.model.visible=false;own.path=null;own.respawnAt=state.minute;assert(run(400,()=>own.model.visible),'voiture replacée');assert.equal(own.call,c.id,'mission gardée après un blocage');assert.equal(own.status,'enroute');
+ arrive(own,c);
  run(40,()=>false);assert(securityPending(c),'zone non sécurisée sans ordre');step(own,c,'zone','Sécuriser la zone');assert(run(4000,()=>!securityPending(c)));assert.equal(c.security.securedBy,own.id);
  run(4,()=>false);assert(!c.security.opjRequested,'l’OPJ attend la demande');tell(own,c,'opj','Demande d’un OPJ');assert.match(c.radio.at(-1).message,/OPJ/);run(2,()=>false);assert(c.security.opjRequested);assert(police.units.some(v=>v.opj&&v.call===c.id));
 }

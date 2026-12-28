@@ -1079,3 +1079,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Règle inscrite dans `tools/vehicules/README.md` et appliquée d’office par le convertisseur ; poids contrôlé par `tests/vehicle-weight.mjs`.
 - Budget de lumières (`light-budget.js`) : allumer un gyrophare, une rampe orange ou le mât du FPT ne fige plus l’image.
 - Gyrophares ronds : un tour par seconde environ, lueur continue, balayage au sol visible aussi de jour.
+
+## Patrouille du joueur replacée v294 — 28 décembre 2026
+
+- Coincée plus de 45 s à un carrefour, la patrouille du joueur est replacée plus loin et garde désormais sa mission, quelle qu’elle soit ; avant, elle ne la gardait que sur accident ou incendie (`police.js`).

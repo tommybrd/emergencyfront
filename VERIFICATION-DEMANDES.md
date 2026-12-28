@@ -1036,3 +1036,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Mesure sur Mac : chaque lampe supplémentaire figeait l’image 130 à 165 ms ; après correction, 44 ms au plus à l’arrivée du FPT, 34 ms à l’allumage du mât.
 - Comparaison avant/après de chaque modèle sous 60 angles : moins de 0,1 % de l’image change en moyenne.
 - Non mesuré : fluidité sur téléphone.
+
+## Patrouille du joueur replacée v294 — 28 décembre 2026
+
+- Origine : essai `police-post` en échec sur un tirage après la v293 ; défaut antérieur (18 réussites sur 20 en v292, 19 sur 20 en v293).
+- Essai de non-régression ajouté dans `tests/police-post.mjs` : il échoue sans la correction.
