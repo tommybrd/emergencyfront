@@ -281,7 +281,7 @@
     "dist/wheel-motion.js": "7b2f554104cfa434767fe40485624ac0d297197872e21460a411788c9edd85ca",
     "package.json": "eae4f3a666219c3c0f26ed5d771022aa50d71c06e9633bdccbbf8795c93f312f",
     "scripts/build-standalone.py": "e0e227f79bc29b78b37d019b15e0de780b8ee4e8c50b0be39f7d76ba63591858",
-    "scripts/check.mjs": "e96cc2f24a72e144be2390378879e1e83c9ee4974900fb352143cdfea73df5d6",
+    "scripts/check.mjs": "6e61f587b02d2254eb8cb765b9da2b9e87472aa90c1f9059ea1252e0bef9b0e1",
     "scripts/generate-siren.py": "a66262a0be2426fa60961cc4ffdd64e4886bc583fe2e08f0ca5df250c248e166",
     "scripts/prepare-release.py": "834fa00e8bf261b87d731575d362bc4d3b7db9a03e9f8e375bae7440f81c316c",
     "scripts/sw.js.template": "7df26a1adfd4226815b97237f6a56b52a8b8dfd0548a48da15507941a5c278e3",

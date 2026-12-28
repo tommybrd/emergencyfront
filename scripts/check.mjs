@@ -58,7 +58,7 @@ const tests = ['service-worker','water-surface','station-access','operational-re
   'incident-catalog', 'reinforcement-alerts', 'catalog-integration',
   'traffic-integration', 'manual-recovery', 'water-supply', 'elevator-rescue', 'rescue-integration', 'water-rescue-integration',
   'nursing-integration', 'smur-ambulance', 'smur-regulation', 'smur-escort', 'smur-post', 'police-post','police-bases', 'police-siren', 'building-alarm', 'park-drive', 'scene-density', 'smur-audio', 'player-roles','agres-posts','vehicle-import','vehicle-models', 'imported-engines', 'agres-control', 'static-batching', 'fleet-views', 'berces', 'hospital-choice', 'captain-pager', 'fleet-layout', 'fire-water', 'audit-regressions',
-  'player-profile', 'player-home', 'volunteer-travel', 'next-call', 'ambulance-mission', 'beach-integration', 'call-taking', 'codis-board', 'police-forces', 'police-car', 'hazard-lamps', 'police-missions', 'lot-now-small', 'lot-now-operations', 'prevention'
+  'player-profile', 'player-home', 'volunteer-travel', 'next-call', 'ambulance-mission', 'beach-integration', 'call-taking', 'codis-board', 'police-forces', 'police-car', 'vehicle-weight', 'hazard-lamps', 'police-missions', 'lot-now-small', 'lot-now-operations', 'prevention'
 ];
 for (const test of tests) {
   const result = spawnSync(process.execPath, [
