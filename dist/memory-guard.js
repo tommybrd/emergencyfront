@@ -12,7 +12,7 @@ export const memoryStats={objects:0,geometries:0,textures:0,cleanings:0};
 export function createMemoryGuard({world,info,trimPeople,trimTraces,limits=LIMITS,every=20000,rest=90000}){
  let nextAt=0,freeAt=0;const stats=memoryStats;
  function check(now){
-  const {objects,hidden}=hiddenResources(world);Object.assign(stats,{objects,geometries:info.memory.geometries,textures:info.memory.textures});
+  if(!info?.memory)return stats;const {objects,hidden}=hiddenResources(world);Object.assign(stats,{objects,geometries:info.memory.geometries,textures:info.memory.textures});
   let acted=trimPeople(limits.people)>0;
   if(objects>limits.objects)acted=trimTraces()||acted;
   // Un temps de repos entre deux libérations : sans lui, un décor qui va et vient serait renvoyé sans cesse.

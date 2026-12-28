@@ -1067,3 +1067,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Garde de 24 heures jouée dans le navigateur, avant et après : textures en fin de garde 401 puis 138, objets 14 073 puis 12 214, mémoire du script 100 Mo puis 87 Mo.
 - `tests/memory-guard.mjs` : partage, effacement des départs, plafonds et temps de repos.
+
+## Analyseur de performances v300 — 28 décembre 2026
+
+- Vue de la caserne, fenêtre de 1920 × 929 sur le même Mac : 18 à 25 images par seconde avant, 49 à 57 après.
+- Circulation comparée à l’ancienne sur trois tirages de 6 000 pas : positions, états et attentes identiques.
+- `tests/performance-report.mjs` : calculs, conclusion, absence de donnée personnelle, matières en une passe, rectangles des passages. La protection mémoire accepte un moteur 3D sans compteur.

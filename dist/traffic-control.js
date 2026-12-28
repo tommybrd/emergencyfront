@@ -9,14 +9,17 @@ function* routeAhead(v,limit=75){let a=point(v),travelled=0;yield a;for(let i=v.
 // Waiting is a normal traffic state, not a reason to teleport after 20 seconds.
 // 14 m covers the crossing itself: a vehicle no longer holds the junction long after it has crossed.
 const JUNCTION_RADIUS=14;
+// Rectangle qui contient tous les points, chacun avec son rayon.
+const boxOf=list=>list.reduce(([a,b,c,d],[p,r])=>[Math.min(a,p[0]-r),Math.min(b,p[1]-r),Math.max(c,p[0]+r),Math.max(d,p[1]+r)],[Infinity,Infinity,-Infinity,-Infinity]);
+const apart=(a,b,pad)=>a[2]<b[0]-pad||a[0]>b[2]+pad||a[3]<b[1]-pad||a[1]>b[3]+pad;
 export function createTrafficControl(crossings,roads=[]){
- const zones=[{id:'station',label:'Passage caserne',contains:inStation},...crossings.map((p,i)=>({id:'junction-'+i,label:'Priorité au carrefour',contains:(x,z,pad=0)=>Math.hypot(x-p[0],z-p[1])<JUNCTION_RADIUS+pad}))];
+ const zones=[{id:'station',label:'Passage caserne',contains:inStation,box:[-109,59,-26,118]},...crossings.map((p,i)=>({id:'junction-'+i,label:'Priorité au carrefour',box:[p[0]-JUNCTION_RADIUS,p[1]-JUNCTION_RADIUS,p[0]+JUNCTION_RADIUS,p[1]+JUNCTION_RADIUS],contains:(x,z,pad=0)=>Math.hypot(x-p[0],z-p[1])<JUNCTION_RADIUS+pad}))];
  // One manoeuvre at a time in the staff car park; parked cars are obstacles,
  // not reservation owners. Arrivals wait in the access lane until it is free.
- zones.push({id:'staff-parking',label:'Manœuvre parking SPV',contains:(x,z,pad=0)=>x>=-32-pad&&x<=-16+pad&&z>=113-pad&&z<=144+pad});
+ zones.push({id:'staff-parking',label:'Manœuvre parking SPV',box:[-32,113,-16,144],contains:(x,z,pad=0)=>x>=-32-pad&&x<=-16+pad&&z>=113-pad&&z<=144+pad});
  const trails=roads.filter(r=>r.trail),mouths=trails.flatMap(r=>[r.a,r.b]).filter((p,i,a)=>a.findIndex(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01)===i&&roads.some(r=>!r.trail&&[r.a,r.b].some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01)));
  for(const p of mouths){const i=zones.findIndex(z=>z.id==='junction-'+crossings.findIndex(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01));if(i>=0)zones.splice(i,1);}
- if(trails.length)zones.push({id:'forest',label:'Passage alterné · piste',contains:(x,z,pad=0)=>mouths.some(p=>Math.hypot(x-p[0],z-p[1])<20+pad)||trails.some(r=>{const dx=r.b[0]-r.a[0],dz=r.b[1]-r.a[1],t=Math.max(0,Math.min(1,((x-r.a[0])*dx+(z-r.a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-r.a[0]-t*dx,z-r.a[1]-t*dz)<1.3+pad;})});
+ if(trails.length)zones.push({id:'forest',label:'Passage alterné · piste',box:boxOf([...mouths.map(p=>[p,20]),...trails.flatMap(r=>[[r.a,1.3],[r.b,1.3]])]),contains:(x,z,pad=0)=>mouths.some(p=>Math.hypot(x-p[0],z-p[1])<20+pad)||trails.some(r=>{const dx=r.b[0]-r.a[0],dz=r.b[1]-r.a[1],t=Math.max(0,Math.min(1,((x-r.a[0])*dx+(z-r.a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-r.a[0]-t*dx,z-r.a[1]-t*dz)<1.3+pad;})});
  let serial=0,parked=[];const records=new Map(zones.map(z=>[z.id,{owner:null,shared:new Set(),queue:new Map(),since:new Map()}]));
  // Issue de secours : l'attente à un passage réservé remet à zéro le compteur de blocage de l'engin,
  // qui ne pouvait donc jamais servir. Un engin seul qui peut avancer passe après ZONE_PATIENCE minutes.
@@ -37,13 +40,15 @@ export function createTrafficControl(crossings,roads=[]){
  }
  function update(vehicles,minute){
   const active=vehicles.filter(v=>!v.escortWaiting&&!(v.parkingExitPending&&!v.parkingExitGranted)&&(v.path||v.status==='departing'&&(v.wasAtStation||inStation(...point(v)))&&minute>=v.departAt)),obstacles=vehicles.map(v=>v.model);parked=vehicles.filter(v=>!v.path).map(v=>v.model);
+  // La route de chaque véhicule est lue une fois par passe, puis comparée au rectangle de chaque passage :
+  // la relire pour chaque carrefour prenait à elle seule un quart du temps de calcul d'une image.
+  const ahead=active.map(v=>{const points=[...routeAhead(v,priority(v)===0?55:25)];return {v,points,pad:halfLength(v)+1,box:boxOf(points.map(p=>[p,0]))};});
   for(const zone of zones){const record=records.get(zone.id),wanted=new Set(),inside=[];
-   for(const v of active){if(zone.id==='staff-parking'&&!v.personal)continue;const pad=halfLength(v)+1,at=point(v),occupies=!!v.path&&zone.contains(...at,pad);
+   for(const {v,points,pad,box} of ahead){if(zone.id==='staff-parking'&&!v.personal||zone.id!=='station'&&apart(box,zone.box,pad+1))continue;const at=point(v),occupies=!!v.path&&zone.contains(...at,pad);
     if(occupies)inside.push(v);
     const departing=zone.id==='station'&&v.status==='departing'&&(v.wasAtStation||inStation(...point(v)))&&minute>=v.departAt;
-    const lookahead=priority(v)===0?55:25;
     // La route est lue tous les 2 m : un mètre de marge pour ne pas manquer un coin de zone, sinon l'engin attendrait sans être inscrit.
-    if(departing||occupies||[...routeAhead(v,lookahead)].some(p=>zone.contains(...p,pad+1))){wanted.add(v);if(!record.queue.has(v)){record.queue.set(v,++serial);record.since.set(v,minute);}}
+    if(departing||occupies||points.some(p=>zone.contains(...p,pad+1))){wanted.add(v);if(!record.queue.has(v)){record.queue.set(v,++serial);record.since.set(v,minute);}}
    }
    for(const v of record.queue.keys())if(!wanted.has(v)){record.queue.delete(v);record.since.delete(v);}
    for(const v of record.shared)if(!wanted.has(v)||v===record.owner)record.shared.delete(v);

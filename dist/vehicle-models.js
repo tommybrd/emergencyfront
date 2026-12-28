@@ -61,9 +61,9 @@ const LIFT=.1;
 const led=color=>()=>new T.MeshStandardMaterial({vertexColors:true,emissive:color,emissiveIntensity:0,roughness:.35,side:T.DoubleSide});
 // Capot bleu translucide au-dessus des LED.
 let cover=null;
-const tint=()=>{if(!cover){cover=new T.MeshStandardMaterial({color:'#1546d8',transparent:true,opacity:.5,roughness:.12,depthWrite:false,side:T.DoubleSide});cover.userData.shared=true;}return cover;};
+const tint=()=>{if(!cover){cover=new T.MeshStandardMaterial({color:'#1546d8',transparent:true,opacity:.5,roughness:.12,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});cover.userData.shared=true;}return cover;};
 let clear=null;
-const clearCover=()=>{if(!clear){clear=new T.MeshStandardMaterial({color:'#dfe8ec',transparent:true,opacity:.16,roughness:.08,depthWrite:false,side:T.DoubleSide});clear.userData.shared=true;}return clear;};
+const clearCover=()=>{if(!clear){clear=new T.MeshStandardMaterial({color:'#dfe8ec',transparent:true,opacity:.16,roughness:.08,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});clear.userData.shared=true;}return clear;};
 // Petits feux de calandre, posés seulement sur les modèles qui n'en ont pas (demande du 26/12/2026) : boîtier noir et bloc de LED, un de chaque côté du logo.
 const grilleLamps=(g,[x,y,z])=>[1,-1].map(side=>{
  const place=o=>{o.position.set(side*x,y+LIFT,z);g.add(o);return o;};

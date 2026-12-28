@@ -21,7 +21,8 @@ reset();emit('keydown','ArrowUp');panKeyboard(.2);const singleDistance=camera.po
 reset();emit('keydown','ArrowUp');emit('keydown','ArrowRight');panKeyboard(.2);assert(Math.abs(camera.position.distanceTo(origin)-singleDistance)<1e-9,'diagonals retain the same speed');
 for(const fn of listeners.get('blur')||[])fn();assert.equal(cameraKeys.size,0,'blur clears every held camera key');
 for(const modifier of ['ctrlKey','metaKey','altKey'])assert.equal(emit('keydown','ArrowDown',{[modifier]:true}),false);
-assert.equal(emit('keydown','ArrowDown',{target:{closest:selector=>selector.includes('input')?{}:null}}),false,'native form controls keep their arrows');
+assert.equal(emit('keydown','ArrowDown',{target:{tagName:'TEXTAREA',closest:()=>null}}),false,'text fields keep their arrows');
+assert.equal(emit('keydown','ArrowDown',{target:{tagName:'SELECT',closest:()=>null}}),true,'a menu left focused gives the arrows back to the map');emit('keyup','ArrowDown');
 const dialog=document.getElementById('modal');dialog.open=true;assert.equal(emit('keydown','ArrowDown'),false);dialog.open=false;
 state.composingStation=true;assert.equal(emit('keydown','ArrowDown'),false);state.composingStation=false;assert.equal(cameraKeys.size,0);
 reset();console.log('PASS arrows match QZSD, no scrolling or faster diagonals, alias release, focus loss and input/modal/modifier guards');

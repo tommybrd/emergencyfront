@@ -5,7 +5,7 @@ import {installSettings,SETTINGS_TABS} from '../dist/settings-menu.js';
 const state=createShift(),call={id:999,at:state.minute,status:'waiting'};state.calls.push(call);
 let html='',closed=0,visible=false,mini=false,volume=.5,muted=false;const opened=[],options={autoPause:true,guidance:false,radioFocus:false,ambience:true},saved=[];
 document.getElementById('modal').close=()=>closed++;
-const actions=Object.fromEntries(['briefShift','composeStation','editPlayerProfile','help','debug'].map(id=>[id,()=>opened.push(id)]));
+const actions=Object.fromEntries(['briefShift','composeStation','editPlayerProfile','help','debug','performance'].map(id=>[id,()=>opened.push(id)]));
 const guard={options,savedLabel:()=>saved.length?'14:32':null,canReplay:()=>false,save:()=>saved.push(1),resume:()=>opened.push('resume'),openDay:()=>opened.push('day'),album:()=>opened.push('album'),replay:()=>opened.push('replay'),miniVisible:()=>mini,toggleMini:()=>{mini=!mini;},closeCamera:()=>false,toggleCloseCamera(){},photo:()=>opened.push('photo'),setOption:(k,v)=>{options[k]=v;}};
 const sound={volume:()=>volume,setVolume:v=>{volume=v;},voiceSupported:true,voiceMuted:()=>muted,setVoiceMuted:m=>{muted=m;},testTwoTone:()=>opened.push('twoTone')};
 installSettings({state,modal:text=>html=text,actions,sectorsVisible:()=>visible,toggleSectors:()=>{visible=!visible;},guard,sound});
@@ -20,7 +20,7 @@ console.log('PASS settings tabs: party tab, save refresh, density and switches')
 
 els.get('tab-affichage').onclick();assert.match(html,/id="tab-affichage" aria-selected="true"/);assert(html.includes('Secteurs sur la carte')&&html.includes('Mini-carte'));assert(!html.includes('id="saveGuard"'),'one tab at a time');
 els.get('sectors').onclick();assert.equal(visible,true);assert.equal(els.get('sectors').getAttribute('aria-checked'),'true');show();assert.match(html,/id="sectors" aria-checked="true"/,'reopening keeps the last tab and state');
-els.get('miniMap').onclick();assert.equal(mini,true);els.get('photoMode').onclick();assert(opened.includes('photo'));
+els.get('miniMap').onclick();assert.equal(mini,true);els.get('photoMode').onclick();assert(opened.includes('photo'));els.get('measurePerformance').onclick();assert(opened.includes('performance'));
 
 els.get('tab-son').onclick();assert(html.includes('id="volume"')&&html.includes('Radio parlée')&&html.includes('Ambiances de proximité'));
 els.get('volume').oninput({target:{value:'.2'}});assert.equal(volume,.2);els.get('radioVoice').onclick();assert.equal(muted,true);els.get('testTwoTone').onclick();assert(opened.includes('twoTone'));
@@ -28,6 +28,6 @@ els.get('opt-radioFocus').onclick();assert.equal(options.radioFocus,true);
 
 els.get('tab-caserne').onclick();for(const id of['briefShift','composeStation','editPlayerProfile']){assert(html.includes(`id="${id}"`));els.get(id).onclick();}
 els.get('help').onclick();els.get('debug').onclick();
-for(const id of['briefShift','composeStation','editPlayerProfile','help','debug'])assert(opened.includes(id),id);
+for(const id of['briefShift','composeStation','editPlayerProfile','help','debug','performance'])assert(opened.includes(id),id);
 assert.equal(closed,0,'reusing the dialog must not fire the next page’s close listener and undo its temporary pause');
 console.log('PASS settings tabs: display, sound and station pages, footer links');

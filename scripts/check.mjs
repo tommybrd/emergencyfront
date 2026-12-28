@@ -40,7 +40,7 @@ for (const file of files(dist)) {
     for (const [, value] of text.matchAll(/(?:href|src)="([^"]+)"/g)) localLink(file, value);
   }
 }
-const reportVersion = readFileSync(resolve(dist, 'debug-report.js'), 'utf8').match(/version:(\d+)/)?.[1];
+const reportVersion = readFileSync(resolve(dist, 'debug-report.js'), 'utf8').match(/VERSION=(\d+)/)?.[1];
 assert.equal(readFileSync(resolve(dist, 'index.html'), 'utf8').match(/id="loadingVersion">Version (\d+)</)?.[1], reportVersion, 'La version du chargement suit celle du rapport');
 const siren = readFileSync(resolve(dist, 'deux-tons.mp3'));
 assert(siren.length>1000);
@@ -52,7 +52,7 @@ const captainPager=readFileSync(resolve(dist,'bipeur-commandant.wav'));assert.eq
 console.log('PASS syntaxe, ressources relatives, audio et périmètre public');
 if (args.includes('--static-only')) process.exit(0);
 
-const tests = ['service-worker','water-surface','station-access','operational-realism','command-vehicle-resume','first-aid','immersion-scenes','patient-health','dispatch-sectors','wheel-motion','volunteer-teams','volunteer-station','render-batching','forest-fire','pump-capacity','operational-depth','dispatch-pacing','signal-options','guard-features','gameplay-evolution','parking-proximity','shift-briefing','ui-input','settings-menu','ideas','tail-lights','vehicle-deadlocks','memory-guard','station-refill','noria','guard-life','deferred-staff-alert','cis-activity',
+const tests = ['service-worker','water-surface','station-access','operational-realism','command-vehicle-resume','first-aid','immersion-scenes','patient-health','dispatch-sectors','wheel-motion','volunteer-teams','volunteer-station','render-batching','forest-fire','pump-capacity','operational-depth','dispatch-pacing','signal-options','guard-features','gameplay-evolution','parking-proximity','shift-briefing','ui-input','settings-menu','ideas','tail-lights','vehicle-deadlocks','memory-guard','performance-report','station-refill','noria','guard-life','deferred-staff-alert','cis-activity',
   'vehicle-livery', 'immersion-updates', 'station-config', 'means-crew', 'vehicle-care', 'foam', 'scene-geometry', 'volunteer-night',
   'aerial-operations', 'aerial-integration', 'field-controls', 'building-actions', 'road-clearance', 'radio-voice', 'scene-perimeter', 'perimeter-integration', 'incident-aftermath', 'traffic-control', 'tactical-placement','forest-placement', 'reactive-traffic', 'incident-events', 'hose-deployment', 'pump-operator', 'blocked-street', 'hydrant-round-messages', 'road-refill', 'sport-outing', 'street-parking', 'vsav-order', 'specialist-entry', 'vehicle-sounds', 'lance-variable', 'incident-location',
   'incident-catalog', 'reinforcement-alerts', 'catalog-integration',

@@ -1,4 +1,7 @@
 import * as T from 'three';
+// three.js change de programme chaque fois qu'une même matière sert à un objet répété puis à un objet simple.
+// Deux matières d'ombre distinctes, et des blocs fusionnés déclarés « répétés une fois », évitent ces allers-retours à chaque image.
+const INSTANCED_DEPTH=new T.MeshDepthMaterial(),IDENTITY=new T.Matrix4();
 // Only immutable scenery belongs here. Animated vehicle parts retain their own meshes.
 const cubePositions=new T.BoxGeometry(1,1,1).attributes.position.array;
 const STATIC_CELL_SIZE=100;
@@ -34,7 +37,7 @@ export function batchStatic(root,excluded=[],{freezeRoot=true}={}){
    if(tree)(tree.userData.fuelParts??=[]).push({mesh:inst,index:i,base:matrix.clone(),crown:o.geometry.type!=='CylinderGeometry'});
    o.removeFromParent();if(o.geometry!==geometry)o.geometry.dispose();
   });
-  inst.computeBoundingSphere();inst.updateMatrix();inst.matrixAutoUpdate=false;root.add(inst);
+  inst.customDepthMaterial=INSTANCED_DEPTH;inst.computeBoundingSphere();inst.updateMatrix();inst.matrixAutoUpdate=false;root.add(inst);
  }
  mergeFixed(root,candidates,inverse);
  root.traverse(o=>{if(o===root)return;let p=o;while(p){if(exclude.has(p))return;p=p.parent;}o.updateMatrix();o.matrixAutoUpdate=false;});
@@ -44,7 +47,7 @@ export function batchStatic(root,excluded=[],{freezeRoot=true}={}){
 // Different opaque shapes can share one draw without losing vertices, normals
 // or UVs. Small spatial cells retain culling; transparent objects keep their order.
 function mergeFixed(root,candidates,inverse){
- const groups=new Map(),retired=new Set();
+ const groups=new Map(),retired=new Set(),repeated=new Set();root.traverse(o=>{if(o.isInstancedMesh)repeated.add(o.material);});
  for(const o of candidates){
   if(!o.parent||o.material.transparent||o.geometry.morphAttributes&&Object.keys(o.geometry.morphAttributes).length||o.geometry.drawRange.start!==0||Number.isFinite(o.geometry.drawRange.count))continue;
   let tree=o;while(tree&&!tree.userData.treeClearance)tree=tree.parent;if(tree)continue;
@@ -65,7 +68,7 @@ function mergeFixed(root,candidates,inverse){
    geometry.setAttribute(name,new T.BufferAttribute(array,attribute.itemSize,attribute.normalized));
   }
   geometry.computeBoundingSphere();geometry.computeBoundingBox();
-  const first=objects[0].o,mesh=new T.Mesh(geometry,first.material);mesh.castShadow=first.castShadow;mesh.receiveShadow=first.receiveShadow;mesh.renderOrder=first.renderOrder;mesh.layers.mask=first.layers.mask;mesh.userData.fixedBatch=true;root.add(mesh);
+  const first=objects[0].o,once=repeated.has(first.material),mesh=once?new T.InstancedMesh(geometry,first.material,1):new T.Mesh(geometry,first.material);if(once){mesh.setMatrixAt(0,IDENTITY);mesh.computeBoundingSphere();mesh.customDepthMaterial=INSTANCED_DEPTH;}mesh.castShadow=first.castShadow;mesh.receiveShadow=first.receiveShadow;mesh.renderOrder=first.renderOrder;mesh.layers.mask=first.layers.mask;mesh.userData.fixedBatch=true;root.add(mesh);
   for(const {o}of objects){retired.add(o.geometry);o.removeFromParent();}for(const g of geometries)g.dispose();
  }
  // A geometry may also belong to an excluded lamp or articulated part.

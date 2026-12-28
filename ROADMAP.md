@@ -1120,3 +1120,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Patrouilles et équipes spécialisées parties pour de bon effacées ; personnes supprimées avec leur groupe retirées de la foule.
 - Plafonds vérifiés toutes les 20 s (`memory-guard.js`) : 16 000 objets, 6 500 formes, 360 textures, 500 modèles de personnes, 300 textes. Au-delà, seul ce qui est caché ou ancien est libéré.
 - Carte graphique à court de mémoire : pause, puis reprise automatique. Le diagnostic du jeu indique objets, formes et textures.
+
+## Analyseur de performances v300 — 28 décembre 2026
+
+- Réglages › Affichage › Performances : dix secondes de jeu mesurées, puis un rapport à copier (images par seconde, temps par étape, carte graphique, objets, triangles, ce qui se dessine le plus, partie, appareil). Aucun nom ni clé.
+- Circulation : la route de chaque véhicule est lue une fois par passe au lieu d’une fois par carrefour. Même comportement, deux à cinq fois moins de calcul.
+- Dessin : plaques, inscriptions, feux et capots de rampe dessinés en une passe ; blocs de décor et objets répétés ne se renvoient plus leurs réglages.
