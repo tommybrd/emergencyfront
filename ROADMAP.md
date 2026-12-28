@@ -1066,3 +1066,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - La Police nationale garde le Peugeot 5008. L’ancien Scénic dessiné ne sert plus que si le fichier du modèle ne se charge pas.
 - Balisage orange monté dans une rampe de toit : la lueur part de l’arrière de la voiture, elle n’éclaire plus le pavillon (`installAmberEffects`).
 - Page d’accueil : photos des trois voitures et des trois postes refaites, nouveauté v291.
+
+## Camions bloqués dans la rue v292 — 28 décembre 2026
+
+- Deux véhicules face à face à côté d’un engin garé ne s’attendent plus l’un l’autre : celui qui attend pour doubler libère le carrefour, ne tient plus compte d’un véhicule déjà à sa hauteur, et passe à côté d’un véhicule lui-même bloqué si la place suffit (`overtaking.js`, `traffic-control.js`).
+- Un camion trop près pour doubler peut reculer jusqu’à trois fois, et revoit sa trajectoire si un autre se gare devant lui pendant la manœuvre.
+- Barré à moins de 40 m de l’intervention par un engin déjà sur les lieux, il s’arrête là et l’équipage finit à pied, sans retour au CIS (`lastMetres` dans `scene.js`).

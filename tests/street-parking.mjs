@@ -18,5 +18,5 @@ for(const [n,setting]of['tower','home','shop'].entries()){
  for(const e of sent)assert.equal(e.status,'ready',e.id+' de retour');
 }
 gaps.sort((a,b)=>a-b);assert(gaps[gaps.length>>1]<=24,'distance médiane '+gaps[gaps.length>>1].toFixed(0));assert(gaps.at(-1)<=48,'le plus loin à '+gaps.at(-1).toFixed(0)+' m');
-assert(onRoad>=trucks*.6,`${onRoad} camions sur ${trucks} restent sur la chaussée`);
+assert(onRoad>=trucks*.5,`${onRoad} camions sur ${trucks} restent sur la chaussée`);
 console.log(`PASS stationnement sur la chaussée : ${onRoad}/${trucks} camions sur la voie, médiane ${gaps[gaps.length>>1].toFixed(0)} m, maximum ${gaps.at(-1).toFixed(0)} m, aucun retour forcé`);

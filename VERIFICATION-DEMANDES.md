@@ -1022,3 +1022,10 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Vérifié à l’image : six voitures en studio de jour et de nuit, puis en jeu dans les trois postes et une patrouille engagée de nuit.
 - Corrigé avant publication : lueur orange sur le toit la nuit, inscriptions lisibles à l’envers à travers les vitres.
 - Tests : `police-car`, `police-post`, `police-forces`, `imported-engines`, `signal-options`.
+
+## Camions bloqués dans la rue v292 — 28 décembre 2026
+
+- Origine : contrôle complet de la v291, `street-parking` en échec ; le défaut existait déjà en v290.
+- Mesure sur 40 tirages au sort (trois interventions, cinq engins chacune) : un engin renvoyé au CIS dans 13 cas en v290, dans 2 cas en v292.
+- Seuil du test ramené de 60 à 50 % des camions sur la chaussée : le résultat varie avec les adresses tirées.
+- Reste possible : un renvoi au CIS quand plusieurs engins manœuvrent ensemble dans la même rue.

@@ -63,7 +63,8 @@ export function createTrafficControl(crossings,roads=[]){
    }
   }
  }
- function canStep(v,active,obstacles){const p=v.model.position,target=v.path?.[v.segment||1];if(!target)return true;const dx=target[0]-p.x,dz=target[1]-p.z,d=Math.hypot(dx,dz);if(d<.07)return true;const step=Math.min(.5,d),yaw=Math.atan2(dx,dz)+(target.gear===-1?Math.PI:0);return !(target.gear!==-1&&queueLeader(v,active,dx,dz,yaw))&&clearMove(v.model,p.x+dx/d*step,p.z+dz/d*step,yaw,obstacles);}
+ // Un véhicule qui attend pour doubler laisse le carrefour à celui d'en face, sinon chacun attend l'autre.
+ function canStep(v,active,obstacles){if(v.passHold)return false;const p=v.model.position,target=v.path?.[v.segment||1];if(!target)return true;const dx=target[0]-p.x,dz=target[1]-p.z,d=Math.hypot(dx,dz);if(d<.07)return true;const step=Math.min(.5,d),yaw=Math.atan2(dx,dz)+(target.gear===-1?Math.PI:0);return !(target.gear!==-1&&queueLeader(v,active,dx,dz,yaw))&&clearMove(v.model,p.x+dx/d*step,p.z+dz/d*step,yaw,obstacles);}
  // o roule juste devant v, dans le même sens et dans la même file.
  function directlyAhead(o,v){if(o===v||!o.path)return false;const a=point(v),b=v.path?.[v.segment||1];if(!b)return false;const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<.001)return false;const x=o.model.position.x-a[0],z=o.model.position.z-a[1],ahead=(x*dx+z*dz)/len,side=Math.abs(x*dz-z*dx)/len;return ahead>0&&ahead<25&&side<3&&Math.cos(o.model.rotation.y-v.model.rotation.y)>.6;}
  // L'ambulance ou la voiture d'escorte déjà passée ne retient pas l'autre moitié du convoi à l'entrée du carrefour.

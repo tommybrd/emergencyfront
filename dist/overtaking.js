@@ -38,6 +38,12 @@ export function createOvertaking({vehicles}){
   }
   return found;
  }
+ // Le camion entier passe-t-il partout le long de la trajectoire ?
+ function sweep(v,p,points,others){
+  const probe={position:{x:p[0],z:p[1]},rotation:{y:v.model.rotation.y},scale:v.model.scale,userData:v.model.userData};
+  for(const q of points){const dx=q[0]-probe.position.x,dz=q[1]-probe.position.z;if(Math.hypot(dx,dz)<.02)continue;const heading=Math.atan2(dx,dz);if(!clearMove(probe,...q,heading,others))return false;probe.position.x=q[0];probe.position.z=q[1];probe.rotation.y=heading;}
+  return true;
+ }
  function plan(v){
   const p=at(v),route=ahead(v);if(!route?.length)return null;
   const near=parked.filter(o=>o!==v&&gap(at(o),p)<OVERTAKE.look+10);if(!near.length)return null;
@@ -52,26 +58,28 @@ export function createOvertaking({vehicles}){
   const taken=q=>turn(q.yaw,yaw)<.6?Math.max(0,(q.x-origin.x)*dir[1]-(q.z-origin.z)*dir[0]):0;
   const statics=vehicles().filter(o=>o!==v&&!o.path&&o.model?.visible!==false).map(o=>o.model);
   // Trop près pour se décaler : on recule d'abord un peu.
-  // Une seule fois par camion : sans passage après ce recul, le véhicule attend comme derrière n'importe quel obstacle.
+  // Trois fois au plus au même endroit, et jamais coup sur coup : ensuite, le véhicule attend comme derrière n'importe quel obstacle.
   if(start<4.5){
-   if(v.passBacked&&gap(v.passBacked,p)<25)return null;
+   const tried=v.passBacked&&gap(v.passBacked.at,p)<25?v.passBacked.times:0;if(tried&&(tried>=3||(v.blockedSeconds||0)<8))return null;
    if(turn(v.model.rotation.y,yaw)>.2)return null;
    const back=OVERTAKE.room-Math.max(0,start),target=[p[0]-dir[0]*back,p[1]-dir[1]*back];
    if(!clearMove(v.model,...target,v.model.rotation.y,vehicles().filter(o=>o!==v).map(o=>o.model)))return start<1?null:{wait:true};
-   target.gear=-1;v.passBacked=p;v.path=[...v.path.slice(0,v.segment),target,...v.path.slice(v.segment)];if(v.escortJoinSegment!=null)v.escortJoinSegment++;
+   target.gear=-1;v.passBacked={at:p,times:tried+1};v.path=[...v.path.slice(0,v.segment),target,...v.path.slice(v.segment)];if(v.escortJoinSegment!=null)v.escortJoinSegment++;
    return null;
   }
   const total=route.at(-1).s;
   for(const ramp of OVERTAKE.ramps)for(const shift of OVERTAKE.shifts){
    const before=Math.min(ramp,start),after=Math.min(ramp,total-stop);if(after<3)return null;
-   const end=stop+after,points=[];let index=0;
+   const end=stop+after,points=[],length=half(v);let index=0;
    for(;index<route.length&&route[index].s<=end+.01;index++){const q=route[index],w=Math.max(0,shift-taken(q))*(q.s<start?ease((q.s-start+before)/before):q.s>stop?ease((stop+after-q.s)/after):1);points.push([q.x+Math.cos(q.yaw)*w,q.z-Math.sin(q.yaw)*w]);}
    if(points.some((q,i)=>i%3===0&&nearestRoad(q).distance>4.6)||nearestRoad(points[Math.min(points.length-1,first)]).distance>3)continue;
-   const probe={position:{x:p[0],z:p[1]},rotation:{y:v.model.rotation.y},scale:v.model.scale,userData:v.model.userData};let clear=true;
-   for(const q of points){const dx=q[0]-probe.position.x,dz=q[1]-probe.position.z;if(Math.hypot(dx,dz)<.02)continue;const heading=Math.atan2(dx,dz);if(!clearMove(probe,...q,heading,statics)){clear=false;break;}probe.position.x=q[0];probe.position.z=q[1];probe.rotation.y=heading;}
-   if(!clear)continue;
-   const length=half(v);
-   if(opposing(v,route,end+OVERTAKE.hold).some(({o,along})=>!(o.passHold&&rank(o)>rank(v)&&along-half(o)>end+length)))return {wait:true,start};
+   if(!sweep(v,p,points,statics))continue;
+   // Un véhicule déjà arrivé à hauteur du camion ne gêne plus son départ.
+   const facing=opposing(v,route,end+OVERTAKE.hold).filter(({o,along})=>along+half(o)>length+1.5&&!(o.passHold&&rank(o)>rank(v)&&along-half(o)>end+length));
+   // En face, un véhicule lui-même bloqué ne passera pas le premier : on avance si la place suffit à côté de lui.
+   const stuck=o=>(o.blockedSeconds||0)>=(rank(v)<rank(o)?8:20);
+   if(facing.some(({o})=>!stuck(o)))return {wait:true,start,yaw};
+   if(facing.length&&!sweep(v,p,points,facing.map(({o})=>o.model)))return {wait:true,start,yaw};
    const lastPoint=route[index-1],rest=v.path.slice(lastPoint?.whole?lastPoint.next:(lastPoint?.next??v.segment+1)-1),path=[...v.path.slice(0,v.segment),...points,...rest];
    if(v.escortJoinSegment!=null)v.escortJoinSegment+=path.length-v.path.length;
    const tail=route[Math.min(route.length-1,index-1)],record={path,until:v.segment+points.length,yaw:tail.yaw,to:[tail.x+Math.sin(tail.yaw)*length,tail.z+Math.cos(tail.yaw)*length]};
@@ -81,6 +89,8 @@ export function createOvertaking({vehicles}){
  }
  // Motif d'attente, ou null si le véhicule peut avancer.
  function check(v,dt){
+  // Un autre camion s'est garé devant pendant la manœuvre : la trajectoire est à revoir.
+  if(active.has(v)&&(v.blockedSeconds||0)>=6)active.delete(v);
   if(!v.path||!parked.length&&!active.size||v.yielding||active.has(v)||v.path[v.segment]?.gear===-1){v.passHold=null;return null;}
   const p=at(v),next=v.path[v.segment];if(!next)return null;
   const d=gap(p,next),dir=d>.1?[(next[0]-p[0])/d,(next[1]-p[1])/d]:[Math.sin(v.model.rotation.y),Math.cos(v.model.rotation.y)],yaw=Math.atan2(...dir);
@@ -90,7 +100,9 @@ export function createOvertaking({vehicles}){
    if(along>-1&&along<5&&Math.abs(x*dir[1]-z*dir[0])<7)return v.passHold='Laisse passer le véhicule en face';
   }
   v.passClock=(v.passClock||0)-dt;if(v.passClock>0)return v.passHold||null;v.passClock=.4;
-  const result=plan(v);v.passHold=result?.wait&&(result.start==null||result.start<11)?'Attend pour doubler':null;return v.passHold;
+  const result=plan(v),turning=result?.yaw!=null&&turn(v.model.rotation.y,result.yaw)>.2;
+  // En plein virage, on se redresse d'abord : arrêté de biais, le camion barrerait aussi l'autre voie.
+  v.passHold=result?.wait&&(result.start==null||result.start<(turning?5:11))?'Attend pour doubler':null;return v.passHold;
  }
  return {update,check,active,release:v=>{active.delete(v);v.passHold=null;}};
 }
