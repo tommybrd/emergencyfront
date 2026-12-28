@@ -1083,3 +1083,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Patrouille du joueur replacée v294 — 28 décembre 2026
 
 - Coincée plus de 45 s à un carrefour, la patrouille du joueur est replacée plus loin et garde désormais sa mission, quelle qu’elle soit ; avant, elle ne la gardait que sur accident ou incendie (`police.js`).
+
+## Bouton « 💡 Idée » v295 — 28 décembre 2026
+
+- Dans la barre du haut, entre le son et les réglages : une idée, un bug ou un réglage devient une issue GitHub, avec un récap de la garde lisible avant l’envoi (`ideas.js`, `ideas-ui.js`, `ideas.css`, repris de MarketFront).
+- Sans clé, GitHub s’ouvre pré-rempli ; avec une clé limitée aux issues, l’envoi est direct. Réseau coupé ou clé refusée : le message est gardé.
+- Le nom du joueur et la clé ne sortent jamais. Stockage propre au jeu (`emergencyfront-ideas-*`), car MarketFront partage la même adresse.
+- Traitement : seules les issues écrites par `tommybrd` sont prises en compte ; maquette avant tout nouvel écran.

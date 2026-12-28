@@ -1041,3 +1041,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Origine : essai `police-post` en échec sur un tirage après la v293 ; défaut antérieur (18 réussites sur 20 en v292, 19 sur 20 en v293).
 - Essai de non-régression ajouté dans `tests/police-post.mjs` : il échoue sans la correction.
+
+## Bouton « 💡 Idée » v295 — 28 décembre 2026
+
+- Maquette ordinateur et téléphone validée par le joueur avant le code.
+- `tests/ideas.mjs` avec un faux GitHub : clé, récap, lien, file d’attente, réseau coupé, clé refusée. Parcours complet joué dans Chrome en 1280 × 800 et 390 × 844, sans vraie requête.

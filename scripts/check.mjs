@@ -24,7 +24,7 @@ for (const file of files(dist)) {
   const extension = extname(file);
   if (!['.js', '.html', '.css', '.json'].includes(extension)) continue;
   const text = readFileSync(file, 'utf8');
-  assert(!/appgprj_|\/Users\/|github_pat_|gh[pousr]_[A-Za-z0-9]{30}/.test(text), `Contenu privé : ${relative(root, file)}`);
+  assert(!/appgprj_|\/Users\/|github_pat_[A-Za-z0-9_]{20}|gh[pousr]_[A-Za-z0-9]{30}/.test(text), `Contenu privé : ${relative(root, file)}`);
   if (extension === '.js') {
     const result = spawnSync(process.execPath, ['--check', file], {encoding: 'utf8'});
     assert.equal(result.status, 0, result.stderr);
@@ -52,7 +52,7 @@ const captainPager=readFileSync(resolve(dist,'bipeur-commandant.wav'));assert.eq
 console.log('PASS syntaxe, ressources relatives, audio et périmètre public');
 if (args.includes('--static-only')) process.exit(0);
 
-const tests = ['service-worker','water-surface','station-access','operational-realism','command-vehicle-resume','first-aid','immersion-scenes','patient-health','dispatch-sectors','wheel-motion','volunteer-teams','volunteer-station','render-batching','forest-fire','pump-capacity','operational-depth','dispatch-pacing','signal-options','guard-features','gameplay-evolution','parking-proximity','shift-briefing','ui-input','settings-menu','station-refill','noria','guard-life','deferred-staff-alert','cis-activity',
+const tests = ['service-worker','water-surface','station-access','operational-realism','command-vehicle-resume','first-aid','immersion-scenes','patient-health','dispatch-sectors','wheel-motion','volunteer-teams','volunteer-station','render-batching','forest-fire','pump-capacity','operational-depth','dispatch-pacing','signal-options','guard-features','gameplay-evolution','parking-proximity','shift-briefing','ui-input','settings-menu','ideas','station-refill','noria','guard-life','deferred-staff-alert','cis-activity',
   'vehicle-livery', 'immersion-updates', 'station-config', 'means-crew', 'vehicle-care', 'foam', 'scene-geometry', 'volunteer-night',
   'aerial-operations', 'aerial-integration', 'field-controls', 'building-actions', 'road-clearance', 'radio-voice', 'scene-perimeter', 'perimeter-integration', 'incident-aftermath', 'traffic-control', 'tactical-placement','forest-placement', 'reactive-traffic', 'incident-events', 'hose-deployment', 'pump-operator', 'blocked-street', 'hydrant-round-messages', 'road-refill', 'sport-outing', 'street-parking', 'vsav-order', 'specialist-entry', 'vehicle-sounds', 'lance-variable', 'incident-location',
   'incident-catalog', 'reinforcement-alerts', 'catalog-integration',

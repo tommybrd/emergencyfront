@@ -24,7 +24,8 @@ import {updateRoadSign} from './road-sign.js';
 import {updateCommandPost} from './command-post.js';
 import {distanceLabel} from './dispatch-distance.js';
 import {defenseSector,createDefenseSectors} from './defense-sectors.js';
-import {installDebug} from './debug-report.js';
+import {installDebug,debugReport,pageErrors} from './debug-report.js';
+import {installIdeas} from './ideas-ui.js';
 import {installSettings} from './settings-menu.js';
 import {supportVehiclePanel,supportAction} from './support-console.js';
 import {setInsigniaState,applyEngineInsignia,applyPersonInsignia} from './crew-insignia.js';
@@ -1098,6 +1099,14 @@ function setFleetHidden(hidden){document.body?.classList?.toggle('fleetHidden',h
 function showStationRoofs(){const inside=state.role==='agres'&&agresIndoors;district.roofs.forEach(r=>r.visible=!garageView&&!inside);life.setInside(inside);}
 function setGarage(v){showFleetBase(null);if(v)closePlacement();garageView=v;showStationRoofs();$('garage').classList.toggle('active',v);$('garageLabels').classList.add('hidden');$('incidentPanel').classList.toggle('hidden',v||!incidentPanelOpen||!callNow());if(v){follow=false;$('follow').classList.remove('active');controls.target.set(-70,1,79);camera.position.set(-66,67,170);}}
 const showDebug=installDebug({state,engines,camera,controls,modal});
+// Bouton 💡 : ce que le récap lit de la garde. Le nom du joueur n'est donné que pour être masqué.
+installIdeas({report:()=>debugReport(state,engines,camera,controls,pageErrors),read:()=>{
+ const own=state.role==='agres'?state.playerEngine:null;
+ return {state,name:state.playerProfile?.name,place:(roleLabel(state)||'Tous les postes')+(own?' '+own:''),
+  selected:selectedPolice||state.selected,
+  calls:state.calls.filter(c=>c.status!=='closed').map(c=>{const now=incidentState(c,engines);return `I${String(c.id).padStart(2,'0')} ${displayName(c)}, ${now.label.toLowerCase()}${now.detail?` (${now.detail})`:''}`;}),
+  units:[...engines.map(e=>({id:e.id,status:statusText(e),call:e.call,idle:['ready','idle'].includes(e.status)})),...police.units.map(v=>({id:v.id,status:policeStatusText(v),call:v.call,idle:!v.call}))]};
+}});
 installSettings({state,modal,actions:{briefShift:showShiftBrief,composeStation:()=>{$('modal').close();openComposer();},editPlayerProfile:showPlayerProfile,help:showHelp,debug:showDebug},sectorsVisible:()=>defenseOverlay.visible,toggleSectors:()=>{defenseOverlay.visible=!defenseOverlay.visible;},
  // Les commandes de partie viennent de guard-features, créé plus tard : lecture paresseuse.
  guard:new Proxy({},{get:(_,key)=>extraFeatures?.settings?.[key]}),
