@@ -1074,3 +1074,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Intervention de nuit, Mac au calme : 59 images par seconde avant et après, gain de calcul faible (9 à 11 ms, puis 8 à 9 ms).
 - Circulation comparée à l’ancienne sur trois tirages de 6 000 pas : positions, états et attentes identiques.
 - `tests/performance-report.mjs` : calculs, conclusion, absence de donnée personnelle, matières en une passe, rectangles des passages. La protection mémoire accepte un moteur 3D sans compteur.
+
+## Flèches du chef d’agrès à bord v301 — 28 décembre 2026
+
+- Garde rejouée avec de vraies touches dans Chrome : à pied, déclenché, sur les lieux, après les réglages, après la reconnaissance, rentré à la caserne. Le personnage bouge à chaque étape où l’engin est arrêté.
+- `tests/agres-control.mjs` : descente par une flèche, touche maintenue sans effet, message unique en route.

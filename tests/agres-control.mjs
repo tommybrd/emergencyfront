@@ -56,6 +56,10 @@ assert.match(document.getElementById('vehiclePanel').innerHTML,/signalController
 for(let i=0;i<4000&&own.status!=='scene';i++)game.advanceSimulation(.25);
 assert.equal(own.status,'scene','L’engin part puis arrive sur les lieux');frames(2);assert(game.district.roofs.every(r=>r.visible),'toit remis après le départ');assert.equal(agresBody().aboard,own.id,'Le joueur reste à bord tant qu’il ne descend pas');
 agresKitAction('tab','action');assert.match(document.getElementById('agresKit').innerHTML,/data-agres="alight"/,'Bouton « Descendre de l’engin »');agresKitAction('tab','action');
+// Flèches à bord : engin arrêté, il descend et marche ; une touche restée enfoncée ne le fait pas descendre.
+game.agresKey('ArrowUp',true,true);frames(2);assert.equal(agresBody().aboard,own.id,'Touche maintenue : il reste à bord');
+{game.agresKey('ArrowUp');frames(20);game.agresKey('ArrowUp',false);assert.equal(agresBody().aboard,null,'Flèche sur les lieux : il descend');assert.equal(agresBody().visible,true);const door=cabDoor(own),p=agresBody().position;assert(Math.hypot(p[0]-door[0],p[1]-door[1])>3,'et il marche aussitôt');
+ agresAction('board');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,own.id);}
 agresAction('alight');frames(1);
 assert.equal(agresBody().aboard,null);assert.equal(agresBody().visible,true);const door=cabDoor(own);assert(Math.hypot(agresBody().position[0]-door[0],agresBody().position[1]-door[1])<.3,'Il descend par la portière');
 // Renforts : demandés depuis l'onglet Radio, police comprise.
@@ -72,7 +76,8 @@ const at=own.model.position.clone();game.returnEngine(own);for(let i=0;i<200;i++
 // Un appel spontané peut réengager l'engin pendant le retour : dans les deux cas il attend son chef.
 assert(['returning','departing'].includes(own.status),own.status);{assert(own.model.position.distanceTo(at)<1,'L’engin attend le chef d’agrès avant de rentrer');assert.match(own.controlWaiting||'',/chef d’agrès/);
  agresAction('board');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,own.id);for(let i=0;i<200;i++)game.advanceSimulation(.25);assert(own.model.position.distanceTo(at)>1,'Une fois à bord, l’engin rentre');}
-// En route, on ne descend pas.
+// En route, on ne descend pas, et les flèches le disent au lieu de ne rien faire.
+if(own.path&&agresBody().aboard){clock+=5000;const told=()=>state.logs.filter(l=>/l’engin roule : vous pourrez marcher/.test(l.message)).length,before=told();game.agresKey('ArrowUp');game.agresKey('ArrowUp',false);game.agresKey('ArrowUp');game.agresKey('ArrowUp',false);assert.equal(agresBody().aboard,own.id);assert.equal(told(),before+1,'Un seul message, pas un par appui');}else assert.fail('L’engin devait rouler');
 assert.match(agresBodyBar({id:'VSAV 1',path:[[0,0],[1,1]],model:{}},{aboard:true}),/data-agres="alight" disabled/);
 state.role=undefined;state.playerEngine=null;state.agresChoice=null;
 console.log('PASS chef d’agrès : marche libre (clic ou flèches), montée et descente à la demande, l’engin attend son chef pour partir et rentrer');

@@ -1126,3 +1126,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Réglages › Affichage › Performances : dix secondes de jeu mesurées, puis un rapport à copier (images par seconde, temps par étape, carte graphique, objets, triangles, ce qui se dessine le plus, partie, appareil). Aucun nom ni clé.
 - Circulation : la route de chaque véhicule est lue une fois par passe au lieu d’une fois par carrefour. Même comportement, deux à cinq fois moins de calcul.
 - Dessin : plaques, inscriptions, feux et capots de rampe dessinés en une passe ; blocs de décor et objets répétés ne se renvoient plus leurs réglages.
+
+## Flèches du chef d’agrès à bord v301 — 28 décembre 2026
+
+- À bord d’un engin arrêté (sur les lieux, à l’hôpital, rentré), une flèche fait descendre le personnage, qui marche aussitôt.
+- Engin en route ou sur le départ : un message explique pourquoi il ne bouge pas, au lieu de ne rien faire.

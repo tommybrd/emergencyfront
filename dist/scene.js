@@ -882,6 +882,15 @@ function tickParking(e,c,dt){
  if(reason&&Date.now()-agresDrive.warned>2500){agresDrive.warned=Date.now();log(reason);}
 }
 function agresAlight(e){if(!agresAboard(e)||!engineStopped(e))return false;endParking();state.agresAboard=null;const d=cabDoor(e);if(agresAvatar){agresAvatar.position.set(d[0],0,d[1]);agresAvatar.visible=true;agresPlaced=true;}else{agresSpawn=d;agresPlaced=false;}log(`${e.id} — le ${serviceWords(e).chief} descend de l’engin.`);return true;}
+// Flèches : à pied le personnage marche ; à bord d'un engin arrêté il descend puis marche ; sinon le jeu dit pourquoi il ne bouge pas.
+let arrowTold=-Infinity;
+function agresArrow(key,repeat=false){
+ if(agresAvatar?.visible||agresDrive){agresKeys.add(key);return;}
+ const e=myEngine();if(repeat||!agresAboard(e))return;
+ if(['scene','ready','hospital'].includes(e.status)&&agresAlight(e)){agresKeys.add(key);renderUI();return;}
+ if(performance.now()-arrowTold<4000)return;arrowTold=performance.now();
+ log(engineStopped(e)?'Vous êtes à bord, l’engin va partir : vous pourrez marcher une fois sur les lieux.':'Vous êtes à bord et l’engin roule : vous pourrez marcher dès qu’il sera arrêté.',true);
+}
 function applyRoleView(starting=false){
  if(document.body?.dataset)document.body.dataset.role=state.role||'';
  if(!hasRole(state))return;
@@ -1155,7 +1164,7 @@ $('fleetFocus').onclick=()=>{
 };
 $('fleetHide').onclick=()=>setFleetHidden(true);
 $('fleetShow').onclick=()=>{setFleetHidden(false);showFleetBase(null);renderUI();};
-window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&lanceMove){cancelLanceMove();return;}if(ev.key==='Escape'&&lancePopupAt){closeLancePopup();return;}if(ev.key==='Escape'&&agresDrive){endParking();renderUI();return;}if(ev.key==='Escape'&&agresWalkMode){agresWalkMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(ev.key==='Escape'&&moveMode){moveMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(state.role==='agres'&&ev.key.startsWith('Arrow')&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!isTyping(ev.target)&&!$('modal').open){ev.preventDefault();if(ev.target?.tagName==='SELECT')ev.target.blur();if(agresAvatar?.visible||agresDrive)agresKeys.add(ev.key);return;}if(!['q','z','s','d','a','e','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())||ev.ctrlKey||ev.metaKey||ev.altKey||isTyping(ev.target)||$('modal').open||state.composingStation)return;ev.preventDefault();cameraKeys.add(ev.key.toLowerCase());if(['q','z','s','d','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())){follow=false;$('follow').classList.remove('active');}});
+window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&lanceMove){cancelLanceMove();return;}if(ev.key==='Escape'&&lancePopupAt){closeLancePopup();return;}if(ev.key==='Escape'&&agresDrive){endParking();renderUI();return;}if(ev.key==='Escape'&&agresWalkMode){agresWalkMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(ev.key==='Escape'&&moveMode){moveMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(state.role==='agres'&&ev.key.startsWith('Arrow')&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!isTyping(ev.target)&&!$('modal').open){ev.preventDefault();if(ev.target?.tagName==='SELECT')ev.target.blur();agresArrow(ev.key,ev.repeat);return;}if(!['q','z','s','d','a','e','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())||ev.ctrlKey||ev.metaKey||ev.altKey||isTyping(ev.target)||$('modal').open||state.composingStation)return;ev.preventDefault();cameraKeys.add(ev.key.toLowerCase());if(['q','z','s','d','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())){follow=false;$('follow').classList.remove('active');}});
 window.addEventListener('keyup',ev=>{cameraKeys.delete(ev.key.toLowerCase());agresKeys.delete(ev.key);});window.addEventListener('blur',()=>{cameraKeys.clear();agresKeys.clear();});
 function panKeyboard(dt){if(!cameraKeys.size)return;const turn=(cameraKeys.has('a')?1:0)-(cameraKeys.has('e')?1:0);if(turn){const offset=camera.position.clone().sub(controls.target);offset.applyAxisAngle(new T.Vector3(0,1,0),turn*dt);camera.position.copy(controls.target).add(offset);}const direction=camera.getWorldDirection(new T.Vector3());direction.y=0;direction.normalize();const right=new T.Vector3().crossVectors(direction,new T.Vector3(0,1,0)),movement=new T.Vector3();if(cameraKeys.has('z')||cameraKeys.has('arrowup'))movement.add(direction);if(cameraKeys.has('s')||cameraKeys.has('arrowdown'))movement.sub(direction);if(cameraKeys.has('d')||cameraKeys.has('arrowright'))movement.add(right);if(cameraKeys.has('q')||cameraKeys.has('arrowleft'))movement.sub(right);movement.normalize().multiplyScalar(dt*Math.max(16,camera.position.distanceTo(controls.target)*.55));controls.target.add(movement);camera.position.add(movement);}
 if(typeof ResizeObserver!=='undefined'){
@@ -1248,7 +1257,7 @@ export {extraFeatures,dispatchUnits,autoSiren};
 export const staticBatchReport=()=>staticPass;
 export const agresAvatarLook=()=>agresAvatar?{look:agresAvatar.userData.look}:null;
 export const policeSiren=v=>!!(v.siren||v.sirenHeld||patrolSiren(v));
-export const agresKey=(key,down=true)=>{if(down){if(agresAvatar?.visible||agresDrive)agresKeys.add(key);}else agresKeys.delete(key);};
+export const agresKey=(key,down=true,repeat=false)=>{if(down)agresArrow(key,repeat);else agresKeys.delete(key);};
 export const agresBody=()=>({aboard:state.agresAboard||null,visible:!!agresAvatar?.visible,position:agresAvatar?[agresAvatar.position.x,agresAvatar.position.z]:null,walking:agresWalkMode,boarding:agresBoarding,walkTo:agresWalkTo});
 export const agresClickGround=point=>{if(agresWalkMode){agresWalkTo=point.slice();agresBoarding=false;}};
 export {staticOptimization};
