@@ -1107,3 +1107,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - VSR : mât d’éclairage ; le panneau orange se déploie sans message radio.
 - Police : reste sur l’accident jusqu’au départ de la dernière épave (deux heures au plus), tête nue, et sa ligne passe du rouge au vert à l’arrivée dans la fiche intervention.
 - Vitesses : Normal, ×3, ×5 et ×10.
+
+## Flèches, convoi et recalages v298 — 28 décembre 2026
+
+- Issue 27 : un menu resté actif (« Vitesse du jeu ») ne garde plus les flèches du personnage (`typing.js`).
+- Voiture du SMUR garée à contresens : elle laisse passer le VSAV, puis prend la même route derrière lui.
+- Deux recalages automatiques au plus au même endroit ; ensuite le retour de sécurité au CIS reprend la main.

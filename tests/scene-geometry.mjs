@@ -75,7 +75,7 @@ vsr.path=null;
 assert.equal(supportVehiclePanel(vsr,null,[],[]),'','No separate sign command below the light console');
 const signKey=()=>vehicleConsole(vsr).match(/<button[^>]*data-support-action="road-sign"[^>]*>/g)||[];
 assert.equal(signKey().length,1);assert.match(signKey()[0],/signalKey amberKey/);assert.match(signKey()[0],/aria-pressed="false"/);
-assert(supportAction(vsr,null,'road-sign',{},[],[]).message);updateRoadSign(vsr,3);
+assert(!supportAction(vsr,null,'road-sign',{},[],[]).message,'le panneau se déploie sans message radio');assert(vsr.roadSignDeployed);updateRoadSign(vsr,3);
 assert.equal(vsr.model.userData.roadSign.progress,1);assert.match(signKey()[0],/aria-pressed="true"/);
 supportAction(vsr,null,'road-sign',{},[],[]);updateRoadSign(vsr,3);assert.equal(vsr.model.userData.roadSign.progress,0);
 vsr.status='enroute';vsr.path=[[0,0],[1,1]];assert.match(signKey()[0],/disabled/);

@@ -1057,3 +1057,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - `tests/vehicle-deadlocks.mjs` : accident à quatre engins rejoué sur trois tirages, carrefours voisins, déblocage du SMUR et de la police.
 - `tests/player-roles.mjs` : ordre et contenu des deux bilans. `tests/road-clearance.mjs` : police présente jusqu’à la dernière épave. `tests/imported-engines.mjs` : mât et panneau du VSR.
 - `tests/street-parking.mjs` échouait en v296 (engin à 59 m) ; il passe et limite désormais les retours forcés au CIS.
+
+## Flèches, convoi et recalages v298 — 28 décembre 2026
+
+- Le contrôle complet de la v297 avait trois échecs : `immersion-updates` et `sport-outing` (défauts réels, corrigés), `scene-geometry` (attendait encore le message radio du panneau).
+- Flèches vérifiées dans le jeu avec de vraies touches ; blocages rejoués sur neuf tirages, retours sur huit.

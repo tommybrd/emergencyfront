@@ -48,8 +48,17 @@ export function followedPace(vsav,vli){
 
 // La voiture d'escorte rejoint-elle la route du VSAV devant lui, dans le même sens et sans grand détour ?
 export function joinsAhead(joining,point,next,reach){
- let length=0;for(let i=1;i<joining.length;i++)length+=Math.hypot(joining[i][0]-joining[i-1][0],joining[i][1]-joining[i-1][1]);
- if(length>reach+45)return false;
+ if(pathLength(joining)>reach+45)return false;
  for(let i=joining.length-2;i>=0;i--){const x=point[0]-joining[i][0],z=point[1]-joining[i][1],d=Math.hypot(x,z);if(d<1)continue;const dx=next[0]-point[0],dz=next[1]-point[1];return x*dx+z*dz>=.3*d*Math.hypot(dx,dz);}
  return true;
+}
+
+export const pathLength=path=>path.reduce((n,p,i)=>i?n+Math.hypot(p[0]-path[i-1][0],p[1]-path[i-1][1]):0,0);
+// Où une voiture garée en `from` rejoint-elle la route du VSAV derrière lui ? Une quinzaine de mètres après l'endroit où il passe près d'elle.
+export function followPoint(path,segment,from,after=14,search=120){
+ let near=-1,best=Infinity,length=0;
+ for(let i=Math.max(1,segment);i<path.length&&length<search;i++){length+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);const d=Math.hypot(path[i][0]-from[0],path[i][1]-from[1]);if(d<best){best=d;near=i;}}
+ if(near<0||best>30)return -1;
+ length=0;for(let i=near+1;i<path.length;i++){length+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);if(length>=after)return i;}
+ return -1;
 }
