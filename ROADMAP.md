@@ -1131,3 +1131,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - À bord d’un engin arrêté (sur les lieux, à l’hôpital, rentré), une flèche fait descendre le personnage, qui marche aussitôt.
 - Engin en route ou sur le départ : un message explique pourquoi il ne bouge pas, au lieu de ne rien faire.
+
+## Ordre des VSAV pendant le sport v302 — 28 décembre 2026
+
+- Un engin au stade, ou garé dans la cour, garde son tour : VSAV 1, puis 2, puis 3. Avant, le VSAV resté en remise partait devant lui dès qu’il était plus près de l’appel.
+- « Prochain départ » : les VSAV 1 et 2 au sport reçoivent leur appel avant le VSAV 3 du joueur ; un appel prévu pour l’un ne peut plus être pris par un autre piquet du joueur.

@@ -35,15 +35,16 @@ export function injectMission(state,id,seed=Math.floor(Math.random()*4294967296)
 const atStation=e=>e.status==='ready'&&!!e.home&&Math.hypot(e.model.position.x-e.home[0],e.model.position.z-e.home[1])<3;
 const stationOf=e=>e.localVolunteer?'CIS Sud':e.external?e.base||'extérieur':'CIS Centre';
 export const departureOrder=c=>(a,b)=>atStation(a)&&atStation(b)&&stationOf(a)===stationOf(b)?a.id.localeCompare(b.id,'fr',{numeric:true}):Math.hypot(a.model.position.x-c.target[0],a.model.position.z-c.target[1])-Math.hypot(b.model.position.x-c.target[0],b.model.position.z-c.target[1]);
-// Engins de même nom et de numéro inférieur encore à leur remise : ils partent avant (VSAV 1, puis 2, puis 3).
+// Engins de même nom et de numéro inférieur encore à leur remise, dans la cour ou au sport : ils partent avant (VSAV 1, puis 2, puis 3).
+const atRest=e=>atStation(e)||!!e.outing&&!e.outing.short||e.status==='ready'&&!!e.cisParked;
 const series=e=>e.id.replace(/\s*\d+$/,''),rank=e=>Number(e.id.match(/\d+$/)?.[0]||0);
-export const earlierUnits=(e,engines)=>engines.filter(o=>o!==e&&atStation(o)&&atStation(e)&&stationOf(o)===stationOf(e)&&series(o)===series(e)&&rank(o)<rank(e)).sort((a,b)=>rank(a)-rank(b));
+export const earlierUnits=(e,engines)=>engines.filter(o=>o!==e&&atRest(o)&&atRest(e)&&!e.outing&&stationOf(o)===stationOf(e)&&series(o)===series(e)&&rank(o)<rank(e)).sort((a,b)=>rank(a)-rank(b));
 export function planDeparture(c,engines,state,kinds=missingKinds(c,engines)){
  const result=[],unavailable=[],assignments=[];let staff=state.freeStaff;
  // Pendant le sport, un engin dont l'équipage est au stade passe après ceux qui partent tout de suite.
  const away=(state.roster||[]).filter(p=>p.outing).length,needsRecall=e=>away&&!e.crew&&!e.external&&!e.dedicated&&e.size>staff-away?1:0;
  // Une mission non urgente ne reprend pas un engin déjà en tournée, en visite ou en train de faire son plein.
- for(const kind of kinds){const candidate=engines.filter(e=>!result.includes(e)&&e.call!==c.id&&!(c.prevention&&(e.onPrevention&&e.call!=null||e.refillRun))&&capability(e,c)&&!engagementError([e],c,staff,state.roster)&&!localShortage([...result,e],engines,state.minute,state.citySeed)&&matchesKind(e,kind)).sort((a,b)=>needsRecall(a)-needsRecall(b)||departureOrder(c)(a,b))[0];assignments.push({kind,id:candidate?.id??null});if(candidate){result.push(candidate);staff-=candidate.outing?candidate.crew:candidate.crew||candidate.external||candidate.dedicated?0:candidate.size;}else unavailable.push(kind);}
+ for(const kind of kinds){const ranked=engines.filter(e=>!result.includes(e)&&e.call!==c.id&&!(c.prevention&&(e.onPrevention&&e.call!=null||e.refillRun))&&capability(e,c)&&!engagementError([e],c,staff,state.roster)&&!localShortage([...result,e],engines,state.minute,state.citySeed)&&matchesKind(e,kind)).sort((a,b)=>needsRecall(a)-needsRecall(b)||departureOrder(c)(a,b)),candidate=ranked[0]&&(earlierUnits(ranked[0],ranked.filter(e=>needsRecall(e)<=needsRecall(ranked[0])))[0]||ranked[0]);assignments.push({kind,id:candidate?.id??null});if(candidate){result.push(candidate);staff-=candidate.outing?candidate.crew:candidate.crew||candidate.external||candidate.dedicated?0:candidate.size;}else unavailable.push(kind);}
  // assignments : quel engin tient chaque rôle du départ type, dans l'ordre de la grille.
  return {ids:result.map(e=>e.id),unavailable,kinds,assignments};
 }

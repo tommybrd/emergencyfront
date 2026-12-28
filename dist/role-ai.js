@@ -55,14 +55,14 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
  function preferPlayerEngine(c,ids){
   // forAgres : appel avancé pour cet engin par « Prochain départ », il en fait toujours partie.
   // Plusieurs piquets : le premier qui peut remplacer un engin prévu, si le joueur est libre.
-  const posts=!c.forAgres&&(!state.playerEngine||serviceOfId(state.playerEngine)!=='pompiers')&&manyPosts(state);
+  const posts=!c.forAgres&&!c.forUnit&&(!state.playerEngine||serviceOfId(state.playerEngine)!=='pompiers')&&manyPosts(state);
   if(posts){if(ids.some(id=>posts.includes(id)))return ids;for(const id of posts){const swapped=preferEngine(c,ids,id);if(swapped!==ids)return swapped;}return ids;}
   return preferEngine(c,ids,c.forAgres||c.forUnit||state.playerEngine);
  }
  function preferEngine(c,ids,wanted){
   if(state.role!=='agres'||!wanted||ids.includes(wanted))return ids;
   const mine=engines.find(e=>e.id===wanted);
-  if(!mine||mine.kind==='SAMU'||!roundFree(mine)&&(mine.call!=null||mine.status!=='ready')||engagementError([mine],c,state.freeStaff,state.roster))return ids;
+  if(!mine||mine.kind==='SAMU'||!roundFree(mine)&&(mine.call!=null||mine.status!=='ready'&&!mine.outing)||engagementError([mine],c,state.freeStaff,state.roster))return ids;
   const index=ids.findIndex(id=>{const other=engines.find(e=>e.id===id);return other&&other.kind===mine.kind&&!!other.firstAid===!!mine.firstAid&&(!!c.forAgres||!!c.forUnit||!other.external&&!other.mutualAid&&!other.localVolunteer);});
   if(index<0)return c.forAgres?[...ids,mine.id]:ids;
   // Ordre des numéros : un VSAV 3 ne prend pas la place d'un VSAV 1 encore à sa remise. Pour l'appel avancé par « Prochain départ »,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import './game-environment.mjs';
 import {canEngage,engagementError} from '../dist/operations.js';
-import {recommendDeparture} from '../dist/guard-campaign.js';
+import {recommendDeparture,earlierUnits} from '../dist/guard-campaign.js';
 import {sportPosition} from '../dist/crew.js';
 const {engines,state,onCall,dispatchUnits,advanceSimulation}=await import('../dist/scene.js');
 state.schedule=[];state.next=0;for(const c of state.calls)c.status='closed';state.paused=false;state.role=null;state.nextMaintenanceAt=Infinity;state.policePlan=[];state.surveillancePlan=[];state.specialistPlan={at:Infinity,key:'x'};
@@ -17,6 +17,9 @@ until(()=>gone.every(e=>e.outing.phase==='play'),'Les deux engins arrivent au st
 for(const e of gone){const p=e.model.position;assert(Math.hypot(p.x-291,p.z-96)<70,e.id+' garé près du stade : '+[p.x,p.z]);assert.equal(e.status,'idle');}
 assert(Math.hypot(gone[0].model.position.x-gone[1].model.position.x,gone[0].model.position.z-gone[1].model.position.z)>8,'Deux places distinctes');
 advanceSimulation(3);const player=crewOf(gone[0])[0];assert(sportPosition(player,state.minute)[0]>300,'Sur la pelouse');assert(state.roster.filter(p=>!p.engine).every(p=>!sportPosition(p,state.minute)),'Les autres restent au CIS');
+// Un appel loin du stade, plus près de la caserne : le VSAV 1 au sport part quand même avant les VSAV 2 et 3 restés en remise.
+{const v=n=>engines.find(e=>e.id==='VSAV '+n);assert(v(1).outing,'VSAV 1 au stade');assert.equal(v(3).status,'ready');const far={type:'SUAP',status:'waiting',requires:'VSAV',target:[-60,95],patients:[],at:state.minute,radio:[]};
+ assert.deepEqual(recommendDeparture(far,engines,state).filter(id=>/VSAV/.test(id)),['VSAV 1'],'ordre des numéros, sport compris');assert.deepEqual(earlierUnits(v(3),engines).map(e=>e.id),['VSAV 1','VSAV 2']);}
 // Départ pour l'engin du stade : il part de là-bas avec son équipage.
 const vsav=gone.find(e=>e.kind==='VSAV'),fpt=gone.find(e=>e.kind==='FPT'),team=crewOf(vsav).map(p=>p.id);
 const near=call({type:'SUAP',requires:'VSAV',name:'Malaise',target:[280,75],patients:[]});near.target=near.accessTarget=near.actionPoint=[280,75];assert(recommendDeparture(near,engines,state).includes(vsav.id),'Le VSAV du stade est proposé');

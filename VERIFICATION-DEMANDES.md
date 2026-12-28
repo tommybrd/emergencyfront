@@ -1079,3 +1079,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Garde rejouée avec de vraies touches dans Chrome : à pied, déclenché, sur les lieux, après les réglages, après la reconnaissance, rentré à la caserne. Le personnage bouge à chaque étape où l’engin est arrêté.
 - `tests/agres-control.mjs` : descente par une flèche, touche maintenue sans effet, message unique en route.
+
+## Ordre des VSAV pendant le sport v302 — 28 décembre 2026
+
+- « Prochain départ » en chef d’agrès VSAV 3, VSAV 1 au sport : treize matinées rejouées. VSAV 1, 2, 3 dans douze ; dans la dernière, VSAV 1 et 2 partent, puis l’effectif ne suffit plus pour armer le VSAV 3.
+- `tests/sport-outing.mjs` : appel plus près de la caserne que du stade, le VSAV 1 au sport part en premier.
