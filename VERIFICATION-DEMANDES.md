@@ -1090,3 +1090,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Version en ligne essayée dans le Chrome du joueur avec ses cinq piquets : le personnage marche à la caserne et sur les lieux ; le message ajouté en v301 restait derrière 24 autres.
 - Clics au hasard sur les boutons du jeu, vraies flèches entre chaque : 28 blocages sur 220 essais avant, presque tous avec le panneau Idée ouvert ; aucun sur 260 après.
 - `tests/agres-control.mjs` : descente dans huit états d’engin arrêté, message immédiat en route. `tests/ideas.mjs` : clavier rendu au jeu.
+
+## Prise de garde du personnage v304 — 29 décembre 2026
+
+- Vraies touches dans le navigateur : avant, fermer par la croix ou Échap ne donnait aucun personnage et les flèches bougeaient la carte. Après, il marche dans tous les cas essayés (bouton, Entrée, croix, Échap ; un ou plusieurs piquets ; SMUR ; police à bord).
+- `tests/shift-posts.mjs` : poste pris à la fermeture, vue sur le personnage, marche visible à l’écran, jambes animées.

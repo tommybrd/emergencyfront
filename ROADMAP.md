@@ -1142,3 +1142,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Le panneau 💡 Idée ne garde plus le clavier : un de ses boutons, ou sa zone de texte vide, laisse passer les flèches. Pendant l’écriture, elles déplacent toujours le curseur du texte.
 - À bord, une flèche fait descendre le personnage dès que l’engin est arrêté, quel que soit son état (départ, plein, remise en condition).
 - Engin qui roule : l’explication s’affiche tout de suite, devant les messages radio en attente.
+
+## Prise de garde du personnage v304 — 29 décembre 2026
+
+- Fermer la prise de garde par la croix ou Échap prend le poste affiché : le personnage apparaît dans la cour au lieu de laisser la carte sans personnage.
+- Chef d’agrès pompier : la vue démarre près du personnage, plus sur toute la caserne.
+- Il avance à l’écran sur quatre mètres avant que la caméra ne le suive ; jambes et bras bougent quand il marche.
+- La touche Entrée valide la prise de garde.
