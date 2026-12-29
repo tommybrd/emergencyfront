@@ -1137,3 +1137,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Signalé : petit blocage juste après le début de la marche. Mesuré dans le Chrome du joueur : une image de 67 à 83 ms, par intermittence, à la prise de garde, avec un nettoyage de 416 Mo au même moment. Les trois quarts des déchets venaient de la circulation.
 - Ancienne et nouvelle version comparées : 0 différence sur 300 000 contacts, 20 000 déplacements et 44 000 passages de carrefour tenus.
+
+## Piquet remplacé au dernier moment v313 — 29 décembre 2026
+
+- Signalé avec un rapport : FPT 1 parti sur un feu de cuisine sans le joueur, alors qu’il fait partie de ses piquets. L’appel était réservé au VSAV 3 par « Prochain départ » ; sans équipage, le VSAV Sud l’a remplacé et le FPT 1 était refusé au joueur.
+- `tests/agres-posts.mjs` : échoue avant la correction, passe après.

@@ -1186,3 +1186,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Moins de déchets en mémoire v312 — 29 décembre 2026
 
 - Circulation calculée sans fabriquer de tableaux à chaque image : 129 → 59 Mo jetés par seconde en marchant. Mêmes priorités, mêmes passages.
+
+## Piquet remplacé au dernier moment v313 — 29 décembre 2026
+
+- Appel réservé à un piquet qui ne peut plus être armé : le premier autre piquet du joueur qui part l’emmène. Les réservations du SMUR et de la police tiennent.
+- Rapport de débogage : poste du joueur, piquets et engin réservé par appel.

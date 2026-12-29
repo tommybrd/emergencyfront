@@ -46,4 +46,16 @@ assert.deepEqual(seen,['VSAV 2','SMUR 2','BAC 1']);assert.deepEqual(outfits.slic
  c.extrication||={patient:0,progress:0,approach:0,packing:0,unitId:null,done:false};
  assert(run(2000,()=>state.playerEngine));assert.equal(state.playerEngine,'FPTSR','l’engin pompiers d’abord');
 }
+// Appel avancé pour le VSAV 3, mais plus assez de monde pour l'armer : l'autre piquet qui part à sa place emmène le joueur.
+{
+ quiet();for(const x of engines)if(x.call!=null&&!x.external)game.returnEngine(x,true);run(30000,()=>engines.every(x=>x.external||x.status==='ready'));for(const c of state.calls)c.status='closed';
+ const leave=(id,c)=>{state.calls.push(c);assert.equal(game.dispatchUnits([id],c),null,id);};
+ const fire=(id,more)=>({id,type:'INC',name:'Feu de cuisine',scene:'kitchen',setting:'building',duration:4000,allowComplications:false,status:'waiting',progress:0,at:state.minute,target:[-139,25],...more});
+ const post=engines.find(x=>x.kind==='FPT'&&!x.external).id;
+ chooseRole(state,'agres',['VSAV 3',post]);state.agresAboard=null;run(4);assert.equal(state.playerEngine,null);
+ leave(post,fire(940,{forPost:'VSAV 3'}));assert.equal(state.playerEngine,post,'le piquet qui part emmène le joueur');
+ // Le SMUR réservé est engagé plus tard par le Centre 15 : l'ambulance partie avant lui ne prend pas le joueur.
+ chooseRole(state,'agres',['VSAV 3','SMUR 2']);state.agresAboard=null;run(4);
+ leave('VSAV 3',fire(941,{type:'SUAP',name:'Malaise',scene:'patient',forPost:'SMUR 2'}));assert.equal(state.playerEngine,null,'la place au SMUR reste réservée');
+}
 console.log('PASS mes piquets : choix multiple, tour de rôle VSAV / SMUR / BAC, personnage replacé, autres piquets avec leur équipage');
