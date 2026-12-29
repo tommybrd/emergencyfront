@@ -65,3 +65,5 @@ const KEY='github_pat_'+'A1b2'.repeat(20);
  console.log('PASS idées : file d’attente, réseau coupé, clé refusée');
 }
 process.exit(0);
+// Le panneau ne garde le clavier que pendant l'écriture : sinon les flèches n'arrivent plus au personnage.
+assert.match(readFileSync(new URL('../dist/ideas-ui.js',import.meta.url),'utf8'),/if\(!isTyping\(ev\.target\)\)return;if\(ev\.key\.startsWith\('Arrow'\)&&!ev\.target\.value\)ev\.target\.blur\(\)/);

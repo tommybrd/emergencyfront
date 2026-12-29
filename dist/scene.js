@@ -787,6 +787,9 @@ function toggleHydrant(e){
  if(!connectSupply(e,supply)){log(`${e.id} — aucun poteau accessible avec ${SUPPLY_REACH} m de tuyaux. Utilisation de la citerne.`,true);return false;}
  log(`${e.id} — alimentation sur poteau : ${Math.round(supply.distance)} m de tuyaux à établir.`,true);return true;
 }
+// Réponse à un geste du joueur : affichée tout de suite, devant les messages en attente.
+function bannerNow(message){if(activeBanner)bannerQueue.unshift(activeBanner);activeBanner={at:state.minute,message,urgent:true,started:Date.now()};renderRadioBanner();}
+export const bannerText=()=>activeBanner?.message||'';
 function renderRadioBanner(){renderCaptainPager();const now=Date.now();if(activeBanner&&now-activeBanner.started>=10000)activeBanner=null;if(!activeBanner&&bannerQueue.length)activeBanner={...bannerQueue.shift(),started:now};const banner=$('radioBanner');banner.hidden=!activeBanner;if(!activeBanner){setMarkup(banner,'');return;}const m=activeBanner;setMarkup(banner,`<div class="radioTicker ${m.urgent?'radioUrgent':''}" role="status">${m.callId?`<button data-radio-call="${m.callId}">📻 ${time(m.at)} · ${escapeHtml(m.message)}</button>`:`📻 ${time(m.at)} · ${escapeHtml(m.message)}`}${bannerQueue.length?`<small> · ${bannerQueue.length} message(s) à suivre</small>`:''}</div>`);}
 
 export function pageCaptain(kind,title,detail,callId=null,priority=false){const key=[kind,title,detail,callId].join('|');if(activeCaptainPage?.key===key||captainPagerQueue.some(p=>p.key===key))return false;const page={kind,title,detail,callId,at:state.minute,key};if(priority){if(activeCaptainPage)captainPagerQueue.unshift(activeCaptainPage);activeCaptainPage=null;captainPagerQueue.unshift(page);}else captainPagerQueue.push(page);sound('captain');renderCaptainPager();return true;}
@@ -882,14 +885,14 @@ function tickParking(e,c,dt){
  if(reason&&Date.now()-agresDrive.warned>2500){agresDrive.warned=Date.now();log(reason);}
 }
 function agresAlight(e){if(!agresAboard(e)||!engineStopped(e))return false;endParking();state.agresAboard=null;const d=cabDoor(e);if(agresAvatar){agresAvatar.position.set(d[0],0,d[1]);agresAvatar.visible=true;agresPlaced=true;}else{agresSpawn=d;agresPlaced=false;}log(`${e.id} — le ${serviceWords(e).chief} descend de l’engin.`);return true;}
-// Flèches : à pied le personnage marche ; à bord d'un engin arrêté il descend puis marche ; sinon le jeu dit pourquoi il ne bouge pas.
+// Flèches : à pied le personnage marche ; à bord d'un engin arrêté, quel que soit son état, il descend puis marche ; s'il roule, le jeu dit pourquoi il ne bouge pas.
 let arrowTold=-Infinity;
 function agresArrow(key,repeat=false){
  if(agresAvatar?.visible||agresDrive){agresKeys.add(key);return;}
  const e=myEngine();if(repeat||!agresAboard(e))return;
- if(['scene','ready','hospital'].includes(e.status)&&agresAlight(e)){agresKeys.add(key);renderUI();return;}
+ if(agresAlight(e)){agresKeys.add(key);renderUI();return;}
  if(performance.now()-arrowTold<4000)return;arrowTold=performance.now();
- log(engineStopped(e)?'Vous êtes à bord, l’engin va partir : vous pourrez marcher une fois sur les lieux.':'Vous êtes à bord et l’engin roule : vous pourrez marcher dès qu’il sera arrêté.',true);
+ bannerNow(`Vous êtes à bord de ${e.id}, qui roule : vous pourrez marcher dès qu’il sera arrêté.`);
 }
 function applyRoleView(starting=false){
  if(document.body?.dataset)document.body.dataset.role=state.role||'';
@@ -1164,7 +1167,7 @@ $('fleetFocus').onclick=()=>{
 };
 $('fleetHide').onclick=()=>setFleetHidden(true);
 $('fleetShow').onclick=()=>{setFleetHidden(false);showFleetBase(null);renderUI();};
-window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&lanceMove){cancelLanceMove();return;}if(ev.key==='Escape'&&lancePopupAt){closeLancePopup();return;}if(ev.key==='Escape'&&agresDrive){endParking();renderUI();return;}if(ev.key==='Escape'&&agresWalkMode){agresWalkMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(ev.key==='Escape'&&moveMode){moveMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(state.role==='agres'&&ev.key.startsWith('Arrow')&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&!isTyping(ev.target)&&!$('modal').open){ev.preventDefault();if(ev.target?.tagName==='SELECT')ev.target.blur();agresArrow(ev.key,ev.repeat);return;}if(!['q','z','s','d','a','e','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())||ev.ctrlKey||ev.metaKey||ev.altKey||isTyping(ev.target)||$('modal').open||state.composingStation)return;ev.preventDefault();cameraKeys.add(ev.key.toLowerCase());if(['q','z','s','d','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())){follow=false;$('follow').classList.remove('active');}});
+window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&lanceMove){cancelLanceMove();return;}if(ev.key==='Escape'&&lancePopupAt){closeLancePopup();return;}if(ev.key==='Escape'&&agresDrive){endParking();renderUI();return;}if(ev.key==='Escape'&&agresWalkMode){agresWalkMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(ev.key==='Escape'&&moveMode){moveMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(state.role==='agres'&&ev.key.startsWith('Arrow')&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&(!isTyping(ev.target)||document.activeElement!==ev.target)&&!$('modal').open){ev.preventDefault();if(ev.target?.tagName==='SELECT')ev.target.blur();agresArrow(ev.key,ev.repeat);return;}if(!['q','z','s','d','a','e','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())||ev.ctrlKey||ev.metaKey||ev.altKey||isTyping(ev.target)||$('modal').open||state.composingStation)return;ev.preventDefault();cameraKeys.add(ev.key.toLowerCase());if(['q','z','s','d','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())){follow=false;$('follow').classList.remove('active');}});
 window.addEventListener('keyup',ev=>{cameraKeys.delete(ev.key.toLowerCase());agresKeys.delete(ev.key);});window.addEventListener('blur',()=>{cameraKeys.clear();agresKeys.clear();});
 function panKeyboard(dt){if(!cameraKeys.size)return;const turn=(cameraKeys.has('a')?1:0)-(cameraKeys.has('e')?1:0);if(turn){const offset=camera.position.clone().sub(controls.target);offset.applyAxisAngle(new T.Vector3(0,1,0),turn*dt);camera.position.copy(controls.target).add(offset);}const direction=camera.getWorldDirection(new T.Vector3());direction.y=0;direction.normalize();const right=new T.Vector3().crossVectors(direction,new T.Vector3(0,1,0)),movement=new T.Vector3();if(cameraKeys.has('z')||cameraKeys.has('arrowup'))movement.add(direction);if(cameraKeys.has('s')||cameraKeys.has('arrowdown'))movement.sub(direction);if(cameraKeys.has('d')||cameraKeys.has('arrowright'))movement.add(right);if(cameraKeys.has('q')||cameraKeys.has('arrowleft'))movement.sub(right);movement.normalize().multiplyScalar(dt*Math.max(16,camera.position.distanceTo(controls.target)*.55));controls.target.add(movement);camera.position.add(movement);}
 if(typeof ResizeObserver!=='undefined'){

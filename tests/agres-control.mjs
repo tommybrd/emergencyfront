@@ -77,7 +77,11 @@ const at=own.model.position.clone();game.returnEngine(own);for(let i=0;i<200;i++
 assert(['returning','departing'].includes(own.status),own.status);{assert(own.model.position.distanceTo(at)<1,'L’engin attend le chef d’agrès avant de rentrer');assert.match(own.controlWaiting||'',/chef d’agrès/);
  agresAction('board');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,own.id);for(let i=0;i<200;i++)game.advanceSimulation(.25);assert(own.model.position.distanceTo(at)>1,'Une fois à bord, l’engin rentre');}
 // En route, on ne descend pas, et les flèches le disent au lieu de ne rien faire.
-if(own.path&&agresBody().aboard){clock+=5000;const told=()=>state.logs.filter(l=>/l’engin roule : vous pourrez marcher/.test(l.message)).length,before=told();game.agresKey('ArrowUp');game.agresKey('ArrowUp',false);game.agresKey('ArrowUp');game.agresKey('ArrowUp',false);assert.equal(agresBody().aboard,own.id);assert.equal(told(),before+1,'Un seul message, pas un par appui');}else assert.fail('L’engin devait rouler');
+if(own.path&&agresBody().aboard){clock+=5000;assert.doesNotMatch(game.bannerText(),/qui roule/);game.agresKey('ArrowUp');game.agresKey('ArrowUp',false);assert.equal(agresBody().aboard,own.id);assert.match(game.bannerText(),/à bord de VSAV \d, qui roule/,'Le message passe devant ceux qui attendent');
+ // Engin arrêté, quel que soit son état : la flèche fait descendre.
+ const kept={path:own.path,status:own.status,controlWaiting:own.controlWaiting},paused=state.paused;state.paused=true;
+ for(const status of['scene','ready','idle','hospital','departing','refilling','reconditioning','maintenance']){own.path=null;own.controlWaiting=null;own.status=status;state.agresAboard=own.id;frames(1);game.agresKey('ArrowUp');frames(10);game.agresKey('ArrowUp',false);assert.equal(agresBody().aboard,null,status+' : il descend');assert.equal(agresBody().visible,true,status);}
+ Object.assign(own,kept);state.agresAboard=own.id;state.paused=paused;frames(1);}else assert.fail('L’engin devait rouler');
 assert.match(agresBodyBar({id:'VSAV 1',path:[[0,0],[1,1]],model:{}},{aboard:true}),/data-agres="alight" disabled/);
 state.role=undefined;state.playerEngine=null;state.agresChoice=null;
 console.log('PASS chef d’agrès : marche libre (clic ou flèches), montée et descente à la demande, l’engin attend son chef pour partir et rentrer');

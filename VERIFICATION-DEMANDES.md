@@ -1084,3 +1084,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - « Prochain départ » en chef d’agrès VSAV 3, VSAV 1 au sport : treize matinées rejouées. VSAV 1, 2, 3 dans douze ; dans la dernière, VSAV 1 et 2 partent, puis l’effectif ne suffit plus pour armer le VSAV 3.
 - `tests/sport-outing.mjs` : appel plus près de la caserne que du stade, le VSAV 1 au sport part en premier.
+
+## Flèches du personnage v303 — 29 décembre 2026
+
+- Version en ligne essayée dans le Chrome du joueur avec ses cinq piquets : le personnage marche à la caserne et sur les lieux ; le message ajouté en v301 restait derrière 24 autres.
+- Clics au hasard sur les boutons du jeu, vraies flèches entre chaque : 28 blocages sur 220 essais avant, presque tous avec le panneau Idée ouvert ; aucun sur 260 après.
+- `tests/agres-control.mjs` : descente dans huit états d’engin arrêté, message immédiat en route. `tests/ideas.mjs` : clavier rendu au jeu.

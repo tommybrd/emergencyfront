@@ -1136,3 +1136,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Un engin au stade, ou garé dans la cour, garde son tour : VSAV 1, puis 2, puis 3. Avant, le VSAV resté en remise partait devant lui dès qu’il était plus près de l’appel.
 - « Prochain départ » : les VSAV 1 et 2 au sport reçoivent leur appel avant le VSAV 3 du joueur ; un appel prévu pour l’un ne peut plus être pris par un autre piquet du joueur.
+
+## Flèches du personnage v303 — 29 décembre 2026
+
+- Le panneau 💡 Idée ne garde plus le clavier : un de ses boutons, ou sa zone de texte vide, laisse passer les flèches. Pendant l’écriture, elles déplacent toujours le curseur du texte.
+- À bord, une flèche fait descendre le personnage dès que l’engin est arrêté, quel que soit son état (départ, plein, remise en condition).
+- Engin qui roule : l’explication s’affiche tout de suite, devant les messages radio en attente.

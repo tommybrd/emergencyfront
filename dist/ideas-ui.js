@@ -2,6 +2,7 @@
 // Retient aussi les derniers gestes, en mémoire seulement, pour le récap joint. Repris de MarketFront (dist/ideas-ui.js).
 import * as ID from './ideas.js';
 import {pageErrors} from './debug-report.js';
+import {isTyping} from './typing.js';
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e;};
 const btn=(text,cls,on,props={})=>{const b=el('button',{type:'button',className:cls,textContent:text,...props});b.addEventListener('click',on);return b;};
 const link=(text,cls,href)=>el('a',{className:cls,href,target:'_blank',rel:'noopener noreferrer',textContent:text});
@@ -71,6 +72,6 @@ export function installIdeas({read,report=()=>''}){
  async function retry(){const k=key();if(!busy&&k&&waiting()&&navigator.onLine!==false){busy=true;try{await turn(k);}catch{}busy=false;badge();}}
  function open(){look();if(!busy)view='form';p.hidden=false;p.scrollTop=0;b.setAttribute('aria-expanded','true');draw();pace();if(!matchMedia('(pointer:coarse)').matches)p.querySelector('textarea')?.focus();}
  function close(){p.hidden=true;b.setAttribute('aria-expanded','false');b.focus({preventScroll:true});b.blur();}
- // Écrire ne pilote ni la caméra ni l'engin.
- p.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape')close();});
+ // Écrire ne pilote ni la caméra ni l'engin. Mais un bouton du panneau, ou une zone encore vide, ne garde pas les flèches du personnage.
+ p.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();close();return;}if(!isTyping(ev.target))return;if(ev.key.startsWith('Arrow')&&!ev.target.value)ev.target.blur();else ev.stopPropagation();});
  badge();setTimeout(retry,4000);addEventListener('online',retry);setInterval(retry,120000);return {open,close};}
