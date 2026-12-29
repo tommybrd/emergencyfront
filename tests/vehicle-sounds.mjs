@@ -15,6 +15,11 @@ assert.equal(level([truck()]).engine,1);assert(level([truck({controlWaiting:'Feu
 assert.equal(level([truck({status:'ready',path:null})]).engine,0);assert.equal(level([truck({kind:'VLCG'})]).engine,0);assert(level([truck({kind:'VSAV'})]).engine<.5);
 // Bip de recul : seulement quand l'engin recule vraiment.
 assert.equal(level([truck({reversing:true})]).reverse,1);assert.equal(level([truck({reversing:true,controlWaiting:'Passage'})]).reverse,0);assert.equal(level([truck()]).reverse,0);
+// EPA : même bip tant que l'échelle ou les stabilisateurs bougent, silence dès qu'ils s'arrêtent.
+const ladder=aerial=>level([{kind:'EPA',status:'scene',crew:2,path:null,nozzles:{lance:0},hoses:[],aerial:{mode:'position',phase:'idle',waiting:null,extension:.4,stabilizers:1,...aerial}}]).reverse;
+for(const phase of['stabilize','raise','lower','pack'])assert.equal(ladder({phase}),1,phase);
+for(const phase of['idle','attack','deployed','connect'])assert.equal(ladder({phase}),0,phase);
+assert.equal(ladder({phase:'raise',waiting:'Pas de place'}),0);assert.equal(ladder({phase:'pack',mode:null,extension:0,stabilizers:0}),0);
 // Manœuvre : lance ou alimentation sur un feu en cours.
 const fire={id:1,type:'INC',status:'active'},scene=x=>truck({status:'scene',path:null,call:1,...x});
 assert.equal(level([scene({nozzles:{lance:1}})],[fire]).works,1);assert.equal(level([scene()],[fire]).works,0);assert.equal(level([scene({nozzles:{lance:1}})],[{...fire,type:'OD'}]).works,0);

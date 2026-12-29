@@ -182,7 +182,7 @@ const ENGINES={
   halo:l=>l.name==='Feu de calandre'?[.45,.33,.1]:l.position.z>0?[.6,.42,l.userData.part?.02:0]:[.6,.5,-.05],mounts:[{y:3.1,z:2.3},{y:2.8,z:-3.2}],amber:{y:2.5,top:2.7,z:-3.42},labels:{x:1.17,y:1.5,z:1.35,scale:.5,nameY:1.5,nameZ:.95,nameScale:.5},plates:[[0,.72,3.3],[-.05,1.0,-3.42]],top:3.4,ring:4.6,shutters:'rideaux',reels:['devidoirG',0,.9,'devidoirD']},
  'ccfm-losol3d':{kind:'CCF',name:'CCFM · Renault Midlum',body:'Carrosserie Midlum CCFM',bodyStyle:'renault-midlum-ccfm',rotatifs:/^feu/,origin:'losol3d-urgencesmods',painted:false,front:/^(feuAvant|calandre)/,rear:/^feuArriere/,caps:{Front:['capotAvant'],Rear:['capotArriere']},native:['standard','round'],
   halo:l=>l.name==='Feu de calandre'?[.42,.32,.1]:[.7,.55,0],mounts:[{y:3.12,z:2.6},{y:2.62,z:-2.35}],amber:{y:2.42,top:2.62,z:-2.55},labels:{x:1.215,y:1.62,z:2.62,scale:.62,nameY:1.32,nameZ:2.62,nameScale:.72},plates:[[0,.78,3.42],[0,.9,-3.0]],top:3.5,ring:4.6},
- 'epa-bspp-vmodding':{kind:'EPA',name:'EPA · Renault D',body:'Carrosserie Renault D',bodyStyle:'renault-d-epa',rotatifs:/^feu/,origin:'vmodding-urgencesmods',painted:true,front:/^(feuAvant|calandre)/,rear:/^feuArriere/,caps:{Front:['capotAvant'],Rear:['capotArriere']},native:['standard','round-single'],
+ 'epa-bspp-vmodding':{kind:'EPA',name:'EPA · Renault D',body:'Carrosserie Renault D',bodyStyle:'renault-d-epa',rotatifs:/^feu/,bulb:true,origin:'vmodding-urgencesmods',painted:true,front:/^(feuAvant|calandre)/,rear:/^feuArriere/,caps:{Front:['capotAvant'],Rear:['capotArriere']},native:['standard','round-single'],
   halo:l=>l.name==='Feu de calandre'?[.5,.36,.1]:[.85,.7,0],mounts:[{y:3.0,z:2.6},{y:1.72,z:-4.55}],amber:{y:1.62,top:1.72,z:-4.72},labels:{x:1.215,y:1.62,z:3.0,scale:.62,nameY:1.64,nameZ:3.42,nameScale:.5},plates:[[0,.62,3.97],[0,.74,-4.73]],top:3.9,ring:5.8,rig:aerialRig},
  // VTU : un gyrophare à éclats à chaque bout de la galerie ; deux petits feux de calandre ajoutés, le modèle n'en a pas.
  'vtu-master-kwanon':{kind:'VTU',name:'VTU · Renault Master',body:'Carrosserie Master VTU',bodyStyle:'renault-master-vtu',rotatifs:/^feu/,origin:'kwanon-urgencesmods',grille:[.3,.93,2.7],painted:true,front:/^feuAvant/,rear:/^feuArriere/,caps:{Front:['capotAvant'],Rear:['capotArriere']},native:['standard','round','round-single'],
@@ -196,6 +196,9 @@ const ENGINES={
  // SMUR 1 : rampe de toit, deux feux de calandre et deux feux de hayon d'origine.
  'vlm-ranger-kadowxy':{kind:'SAMU',name:'SMUR 1 · Ford Ranger',body:'Carrosserie Ranger',bodyStyle:'ford-ranger-smur',origin:'kadowxy-urgencesmods',painted:false,front:/^(feuAvant|feuArriere|calandre)/,rear:/^feuHayon/,caps:{Front:['capotAvant'],Rear:[]},base:'socleAvant',
   halo:l=>l.name==='Feu de calandre'?[.4,.32,.1]:l.position.z<-1?[.34,.28,-.1]:[.6,.4,l.position.z>.04?.12:-.12],mounts:[{y:1.86,z:.04},{y:1.86,z:-.6}],amber:{y:1.5,top:1.9,z:-2.5},labels:{x:.98,y:.95,z:.6},plates:[[0,.56,2.86],[0,.62,-2.8]],top:2.3,ring:3.6}};
+// Ampoule ronde à sommet bombé : sur l'EPA, la pièce d'origine est un pavé, qui se voyait comme un carré bleu une fois allumé.
+let roundBulb;
+const bulb=()=>{if(!roundBulb){roundBulb=new T.LatheGeometry([[0,-.055],[.082,-.055],[.082,.015],[.074,.04],[.05,.058],[0,.066]].map(p=>new T.Vector2(...p)),20);roundBulb.userData.shared=true;}return roundBulb;};
 export function importedEngine(parent,id){
  const source=ready.get(id),spec=ENGINES[id],g=new T.Group(),length=source.data.size[2],names=Object.keys(source.data.parts),blue=led('#0a3cff');g.name=spec.name;parent.add(g);
  part(g,source,'corps',spec.body);part(g,source,'marquage','Livrée',{material:skin(source),marking:spec.painted});windows(g,source);
@@ -205,7 +208,7 @@ export function importedEngine(parent,id){
  const reels=(spec.reels?[0,spec.reels[1]]:[]).map((x,i)=>{const reel=new T.Group();reel.name='Dévidoir arrière';reel.position.x=x;g.add(reel);part(reel,source,i&&spec.reels[3]||spec.reels[0],'Dévidoir');return reel;});
  const wheels=rollers(g,source),headlights=headlamps(g,source),tailLights=taillamps(g,source),pick=(test,label,build)=>names.filter(k=>test.test(k)).flatMap(k=>{const o=middle(source,k),lamp=at(part(g,source,k,label,{origin:o,material:build(),tinted:true}),o);lamp.userData.part=k;return lamp;});
  const frontBlue=pick(spec.front,'Feu bleu',blue),rearBlue=pick(spec.rear,'Feu bleu',blue),rearAmber=spec.orange?pick(spec.orange,'Balisage orange',led('#ff6a00')):[];
- for(const l of frontBlue)if(l.userData.part.startsWith('calandre'))l.name='Feu de calandre';for(const l of [...frontBlue,...rearBlue]){l.userData.halo=spec.halo(l);l.userData.sousCapot=l.name!=='Feu de calandre'&&!l.userData.part.startsWith('feuHayon');l.userData.rotatif=!!spec.rotatifs?.test(l.userData.part);}
+ for(const l of frontBlue)if(l.userData.part.startsWith('calandre'))l.name='Feu de calandre';for(const l of [...frontBlue,...rearBlue]){l.userData.halo=spec.halo(l);l.userData.sousCapot=l.name!=='Feu de calandre'&&!l.userData.part.startsWith('feuHayon');l.userData.rotatif=!!spec.rotatifs?.test(l.userData.part);if(spec.bulb&&l.userData.rotatif)l.geometry=bulb();}
  for(const l of rearAmber){l.userData.amberPart=true;l.userData.halo=spec.amberHalo(l);}
  const caps={Front:spec.caps.Front.map(k=>cap(g,source,k)),Rear:spec.caps.Rear.map(k=>cap(g,source,k))};if(spec.base)caps.Front.push(part(g,source,spec.base,'Rampe de toit'));
  if(spec.amberCap){const m=part(g,source,spec.amberCap,'Capot orange de rampe',{material:amberTint()});m.castShadow=false;m.userData.amberPart=true;}

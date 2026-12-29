@@ -162,13 +162,11 @@ const ROUTINE_RADIO=/^(Établissement |Lance sur nacelle établie|Position attei
 export const routineRadio=message=>ROUTINE_RADIO.test(message);
 // Mon personnage : quatre onglets repliables (action, tenue, bip, radio), juste au-dessus du panneau de commande.
 export const AGRES_OUTFITS=SERVICES.pompiers.outfits;
-// Tenue mise d'office : celle de l'engin au départ, la tenue de caserne en attendant.
+// Tenue de base : l'uniforme du SAMU ou de la police, sinon la tenue de caserne. Le départ d'un engin n'en impose aucune, le joueur choisit.
 export function agresOutfit(e){
  if(serviceOf(e)==='samu')return 'smur';
  if(serviceOf(e)==='police')return e.force==='BAC'?'bac':e.force==='GN'?'gendarme':'police';
- if(!e||e.status==='ready')return 'station';
- if(!e.firstAid&&['VSAV','VLI'].includes(e.kind))return 'sap';
- return e.kind==='CCF'?'forest':e.kind==='VPL'?'water':'fire';
+ return 'station';
 }
 // Messages en attente : le statut, puis bilans et demandes (reports) qui restent à faire, puis les autres du plus ancien au plus récent ; key désigne l'envoi correspondant.
 export const radioQueue=({status=null,radio=[],reports=[]}={})=>[...(status?[{key:'status',title:status.label,text:`Statut : ${status.label}`}]:[]),...reports.map(r=>({...r,kept:true})),...radio.map((m,i)=>({key:`radio:${i}`,title:radioTitle(m.message),text:m.message}))];

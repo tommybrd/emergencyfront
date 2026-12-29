@@ -4,6 +4,8 @@ import {nozzleCount} from './hydraulics.js';
 const HEAVY=new Set(['FPT','CCF','CCGC','EPA','VSR','PC','VPCE']),VANS=new Set(['VTU','VSAV','VPL','SAMU']);
 const loudness=e=>HEAVY.has(e.kind)&&!e.firstAid?1:VANS.has(e.kind)||e.firstAid?.45:0;
 export const DEPARTURE_SECONDS=32;
+// L'échelle bouge : stabilisateurs, dressage, descente ou repli.
+const ladderMoves=e=>{const a=e.aerial;return !!a&&!a.waiting&&(a.phase==='pack'?a.extension>0||a.stabilizers>0:!!a.mode&&['stabilize','raise','lower'].includes(a.phase));};
 const rolling=e=>!!e.path&&!e.controlWaiting&&!e.trafficWaiting;
 const attacking=(e,call)=>e.status==='scene'&&call?.type==='INC'&&call.status!=='closed'&&(nozzleCount(e)>0||!!e.hydrant||e.supplyProgress>0||!!e.aerial?.mode||(e.hoses||[]).some(h=>h.progress>0));
 // Un moteur s'éteint avec la distance bien plus vite qu'une sirène.
@@ -17,6 +19,8 @@ export function vehicleSoundLevels(engines,calls,gainOf,now=0){
   const moving=rolling(e),level=gain*size*(moving?1:.55);
   if(level>levels.engine){levels.engine=level;levels.rate=(moving?1.06:.88)*(size<1?1.18:1);}
   if(moving&&e.reversing)levels.reverse=Math.max(levels.reverse,gain);
+  // Même bip que la marche arrière.
+  if(ladderMoves(e))levels.reverse=Math.max(levels.reverse,gain);
   if(attacking(e,calls.find(c=>c.id===e.call)))levels.works=Math.max(levels.works,gain);
   if(now>=e.leftAt&&now-e.leftAt<DEPARTURE_SECONDS*1000&&e.status==='enroute')levels.departure=Math.max(levels.departure,gain*size);
  }

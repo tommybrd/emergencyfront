@@ -1142,3 +1142,11 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Signalé avec un rapport : FPT 1 parti sur un feu de cuisine sans le joueur, alors qu’il fait partie de ses piquets. L’appel était réservé au VSAV 3 par « Prochain départ » ; sans équipage, le VSAV Sud l’a remplacé et le FPT 1 était refusé au joueur.
 - `tests/agres-posts.mjs` : échoue avant la correction, passe après.
+
+## Tickets 28 à 33 v314 — 29 décembre 2026
+
+- 29, tenue : `tests/agres-control.mjs`, `tests/field-controls.mjs`.
+- 30, carré bleu : la pièce d’origine de l’EPA est un pavé, remplacé par une ampoule ronde ; vu en gros plan.
+- 31, diagonale : non reproduit. Quatre diagonales mesurées avec de vraies touches, en marchant et en courant. Cause probable : clavier qui bloque Espace + deux flèches ; Majuscule ajoutée.
+- 32, bip de l’échelle : `tests/vehicle-sounds.mjs`.
+- 33, renforts sous VLCG : `tests/agres-control.mjs`.

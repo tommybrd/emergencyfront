@@ -1191,3 +1191,10 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Appel réservé à un piquet qui ne peut plus être armé : le premier autre piquet du joueur qui part l’emmène. Les réservations du SMUR et de la police tiennent.
 - Rapport de débogage : poste du joueur, piquets et engin réservé par appel.
+
+## Tenue gardée, bip de l’échelle, gyrophares ronds v314 — 29 décembre 2026
+
+- Tenue : un départ ne change plus la tenue du personnage. Le gilet reste mis d’office sur accident ; SAMU et police gardent leur uniforme.
+- VLCG sur les lieux : il demande les renforts, le bouton disparaît pour le chef d’agrès. En route, rien ne change.
+- EPA : bip de manœuvre pendant que l’échelle ou les stabilisateurs bougent ; ampoules rondes dans les gyrophares.
+- Courir : touche Majuscule en plus de la barre Espace.
