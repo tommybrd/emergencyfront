@@ -1177,3 +1177,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Pieds posés au sol v310 — 29 décembre 2026
 
 - Le personnage s’enfonçait de 33 cm dans la cour. Le jeu relève maintenant ses grandes dalles au chargement (`dist/ground-height.js`) et pose dessus toutes les personnes à pied.
+
+## Courir avec Espace, caméra solidaire v311 — 29 décembre 2026
+
+- Barre Espace maintenue : le personnage court (9 m/s au lieu de 5), avec accélération et ralentissement doux.
+- À pied, la caméra avance exactement avec le personnage. De loin, l’ombre d’une personne se limite au torse et aux jambes.

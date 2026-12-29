@@ -1127,3 +1127,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Signalé avec une image : le personnage semble dans le sol. Mesuré : dalle de la cour à 0,33 m, personnage à 0 m ; la règle ne connaissait que chaussées et trottoirs.
 - `tests/ground-height.mjs` : hauteur calculée comparée à un rayon vertical sur le décor de la cour et des garages ; pieds à moins de 3 cm du sol.
+
+## Courir avec Espace, caméra solidaire v311 — 29 décembre 2026
+
+- Demandé : courir avec Espace. Signalé : petit blocage toujours présent au départ. Aucune image lente retrouvée dans le Chrome du joueur (60 Hz, vrai clic) ; en revanche la caméra partait en retard et le personnage glissait à l’écran pendant une seconde avant de s’y figer.
+- Après : 0 px de glissement en marche, en course et à l’arrêt ; 1 361 dessins d’ombre au lieu de 1 539. `tests/walk.mjs` : course, retour à la marche, arrêt à la perte de la fenêtre.

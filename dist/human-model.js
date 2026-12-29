@@ -255,6 +255,8 @@ function show(m,part){if(m.geometry===part.geometry)return;m.geometry=part.geome
 function refresh(g,level=g.userData.human.level){
  const h=g.userData.human,parts=make(h.bodyKey,level,l=>bodyParts(h.look,h.o,l));h.level=level;
  parts.forEach((p,i)=>show(g.children[i],p));
+ // De loin (plus de 42 m), l'ombre du torse et des jambes suffit.
+ for(const i of[3,4,5])g.children[i].castShadow=level<2;
  const hat=h.hat,on=hat&&hat.node.visible,hair=!(on&&HAIRLESS.has(hat.style)),key=`tete|${h.o.face}|${hair}`;h.hair=hair;
  show(h.head,make(key,level,l=>bakeHead(h.o.face,hair,l)));
  if(hat)show(hat.mesh,make(hat.key,level,l=>bakeHat(hat.style,hat.color,hat.opt,l)));
