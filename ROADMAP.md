@@ -1164,3 +1164,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Plus de gel après l’arrivée en jeu v307 — 29 décembre 2026
 
 - Un gel d’un quart de seconde survenait quatre secondes après l’affichage, souvent en pleine marche. Les éclairages se préparent maintenant derrière l’écran de chargement, et le regroupement du décor avance par tranches de 3 ms.
+
+## Départ fluide, compteur FPS discret v308 — 29 décembre 2026
+
+- Le décor est regroupé entièrement derrière l’écran de chargement : plus rien de lourd pendant les premiers pas.
+- Mode photo retiré. « Performances » devient un interrupteur : un petit compteur (FPS, image la plus longue, objets dessinés) remplace l’analyse et son rapport.

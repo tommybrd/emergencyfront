@@ -9,12 +9,12 @@ const button=(id,label,attrs='')=>`<button type="button" class="settingsButton" 
 const toggle=(id,on,label,hint='',disabled=false)=>row(label,hint,`<button type="button" class="settingsSwitch" role="switch" id="${id}" aria-checked="${!!on}" aria-label="${label}" ${disabled?'disabled':''}></button>`);
 
 // Create controls on each opening so they reflect the current guard and map.
-export function installSettings({state,modal,actions,sectorsVisible,toggleSectors,guard={},sound={}}){
+export function installSettings({state,modal,actions,sectorsVisible,toggleSectors,guard={},sound={},performances={}}){
  let tab='partie';
  const options=()=>guard.options||{};
  function pane(id){
   if(id==='partie'){const saved=guard.savedLabel?.();return `<h3 class="settingsLabel">Sauvegarde</h3>${row('Garde en cours',saved?`Sauvegarde disponible · ${escapeHtml(saved)}`:'Aucune sauvegarde',`<span class="settingsButtons">${button('saveGuard','Sauvegarder','data-primary')}${button('resumeGuard','Reprendre',saved?'':'disabled')}</span>`)}${row('Nouvelle journée ou entraînement','',button('chooseDay','Choisir ›'))}${row('Rejouer cette journée','',button('replayDay','Rejouer',guard.canReplay?.()?'':'disabled'))}${row('Album et bilan','',button('openAlbum','Ouvrir ›'))}<h3 class="settingsLabel">Rythme</h3>${row('Interventions par garde','De 5 à 20',`<span class="settingsRange"><input id="density" type="range" min="5" max="20" value="${state.density}" aria-label="Interventions par garde"><b id="densityValue">${state.density}</b></span>`)}${toggle('opt-autoPause',options().autoPause,'Pause aux appels urgents','Appels et renforts urgents')}${toggle('opt-guidance',options().guidance,'Conseils pendant le jeu')}`;}
-  if(id==='affichage')return toggle('sectors',sectorsVisible(),'Secteurs sur la carte')+toggle('miniMap',guard.miniVisible?.(),'Mini-carte et couverture')+toggle('closeCamera',guard.closeCamera?.(),'Vue au niveau de l’engin')+row('Mode photo','Cache l’interface',button('photoMode','Lancer'))+row('Performances','FPS, objets, lenteurs · 10 secondes',button('measurePerformance','Analyser ›'));
+  if(id==='affichage')return toggle('sectors',sectorsVisible(),'Secteurs sur la carte')+toggle('miniMap',guard.miniVisible?.(),'Mini-carte et couverture')+toggle('closeCamera',guard.closeCamera?.(),'Vue au niveau de l’engin')+toggle('performances',performances.visible?.(),'Performances','Compteur FPS à l’écran');
   if(id==='son'){const voice=!!sound.voiceSupported;return row('Volume','',`<input id="volume" type="range" min="0" max="1" step=".05" value="${sound.volume?.()??1}" aria-label="Volume sonore">`)+toggle('radioVoice',voice&&!sound.voiceMuted?.(),'Radio parlée',voice?'':'Indisponible sur ce navigateur',!voice)+toggle('opt-radioFocus',options().radioFocus,'Radio de l’intervention choisie seulement','Les urgences passent toujours')+toggle('opt-ambience',options().ambience,'Ambiances de proximité')+`<h3 class="settingsLabel">Essayer</h3><div class="settingsButtons">${button('testTwoTone','Deux-tons')}${button('testPager','Bipeur SPV')}${button('testCaptainPager','Bipeur commandant')}${button('testRadio','Radio',voice?'':'disabled')}</div>`;}
   return row('Brief de garde','Tendance du jour',button('briefShift','Ouvrir ›'))+row('Composer les CIS','Engins, livrées, équipements',button('composeStation','Ouvrir ›'))+row('Mon profil','Nom, grade, tenue, véhicule',button('editPlayerProfile','Ouvrir ›'));
  }
@@ -30,7 +30,7 @@ export function installSettings({state,modal,actions,sectorsVisible,toggleSector
    on('density',ev=>{setDensity(state,Number(ev.target.value));$('densityValue').textContent=state.density;},'oninput');
    for(const key of['autoPause','guidance'])bindSwitch('opt-'+key,()=>options()[key],value=>guard.setOption?.(key,value));
   }
-  if(tab==='affichage'){bindSwitch('sectors',sectorsVisible,toggleSectors);bindSwitch('miniMap',()=>guard.miniVisible?.(),()=>guard.toggleMini?.());bindSwitch('closeCamera',()=>guard.closeCamera?.(),()=>guard.toggleCloseCamera?.());on('photoMode',()=>guard.photo?.());on('measurePerformance',()=>actions.performance?.());}
+  if(tab==='affichage'){bindSwitch('sectors',sectorsVisible,toggleSectors);bindSwitch('miniMap',()=>guard.miniVisible?.(),()=>guard.toggleMini?.());bindSwitch('closeCamera',()=>guard.closeCamera?.(),()=>guard.toggleCloseCamera?.());bindSwitch('performances',()=>performances.visible?.(),()=>performances.toggle?.());}
   if(tab==='son'){
    on('volume',ev=>sound.setVolume?.(Number(ev.target.value)),'oninput');
    bindSwitch('radioVoice',()=>!sound.voiceMuted?.(),value=>sound.setVoiceMuted?.(!value));

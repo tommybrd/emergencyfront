@@ -1113,3 +1113,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Signalé : la marche bloque quelques instants au bout de quelques secondes. Mesuré dans le Chrome du joueur : une image de 253 ms, une seule fois.
 - 25 secondes de marche avec allumage puis extinction des gyrophares : 233 ms au pire avant, aucune image perdue après, sur trois essais ; même nombre de pièces regroupées (2 726).
 - `tests/static-batching.mjs` : travail par tranches, pièce déplacée entre-temps préservée, préparation des éclairages au chargement seulement.
+
+## Départ fluide, compteur FPS discret v308 — 29 décembre 2026
+
+- Signalé : encore un petit blocage après une seconde de marche. Mesuré : le regroupement par tranches de la v307 tombait à 1,1 s, avec des images de 33 ms. Après correction, aucune image au-delà de 20 ms, que la prise de garde soit validée après 0,3, 1,5 ou 3 s ; même décor (2 726 pièces regroupées, 2 390 ombres retirées).
+- `tests/static-batching.mjs` : la boucle de jeu ne regroupe plus rien. `tests/performance-overlay.mjs` : compteur éteint par défaut, juste, choix retenu. `tests/settings-menu.mjs` : plus de mode photo.

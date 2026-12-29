@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {readFileSync} from 'node:fs';
-import {referencedObjects,snapshotStatic,batchStatic,batchSteps,pruneShadowCasters} from '../dist/static-batching.js';
+import {referencedObjects,snapshotStatic,batchStatic,pruneShadowCasters} from '../dist/static-batching.js';
 import {person,mat} from '../dist/models.js';
 
 // Une carrosserie : trois pièces fixes de même matériau, une roue référencée, une pièce nommée, une pièce animée.
@@ -31,10 +31,8 @@ body.position.x=50;root.updateMatrixWorld(true);assert(new T.Box3().setFromObjec
 const ground=new T.Group(),mark=new T.Mesh(new T.BoxGeometry(3,.02,.2),paint),wall=new T.Mesh(new T.BoxGeometry(4,3,.2),paint);
 mark.castShadow=wall.castShadow=true;ground.add(mark,wall);
 assert.equal(pruneShadowCasters(ground),1);assert.equal(mark.castShadow,false);assert.equal(wall.castShadow,true);
-// Par tranches : la main est rendue après chaque groupe, et une pièce qui bouge entre-temps reste vivante.
-{const world=new T.Group(),cars=[0,1,2].map(()=>{const g=new T.Group();world.add(g);for(let i=0;i<3;i++){const m=new T.Mesh(new T.BoxGeometry(1,1,1),paint);m.position.x=i*2;g.add(m);}return g;});
- const live=referencedObjects(world),steps=batchSteps(world,live,snapshotStatic(world,live));let turns=0,r=steps.next();const late=cars[2].children[0];late.position.y=5;
- while(!r.done){turns++;r=steps.next();}assert(turns>=4,'une pause par groupe : '+turns);assert.deepEqual(r.value,{removed:8,added:3});assert.equal(late.parent,cars[2],'pièce déplacée pendant le travail : préservée');}
-// Rien de long pendant la partie : les éclairages se préparent derrière l'écran de chargement, et là seulement.
-{const code=readFileSync(new URL('../dist/scene.js',import.meta.url),'utf8');assert.equal(code.split('lightBudget.warm()').length,2);assert.match(code,/function finishLoading\(\)\{lightBudget\.warm\(\);\$\('loading'\)\.remove\(\)/);}
+// Rien de long pendant la partie : décor et éclairages se préparent derrière l'écran de chargement, et là seulement.
+{const code=readFileSync(new URL('../dist/scene.js',import.meta.url),'utf8'),loop=code.slice(code.indexOf('function animate(now)'),code.indexOf('const inBrowser='));
+ assert.equal(code.split('lightBudget.warm()').length,2);assert.equal(code.split('groupScenery()').length,3);assert(!/groupScenery|warm\(|batchFixed/.test(loop),'la boucle de jeu ne regroupe rien');
+ assert.match(code,/if\(staticPass\)groupScenery\(\);lightBudget\.warm\(\);\$\('loading'\)\.remove\(\)/);}
 console.log('PASS fusion des pièces fixes : références, noms, animations et personnages préservés ; ombres des pièces plates retirées');

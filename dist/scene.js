@@ -25,7 +25,7 @@ import {updateRoadSign} from './road-sign.js';
 import {updateCommandPost} from './command-post.js';
 import {distanceLabel} from './dispatch-distance.js';
 import {defenseSector,createDefenseSectors} from './defense-sectors.js';
-import {VERSION,installDebug,debugReport,pageErrors} from './debug-report.js';
+import {installDebug,debugReport,pageErrors} from './debug-report.js';
 import {installIdeas} from './ideas-ui.js';
 import {installSettings} from './settings-menu.js';
 import {supportVehiclePanel,supportAction} from './support-console.js';
@@ -75,7 +75,7 @@ import {FLEET_BASES,onFleetBase,policeFleet,policeStatusText,policeWaiting} from
 import {policeView} from './police-layout.js';
 import {buildOperationsRoom,operationsRoom} from './operations-room.js';
 import {SALLE_VEHICLE,isSalleVehicle,salleSpec,salleModel,buildSalleParking,syncSalle,updateSalleOfficer} from './salle-vehicle.js';
-import {referencedObjects,snapshotStatic,batchSteps as batchFixedSteps,pruneSteps} from './static-batching.js';
+import {referencedObjects,snapshotStatic,batchStatic as batchFixedParts,pruneShadowCasters} from './static-batching.js';
 import {reportMeans} from './command.js';
 import {initExtrication,tickExtrications,extricationStatus,rescueTruck} from './extrication.js';
 import {createExtricationVisuals} from './extrication-visuals.js';
@@ -94,8 +94,8 @@ import {disposeObject} from './dispose.js';
 import {isTyping} from './typing.js';
 import {createWalk,turnTo} from './walk.js';
 import {createMemoryGuard} from './memory-guard.js';
-import {probe,installPerformance} from './performance-report.js';
-import {trimBaked,crowdStats,peopleCount} from './human-model.js';
+import {createPerformanceOverlay} from './performance-overlay.js';
+import {trimBaked} from './human-model.js';
 import {installSceneLighting,updateSceneLighting,updateMastBeacon,responseHeadlights} from './scene-lighting.js';
 import {staffLevel,staffBadge} from './staff-status.js';
 import {fireBar} from './fire-status.js';
@@ -1160,7 +1160,8 @@ installIdeas({report:()=>debugReport(state,engines,camera,controls,pageErrors),r
   calls:state.calls.filter(c=>c.status!=='closed').map(c=>{const now=incidentState(c,engines);return `I${String(c.id).padStart(2,'0')} ${displayName(c)}, ${now.label.toLowerCase()}${now.detail?` (${now.detail})`:''}`;}),
   units:[...engines.map(e=>({id:e.id,status:statusText(e),call:e.call,idle:['ready','idle'].includes(e.status)})),...police.units.map(v=>({id:v.id,status:policeStatusText(v),call:v.call,idle:!v.call}))]};
 }});
-installSettings({state,modal,actions:{briefShift:showShiftBrief,composeStation:()=>{$('modal').close();openComposer();},editPlayerProfile:showPlayerProfile,help:showHelp,debug:showDebug,performance:()=>startPerformance()},sectorsVisible:()=>defenseOverlay.visible,toggleSectors:()=>{defenseOverlay.visible=!defenseOverlay.visible;},
+const performanceOverlay=createPerformanceOverlay();
+installSettings({state,modal,actions:{briefShift:showShiftBrief,composeStation:()=>{$('modal').close();openComposer();},editPlayerProfile:showPlayerProfile,help:showHelp,debug:showDebug},performances:performanceOverlay,sectorsVisible:()=>defenseOverlay.visible,toggleSectors:()=>{defenseOverlay.visible=!defenseOverlay.visible;},
  // Les commandes de partie viennent de guard-features, créé plus tard : lecture paresseuse.
  guard:new Proxy({},{get:(_,key)=>extraFeatures?.settings?.[key]}),
  sound:{volume:getVolume,setVolume,voiceSupported:radioVoice.supported,voiceMuted:()=>radioVoice.isMuted(),setVoiceMuted:muted=>{radioVoice.setMuted(muted);radioVoice.activate();},
@@ -1227,45 +1228,39 @@ document.addEventListener?.('visibilitychange',()=>{guardClock.tick();if(!docume
 const lightBudget=createLightBudget(world,renderer,camera);
 const memoryGuard=createMemoryGuard({world,info:renderer.info,trimPeople:trimBaked,trimTraces(){const n=aftermath.records.size;aftermath.trim(Math.floor(n/2));return aftermath.records.size<n;}});
 // Carte graphique à court de mémoire : le jeu se met en pause, puis reprend seul quand l'image revient.
-const startPerformance=installPerformance({renderer,world,camera,controls,lightBudget,version:VERSION,modal,gameLines(){
- const open=state.calls.filter(c=>c.status!=='closed'),moving=v=>v.path?.length&&v.model?.visible!==false,hour=state.minute/60%24;
- return [`Heure : ${time(state.minute)} · ${hour>=20||hour<7?'nuit':'jour'} · vitesse ×${paceOf(state)}${state.paused?' · en pause':''} · mode ${state.role||'libre'} · en garde depuis ${Math.round((state.minute-state.shiftStart)/60)} h`,
-  `Interventions : ${open.length} en cours, ${state.calls.length} au total · engins hors caserne : ${engines.filter(e=>e.status!=='ready').length} sur ${engines.length}`,
-  `Véhicules qui roulent : ${allVehicles().filter(moving).length} sur ${allVehicles().length} · police : ${police.units.length} · personnes suivies : ${peopleCount()} (${crowdStats.near} proches, ${crowdStats.mid} à mi-distance, ${crowdStats.far} loin)`,
-  `Caméra : hauteur ${Math.round(camera.position.y)} m, à ${Math.round(camera.position.distanceTo(controls.target))} m du point regardé`];}});
 let pausedByLoss=false;renderer.domElement.addEventListener('webglcontextlost',()=>{if(!state.paused){state.paused=true;pausedByLoss=true;}log('Affichage interrompu par l’ordinateur : pause automatique.',true);});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{if(pausedByLoss)state.paused=false;pausedByLoss=false;renderer.shadowMap.needsUpdate=true;log('Affichage rétabli.',true);});
-let staticPass=null;const staticBatching=!(typeof location!=='undefined'&&/[?&]nobatch/.test(location.search||''));
-function staticOptimization(now){
- if(!staticBatching||staticPass?.done)return;
- if(!staticPass){staticPass={at:now,shots:snapshotStatic(world,liveParts())};return;}
- if(now-staticPass.at<4000)return;
- // Le regroupement avance par tranches de 3 ms : fait d'un bloc, il figeait l'image en pleine marche.
- const steps=staticPass.steps||=staticWork(staticPass.shots),until=performance.now()+3;let r;
- do r=steps.next();while(!r.done&&performance.now()<until);
- if(r.done){staticPass={done:true,...r.value};renderer.shadowMap.needsUpdate=true;}
-}
+// Le décor fixe est regroupé derrière l'écran de chargement : pendant la partie, cela ferait sauter des images.
+// Entre la photo et le regroupement, le jeu tourne un peu : ce qui bouge se trahit et reste vivant.
+let staticPass=null;const staticBatching=!(typeof location!=='undefined'&&/[?&]nobatch/.test(location.search||'')),SETTLE=[1000,30];
 const liveParts=()=>referencedObjects(world,[district,engines,police.units,specialists.units,state,markers,victims,hazards]);
-function* staticWork(shots){const refs=liveParts();yield;const shadows=yield*pruneSteps(world,refs);yield;return {...yield*batchFixedSteps(world,refs,shots),shadows};}
+function groupScenery(){
+ const refs=liveParts(),shadows=pruneShadowCasters(world,refs);staticPass={done:true,...batchFixedParts(world,refs,staticPass.shots),shadows};renderer.shadowMap.needsUpdate=true;
+}
 // Un bandeau qui s'ouvre ou se ferme recentre la vue en douceur, sans saut d'image.
 function easeView(dt){
  if(!viewShift.moving)return;const {to}=viewShift,k=1-Math.exp(-6*dt),at=viewShift.at||=to.slice();
  for(const i of[0,1])at[i]=Math.abs(to[i]-at[i])<.2?to[i]:at[i]+(to[i]-at[i])*k;
  camera.setViewOffset(innerWidth,innerHeight,at[0],at[1],innerWidth,innerHeight);viewShift.moving=at[0]!==to[0]||at[1]!==to[1];
 }
-function animate(now){probe.begin(now);staticOptimization(now);updateSalleOfficer(world,state,engines);const cg=engines.find(e=>e.kind==='VLCG');if(cg){cg.officer??=captain(world,0,0,state.playerProfile);dressCaptain(cg.officer,state.playerProfile);setHighVisibility(cg.officer,cg.status==='scene'&&state.calls.some(c=>c.id===cg.call&&c.status!=='closed'),'white');setInterventionHelmet(cg.officer,cg.status==='scene'&&state.playerProfile.outfit==='station');cg.officer.rotation.set(0,0,0);cg.officer.children[1].rotation.x=0;cg.officer.children[2].rotation.x=0;cg.officer.visible=cg.status==='scene';cg.officer.position.set(cg.model.position.x+3,.3,cg.model.position.z+2);}requestAnimationFrame(animate);const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.06,wallDt);last=now;guardClock.tick(now);timeLapse.tick();probe.mark(0);
+function animate(now){if(staticPass)staticPass.frames++;updateSalleOfficer(world,state,engines);const cg=engines.find(e=>e.kind==='VLCG');if(cg){cg.officer??=captain(world,0,0,state.playerProfile);dressCaptain(cg.officer,state.playerProfile);setHighVisibility(cg.officer,cg.status==='scene'&&state.calls.some(c=>c.id===cg.call&&c.status!=='closed'),'white');setInterventionHelmet(cg.officer,cg.status==='scene'&&state.playerProfile.outfit==='station');cg.officer.rotation.set(0,0,0);cg.officer.children[1].rotation.x=0;cg.officer.children[2].rotation.x=0;cg.officer.visible=cg.status==='scene';cg.officer.position.set(cg.model.position.x+3,.3,cg.model.position.z+2);}requestAnimationFrame(animate);const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.06,wallDt);last=now;guardClock.tick(now);timeLapse.tick();
  if(document.hidden){radioVoice.sync(true);syncSiren(false,0,0);syncPoliceSiren(false);syncBuildingAlarm(0);syncAmbience({},true);syncTruckSounds({},true);return;}
 
  updateGarageWarnings(district.doors,now);updateGarageWarnings(localStation.doors,now);
  const hour=state.minute/60%24,night=(hour>=20||hour<7);if(night!==lastNight){lastNight=night;world.background.set(night?'#15272e':'#acbfbc');world.fog.color.copy(world.background);hemi.intensity=night?.5:2;sun.intensity=night?.3:3.2;sun.color.set(night?'#9bbdda':'#fff0d3');district.lamps.forEach(l=>l.material.emissiveIntensity=night?3:.15);$('night').textContent=night?'☀ Éclairage de jour':'☾ Éclairage de nuit';}
  radioVoice.sync(state.paused||state.ended||document.hidden);const soundingEngines=engines.filter(e=>e.siren||autoSiren(e,roadVehicles(),sirenJunctions)),fireSirenEngines=soundingEngines.filter(e=>e.kind!=='SAMU'),smurSirenEngines=soundingEngines.filter(e=>e.kind==='SAMU'),gainFor=list=>Math.max(0,...list.map(e=>vehicleSirenGain(e)*sirenScheduleScale(state.minute))),sirenEnabled=!document.hidden&&!state.paused&&!state.ended&&!timeLapse.running();sun.position.x=-65-90*timeLapse.sweep();syncSiren(sirenEnabled&&fireSirenEngines.length>0,gainFor(fireSirenEngines),vehicleSirenGain(selected())*sirenScheduleScale(state.minute),sirenEnabled&&smurSirenEngines.length>0,gainFor(smurSirenEngines));const lawSirens=police.units.filter(v=>!v.retired&&policeSiren(v)),gendarmerieSirens=lawSirens.filter(v=>v.force==='GN'),policeSirens=lawSirens.filter(v=>v.force!=='GN');syncPoliceSiren(sirenEnabled&&policeSirens.length>0,gainFor(policeSirens),sirenEnabled&&gendarmerieSirens.length>0,gainFor(gendarmerieSirens));syncBuildingAlarm(sirenEnabled?buildingAlarmGain(state.calls,buildingGain):0);extraFeatures?.visuals(elapsed,night);forestFire.visuals(state,elapsed);syncAmbience(extraFeatures?.ambient()||{},state.paused||state.ended);syncTruckSounds(vehicleSoundLevels(engines,state.calls,truckGain,now),state.paused||state.ended);district.beach.update(elapsed,state.minute);volunteerTravel.lights(night);noria.visuals();for(const e of engines){updateStationRefillVisual(e);animateContainer(e);}life.update(elapsed,state,engines);localStation.update(engines,state.minute);police.lights(elapsed,night,camera.position);police.detail(camera.position);specialists.lights(elapsed,night,camera.position);homeLife.update(state,engines.find(e=>e.kind==='VLCG'));responseFx.update(elapsed,state);incidentLife.update(state,engines,elapsed);cityActivity.update(state.minute,elapsed,(p,pad)=>perimeters.blockedPoint(p,pad),state.campaign?state.conditions:null);foamVisuals.update(state.calls);extricationVisuals.update(state.calls,engines,hazards,victims,elapsed);updateSupplyCrew(elapsed);updateElevatorVictims();updateRescueVictims();updateNauticalVisuals(elapsed);for(const [id,record]of victims){const c=state.calls.find(x=>x.id===id);if(c&&!c.nautical&&!c.complication)record.model.visible=!!c.patients?.some(p=>!p.evacuated&&!p.deceased&&(!p.assignedTo||!(p.transportRequired!==false&&engines.find(e=>e.id===p.assignedTo)?.patientProgress>.5)));else if(c?.patients?.every(p=>p.evacuated||p.assignedTo&&engines.find(e=>e.id===p.assignedTo)?.patientProgress>.5))record.model.visible=false;}aerialVisuals.update(state,elapsed,victims);for(const [id,effect]of fireEffects){const c=state.calls.find(c=>c.id===id);effect.setActive(!c?.forestFire&&c?.status!=='closed'&&c?.progress<1&&(!c.inspection||c.fireConfirmed===true));const waterOnFire=engines.reduce((sum,e)=>sum+(e.call===id&&e.status==='scene'?(e.flow||0)+(e.externalFlow||0):0),0);effect.update(elapsed,(1-(c?.progress||0))*(1+(c?.spread||0)*.5),c?.spread||0,c?.fireFront,Math.min(1,waterOnFire/500));}for(const e of engines){e.model.visible=e.localVolunteer||!e.mutualAid||!['ready','departing'].includes(e.status);{const lamps=responseHeadlights(e,night);e.model.userData.headlights.forEach(l=>l.material.emissiveIntensity=lamps?4:0);updateTailLights(e.model,lamps,night);}updateHazardLamps(e.model,!!e.hazards,now);const pulse=Math.sin(now*.018+(e.home[0]))>0;updateBlueLedEffects(e.model,e.beacons||e.model.userData.routineTesting,now,night);updatePenetrationLights(e.model,e.beacons,pulse);updateAmberEffects(e.model,e.model.userData.routineAmber||amberDefault(e),e.model.userData.routineAmber?e.amberPattern||'alternate':amberPatternFor(e),now,night,camera.position);const rotating=updateRotaryBeacons(e.model,e.beacons||e.model.userData.routineTesting,elapsed,camera.position);updateMastBeacon(e,e.beacons||e.model.userData.routineTesting,elapsed,camera.position);e.model.userData.light.visible=!rotating&&e.beacons&&e.model.userData.beacons.length>0;e.model.userData.light.intensity=e.model.userData.light.visible&&(pulse||e.model.userData.blueLedEffects?.domes?.length)?(night?8:3):0;e.model.userData.ring.visible=false;}for(const v of district.citizens){if(v.model.visible===false)continue;const r=v.road,phase=((state.minute-state.shiftStart)*.022+v.phase)%2,t=phase<1?phase:2-phase,dx=r.b[0]-r.a[0],dz=r.b[1]-r.a[1],len=Math.hypot(dx,dz);perimeters.movePedestrian(v,[r.a[0]+dx*t+dz/len*5.7,r.a[1]+dz*t-dx/len*5.7],state.paused||document.hidden?0:dt);v.model.children[1].rotation.x=v.waitingForPerimeter?0:Math.sin(elapsed*6+v.phase)*.4;v.model.children[2].rotation.x=-v.model.children[1].rotation.x;}for(const v of district.traffic)v.model.userData.headlights.forEach(l=>l.material.emissiveIntensity=night?3:0);for(const [id,h]of hazards){const c=state.calls.find(c=>c.id===id);if(c?.requires==='CCF')h.children.forEach((f,i)=>{f.scale.y=(.8+Math.sin(elapsed*8+i)*.3)*(1-c.progress);});}for(const [id,m]of markers){m.scale.setScalar(1+Math.sin(elapsed*3+id)*.15);}
- probe.mark(1);easeView(dt);panKeyboard(dt);updateAgresAvatar(dt);updateWalkers(wallDt);updateCrowd(camera);if(follow){const onFoot=state.role==='agres'&&agresAvatar?.visible,target=(onFoot?agresAvatar.position:followed().model.position).clone();target.y=1;const delta=target.sub(controls.target).multiplyScalar(onFoot?1-Math.exp(-5*dt):Math.min(1,dt*3));controls.target.add(delta);camera.position.add(delta);}controls.update();if(++shadowFrame%(agresSpeed?2:3)===0&&(agresSpeed||now-lastShadow>100)){renderer.shadowMap.needsUpdate=true;lastShadow=now;}positionLancePopup();probe.mark(2);memoryGuard.tick(now);lightBudget.apply(controls.target,now);probe.mark(3);renderer.render(world,camera);probe.mark(4);probe.drawn(renderer.info);lightBudget.release();if(now-lastUI>600){renderUI();renderLancePopup();lastUI=now;}probe.mark(5);}
+ easeView(dt);panKeyboard(dt);updateAgresAvatar(dt);updateWalkers(wallDt);updateCrowd(camera);if(follow){const onFoot=state.role==='agres'&&agresAvatar?.visible,target=(onFoot?agresAvatar.position:followed().model.position).clone();target.y=1;const delta=target.sub(controls.target).multiplyScalar(onFoot?1-Math.exp(-5*dt):Math.min(1,dt*3));controls.target.add(delta);camera.position.add(delta);}controls.update();if(++shadowFrame%(agresSpeed?2:3)===0&&(agresSpeed||now-lastShadow>100)){renderer.shadowMap.needsUpdate=true;lastShadow=now;}positionLancePopup();memoryGuard.tick(now);lightBudget.apply(controls.target,now);renderer.render(world,camera);performanceOverlay.frame(now,renderer.info);lightBudget.release();if(now-lastUI>600){renderUI();renderLancePopup();lastUI=now;}}
 document.querySelector('.sceneCaption').innerHTML=`<span class="eyebrow">${block.name}</span><span>Centre-ville · commerces · forêt & lac · stade · rocade</span>`;state.selected='VLCG';setGarage(true);extraFeatures=installGuardFeatures({state,engines,world,district,camera,controls,renderer,modal,renderUI,selectIncident,selectEngine,engageUnits,returnEngine,onCall,log,callNow,navigationDistance,arrive});
 if(resumeGuard){try{restoreGuard(resumeGuard,state,engines,district.hydrants,camera,controls,c=>onCall(c,true));}catch(error){state.paused=true;log('Reprise impossible : '+error.message,true);}}if(document.body?.dataset)document.body.dataset.role=state.role||'';
 log(resumeGuard?`Garde reprise à ${time(state.minute)} · simulation en pause.`:`Prise de garde à 08:00. ${playerLabel(state.playerProfile)}, vous dirigez le centre et pouvez vous rendre sur place avec votre VLCG.`);tickShift(state,0,onCall);renderUI();
 // L'écran de chargement reste lisible : la version y est vérifiée avant le brief, qui s'afficherait par-dessus.
-// Les éclairages (gyrophares, phares) sont préparés ici, derrière l'écran de chargement : plus tard, cela figerait l'image.
-function finishLoading(){lightBudget.warm();$('loading').remove();if(!resumeGuard&&/Chrome|Safari|Firefox|Edg/i.test(globalThis.navigator?.userAgent||''))showShiftBrief();}
+// Le décor et les éclairages (gyrophares, phares) sont préparés ici, derrière l'écran de chargement.
+const inBrowser=/Chrome|Safari|Firefox|Edg/i.test(globalThis.navigator?.userAgent||'');
+function finishLoading(){
+ if(staticPass&&(performance.now()-staticPass.at<SETTLE[0]||staticPass.frames<SETTLE[1])){setTimeout(finishLoading,50);return;}
+ if(staticPass)groupScenery();lightBudget.warm();$('loading').remove();if(!resumeGuard&&inBrowser)showShiftBrief();
+}
+if(inBrowser&&staticBatching)staticPass={at:performance.now(),frames:0,shots:snapshotStatic(world,liveParts())};
 const loadingLeft=LOADING_MIN_MS-performance.now();if(loadingLeft>0)setTimeout(finishLoading,loadingLeft);else finishLoading();requestAnimationFrame(animate);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
@@ -1284,7 +1279,6 @@ export const policeSiren=v=>!!(v.siren||v.sirenHeld||patrolSiren(v));
 export const agresKey=(key,down=true,repeat=false)=>{if(down)agresArrow(key,repeat);else agresWalk.release(key);};
 export const agresBody=()=>({aboard:state.agresAboard||null,visible:!!agresAvatar?.visible,position:agresAvatar?[agresAvatar.position.x,agresAvatar.position.z]:null,walking:agresWalkMode,boarding:agresBoarding,walkTo:agresWalkTo,leg:agresAvatar?.children[1].rotation.x||0,look:[controls.target.x,controls.target.z]});
 export const agresClickGround=point=>{if(agresWalkMode){agresWalkTo=point.slice();agresBoarding=false;}};
-export {staticOptimization};
 // Mesure de diagnostic : temps moyen d'une image (processeur + carte graphique) et nombre d'appels de dessin.
 export function measureRender(n=20){const gl=renderer.getContext();lightBudget.apply(controls.target,performance.now());renderer.render(world,camera);gl.finish();const t=performance.now();for(let i=0;i<n;i++){renderer.shadowMap.needsUpdate=i%3===0;renderer.render(world,camera);}gl.finish();lightBudget.release();return {level:lightBudget.level,ms:+((performance.now()-t)/n).toFixed(2),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};}
 export function renderStats(){return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,pixelRatio:renderer.getPixelRatio()};}

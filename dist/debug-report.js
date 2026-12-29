@@ -1,5 +1,5 @@
 import {memoryStats} from './memory-guard.js';
-export const VERSION=307;
+export const VERSION=308;
 // Deliberately allowlisted: no profile name, storage dump, URL query or credentials.
 export function debugReport(state,engines,camera,controls,errors=[]){
  const point=v=>v?[v.x,v.y,v.z].map(n=>Math.round(n*100)/100):null;

@@ -3,7 +3,7 @@ header #ideaButton{position:relative;width:40px;height:40px;min-width:40px;paddi
 #ideaButton[aria-expanded=true]{border-color:var(--accent);background:#3a3a2c}
 #ideaButton u{position:absolute;top:-6px;right:-6px;min-width:18px;border-radius:9px;background:var(--accent);color:#16252b;font:700 11px/18px Inter,Arial,sans-serif;text-decoration:none;text-align:center}
 #ideaPanel{position:fixed;z-index:30;top:82px;right:12px;width:min(400px,calc(100vw - 16px));max-height:calc(100dvh - 134px);overflow:auto;overscroll-behavior:contain;background:#15262bfa;border:1px solid var(--border);border-radius:8px;box-shadow:0 18px 44px #0009;font-size:14px;line-height:1.42}
-#ideaPanel[hidden],#ideaButton u[hidden],body.guardPhoto>#ideaPanel{display:none}
+#ideaPanel[hidden],#ideaButton u[hidden]{display:none}
 #ideaPanel .ideaHead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px}
 #ideaPanel h2{margin:0;font-size:20px}
 #ideaPanel .ideaClose{background:none;border:0;color:var(--muted);font-size:20px;width:40px;height:40px;padding:0}
