@@ -863,7 +863,13 @@ function showShiftBrief(){
 // Chaque poste garde ses vues : salle sur la ville, caserne sur sa remise, chef d'agrès derrière son personnage.
 // À pied, le personnage avance de quelques mètres à l'écran avant que la caméra ne le suive : sinon c'est la carte qui semble bouger.
 const WALK_FREE=4;
-const agresKeys=new Set();let agresAvatar=null,agresFollowed=null,agresIndoors=false,agresWalkTo=null,agresWalkMode=false,agresBoarding=false,agresPlaced=false,agresSpawn=null,agresDrive=null;
+const agresKeys=new Set();
+// Un appui bref, relâché avant l'image suivante, donne quand même un pas entier ; des appuis enchaînés donnent une marche continue.
+const WALK_TAP=.3,agresSteps=new Map();
+function agresPress(key){if(agresKeys.has(key))return;for(const k of[...agresSteps.keys()])if(!agresKeys.has(k))agresSteps.delete(k);agresKeys.add(key);agresSteps.set(key,WALK_TAP);}
+function agresPressed(dt){const keys=new Set([...agresKeys,...agresSteps.keys()]);for(const [k,left]of agresSteps)if(left-dt>1e-6)agresSteps.set(k,left-dt);else agresSteps.delete(k);return keys;}
+function agresRelease(){agresKeys.clear();agresSteps.clear();}
+let agresAvatar=null,agresFollowed=null,agresIndoors=false,agresWalkTo=null,agresWalkMode=false,agresBoarding=false,agresPlaced=false,agresSpawn=null,agresDrive=null;
 // Chef d'agrès : l'engin attend que le joueur soit monté avant de partir ou de quitter les lieux.
 const agresAboard=e=>!!e&&state.agresAboard===e.id;
 function agresHolds(e){return state.role==='agres'&&!!e&&e.id===state.playerEngine&&!e.onRound&&!agresAboard(e);}
@@ -877,24 +883,24 @@ function agresBoard(e){state.agresAboard=e.id;agresSelect(e);vehiclePanelOpen=tr
 // Le joueur gare son engin aux flèches ; la place retenue devient celle d'où il repartira.
 let planted=null;
 function parkObstacles(e){planted??=[...plantedObstacles(world),...streetFurniture];return [...vehicleObstacles().filter(m=>m!==e.model),...planted.filter(o=>Math.hypot(o.position.x-e.model.position.x,o.position.z-e.model.position.z)<30)];}
-function startParking(e,c){const error=parkError(e,c);if(error){log(error,true);return;}agresKeys.clear();agresDrive={id:e.id,speed:0,steer:0,warned:0};follow=true;$('follow').classList.add('active');}
+function startParking(e,c){const error=parkError(e,c);if(error){log(error,true);return;}agresRelease();agresDrive={id:e.id,speed:0,steer:0,warned:0};follow=true;$('follow').classList.add('active');}
 function endParking(){
- const e=agresDrive&&agresDrive.id===myEngine()?.id?myEngine():null;agresDrive=null;agresKeys.clear();if(!e||e.status!=='scene'||e.path)return;
+ const e=agresDrive&&agresDrive.id===myEngine()?.id?myEngine():null;agresDrive=null;agresRelease();if(!e||e.status!=='scene'||e.path)return;
  e.parking={...parkedAt(e.model,vehicleObstacles().filter(m=>m!==e.model)),chosen:true};e.tacticalPlacement=null;if(e.kind!=='POLICE')e.sceneParking=e.parking;
 }
-function tickParking(e,c,dt){
+function tickParking(e,c,dt,keys){
  if(!agresDrive)return;
  if(agresDrive.id!==e?.id||!agresAboard(e)||parkError(e,c)){endParking();renderUI();return;}
- const reason=driveStep(e.model,agresDrive,agresKeys,dt,{others:parkObstacles(e),center:c.actionPoint||c.target});
+ const reason=driveStep(e.model,agresDrive,keys,dt,{others:parkObstacles(e),center:c.actionPoint||c.target});
  if(reason&&Date.now()-agresDrive.warned>2500){agresDrive.warned=Date.now();log(reason);}
 }
 function agresAlight(e){if(!agresAboard(e)||!engineStopped(e))return false;endParking();state.agresAboard=null;const d=cabDoor(e);if(agresAvatar){agresAvatar.position.set(d[0],0,d[1]);agresAvatar.visible=true;agresPlaced=true;}else{agresSpawn=d;agresPlaced=false;}log(`${e.id} — le ${serviceWords(e).chief} descend de l’engin.`);return true;}
 // Flèches : à pied le personnage marche ; à bord d'un engin arrêté, quel que soit son état, il descend puis marche ; s'il roule, le jeu dit pourquoi il ne bouge pas.
 let arrowTold=-Infinity;
 function agresArrow(key,repeat=false){
- if(agresAvatar?.visible||agresDrive){agresKeys.add(key);return;}
+ if(agresAvatar?.visible||agresDrive){agresPress(key);return;}
  const e=myEngine();if(repeat||!agresAboard(e))return;
- if(agresAlight(e)){agresKeys.add(key);renderUI();return;}
+ if(agresAlight(e)){agresPress(key);renderUI();return;}
  if(performance.now()-arrowTold<4000)return;arrowTold=performance.now();
  bannerNow(`Vous êtes à bord de ${e.id}, qui roule : vous pourrez marcher dès qu’il sera arrêté.`);
 }
@@ -1064,12 +1070,12 @@ function updateAgresAvatar(dt){
  // Changement d'engin (« prochain engin déclenché ») : le joueur descend de l'ancien.
  if(state.agresAboard&&state.agresAboard!==e?.id){const old=[...engines,...police.units].find(x=>x.id===state.agresAboard);state.agresAboard=null;if(old){const d=cabDoor(old);agresAvatar.position.set(d[0],0,d[1]);agresPlaced=true;}}
  if(!agresPlaced){const at=agresSpawn||(e?[e.model.position.x+3,e.model.position.z+(e.external?-4:3)]:agresPose(null,null,0).point);agresSpawn=null;agresAvatar.position.set(at[0],0,at[1]);agresPlaced=true;}
- tickParking(e,c,dt);const aboard=agresAboard(e);agresAvatar.visible=!aboard;
+ const keys=agresPressed(dt);tickParking(e,c,dt,keys);const aboard=agresAboard(e);agresAvatar.visible=!aboard;
  if(aboard){agresWalkTo=null;agresBoarding=false;if(agresWalkMode){agresWalkMode=false;renderer.domElement.style.cursor='';}const d=cabDoor(e);agresAvatar.position.set(d[0],0,d[1]);}
  else{
   const fromX=agresAvatar.position.x,fromZ=agresAvatar.position.z;
   // Flèches du clavier : marche directe, relative à la caméra.
-  if(agresKeys.size){const f=camera.getWorldDirection(new T.Vector3());f.y=0;f.normalize();const r=new T.Vector3().crossVectors(f,new T.Vector3(0,1,0)),m=new T.Vector3();if(agresKeys.has('ArrowUp'))m.add(f);if(agresKeys.has('ArrowDown'))m.sub(f);if(agresKeys.has('ArrowRight'))m.add(r);if(agresKeys.has('ArrowLeft'))m.sub(r);if(m.lengthSq()>0){m.normalize();agresWalkTo=null;agresBoarding=false;agresAvatar.position.x+=m.x*dt*5;agresAvatar.position.z+=m.z*dt*5;agresAvatar.rotation.y=Math.atan2(m.x,m.z);if(!follow){follow=true;$('follow').classList.add('active');}}}
+  if(keys.size){const f=camera.getWorldDirection(new T.Vector3());f.y=0;f.normalize();const r=new T.Vector3().crossVectors(f,new T.Vector3(0,1,0)),m=new T.Vector3();if(keys.has('ArrowUp'))m.add(f);if(keys.has('ArrowDown'))m.sub(f);if(keys.has('ArrowRight'))m.add(r);if(keys.has('ArrowLeft'))m.sub(r);if(m.lengthSq()>0){m.normalize();agresWalkTo=null;agresBoarding=false;agresAvatar.position.x+=m.x*dt*5;agresAvatar.position.z+=m.z*dt*5;agresAvatar.rotation.y=Math.atan2(m.x,m.z);if(!follow){follow=true;$('follow').classList.add('active');}}}
   // « Monter dans l'engin » : le personnage rejoint la portière, puis monte.
   if(agresBoarding&&e){if(!engineStopped(e))agresBoarding=false;else{agresWalkTo=cabDoor(e);if(agresDoorDistance(e)<=1.2){agresBoard(e);agresAvatar.visible=false;renderUI();}}}
   if(agresWalkTo){const wx=agresWalkTo[0]-agresAvatar.position.x,wz=agresWalkTo[1]-agresAvatar.position.z,wd=Math.hypot(wx,wz);if(wd>.15){const stepLen=Math.min(wd,dt*5);agresAvatar.position.x+=wx/wd*stepLen;agresAvatar.position.z+=wz/wd*stepLen;agresAvatar.rotation.y=Math.atan2(wx,wz);}else agresWalkTo=null;}

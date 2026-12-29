@@ -1149,3 +1149,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Chef d’agrès pompier : la vue démarre près du personnage, plus sur toute la caserne.
 - Il avance à l’écran sur quatre mètres avant que la caméra ne le suive ; jambes et bras bougent quand il marche.
 - La touche Entrée valide la prise de garde.
+
+## Appuis brefs sur les flèches v305 — 29 décembre 2026
+
+- Un appui bref sur une flèche fait un vrai pas (environ 1,5 m), même si la touche est relâchée avant l’image suivante ; des appuis enchaînés donnent une marche continue. Touche maintenue : inchangé.
+- Même règle pour déplacer un engin aux flèches.

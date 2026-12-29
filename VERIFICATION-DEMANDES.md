@@ -1095,3 +1095,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Vraies touches dans le navigateur : avant, fermer par la croix ou Échap ne donnait aucun personnage et les flèches bougeaient la carte. Après, il marche dans tous les cas essayés (bouton, Entrée, croix, Échap ; un ou plusieurs piquets ; SMUR ; police à bord).
 - `tests/shift-posts.mjs` : poste pris à la fermeture, vue sur le personnage, marche visible à l’écran, jambes animées.
+
+## Appuis brefs sur les flèches v305 — 29 décembre 2026
+
+- Signalé : le personnage change de direction sans avancer. Reproduit dans le Chrome du joueur avec des appuis relâchés aussitôt : vingt appuis, six centimètres. L’avancée ne comptait que le temps où la touche restait enfoncée.
+- Vraies touches dans le navigateur, avant puis après : un appui 0 m puis 1,58 m ; vingt appuis 0,17 m puis 13 m ; touche maintenue 3,6 m dans les deux cas.
+- `tests/shift-posts.mjs` : appui bref, appuis enchaînés, dernier appui prioritaire.
