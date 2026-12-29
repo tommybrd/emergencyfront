@@ -1169,3 +1169,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Le décor est regroupé entièrement derrière l’écran de chargement : plus rien de lourd pendant les premiers pas.
 - Mode photo retiré. « Performances » devient un interrupteur : un petit compteur (FPS, image la plus longue, objets dessinés) remplace l’analyse et son rapport.
+
+## Titre de la ville masqué sur écran peu haut v309 — 29 décembre 2026
+
+- En chef d’agrès, le titre décoratif « Valmont » passait sous les onglets des casernes : il est masqué dans ce cas.

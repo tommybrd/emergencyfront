@@ -1118,3 +1118,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Signalé : encore un petit blocage après une seconde de marche. Mesuré : le regroupement par tranches de la v307 tombait à 1,1 s, avec des images de 33 ms. Après correction, aucune image au-delà de 20 ms, que la prise de garde soit validée après 0,3, 1,5 ou 3 s ; même décor (2 726 pièces regroupées, 2 390 ombres retirées).
 - `tests/static-batching.mjs` : la boucle de jeu ne regroupe plus rien. `tests/performance-overlay.mjs` : compteur éteint par défaut, juste, choix retenu. `tests/settings-menu.mjs` : plus de mode photo.
+
+## Titre de la ville masqué sur écran peu haut v309 — 29 décembre 2026
+
+- Vu dans le Chrome du joueur (1470 × 802) : texte à moitié caché par « Centre » et « Sud ». Même essai : 12 secondes de marche sans blocage avec la v308.

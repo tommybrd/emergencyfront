@@ -151,7 +151,7 @@ body[data-role="agres"] #fleetShow{display:none}
 :is(body.fleetHidden,body[data-role="agres"]:has(#fleetSidebar:not(.baseShown))) .stationViews button{flex:none;justify-content:flex-start;padding:0 12px;font-size:13px;background:var(--panel);border-color:var(--border)}
 :is(body.fleetHidden,body[data-role="agres"]:has(#fleetSidebar:not(.baseShown))) .stationViews button::before{content:'‹'}
 /* Chef d'agrès (v261) : boîtier et panneau de commande occupent la colonne de droite ; les moyens se rangent à côté, liste ouverte ou fenêtre basse. */
-@media(min-width:941px) and (max-height:919px){body[data-role="agres"] .stationViews{right:calc(var(--hud-edge) + 302px)}body[data-role="agres"] #radioBanner{right:calc(var(--hud-edge) + 406px)}}
+@media(min-width:941px) and (max-height:919px){body[data-role="agres"] .stationViews{right:calc(var(--hud-edge) + 302px)}body[data-role="agres"] .sceneCaption{display:none}body[data-role="agres"] #radioBanner{right:calc(var(--hud-edge) + 406px)}}
 @media(min-width:941px){body[data-role="agres"]:not(.fleetHidden):has(#fleetSidebar.baseShown) :is(#fleetSidebar,.stationViews){right:calc(var(--hud-edge) + 302px)}body[data-role="agres"]:not(.fleetHidden):has(#fleetSidebar.baseShown) #radioBanner{right:calc(var(--hud-edge) + 314px + var(--fleet-width))}}
 #fleetSidebar .fleetGroup:has(.postFocus) h3{margin:3px 0 8px}
 #fleetSidebar .postFocus{display:inline-grid;place-items:center;width:22px;height:22px;margin:-4px 0 -4px 6px;padding:0;vertical-align:middle;border:1px solid var(--border);border-radius:4px;background:#294348;color:var(--text)}#fleetSidebar .postFocus:hover{background:#3b5152}
