@@ -1160,3 +1160,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Déplacement du personnage réécrit dans `dist/walk.js` : les touches donnent une direction, la vitesse la rejoint en douceur. Les correctifs des v304 et v305 (marge de caméra, pas forcés) sont retirés.
 - La caméra accompagne le personnage au lieu d’attendre quatre mètres ; il tourne et s’arrête sans à-coup ; son ombre suit quand il marche.
 - Un bandeau qui s’ouvre ou se ferme recentre la vue en douceur, au lieu d’un saut d’image.
+
+## Plus de gel après l’arrivée en jeu v307 — 29 décembre 2026
+
+- Un gel d’un quart de seconde survenait quatre secondes après l’affichage, souvent en pleine marche. Les éclairages se préparent maintenant derrière l’écran de chargement, et le regroupement du décor avance par tranches de 3 ms.

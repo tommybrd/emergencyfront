@@ -1107,3 +1107,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Mesuré image par image, avant puis après : appuis répétés (2 par seconde), 5 arrêts puis 1 ; plus grand saut à l’écran, 24 pixels puis 2.
 - `tests/walk.mjs` : départ et arrêt progressifs, appui bref, marche continue, même distance à 30 et 75 images par seconde.
 - `tests/agres-control.mjs` : l’échec du contrôle complet de la v305 (« L’engin devait rouler ») venait du test, qui laissait parfois l’engin finir son trajet.
+
+## Plus de gel après l’arrivée en jeu v307 — 29 décembre 2026
+
+- Signalé : la marche bloque quelques instants au bout de quelques secondes. Mesuré dans le Chrome du joueur : une image de 253 ms, une seule fois.
+- 25 secondes de marche avec allumage puis extinction des gyrophares : 233 ms au pire avant, aucune image perdue après, sur trois essais ; même nombre de pièces regroupées (2 726).
+- `tests/static-batching.mjs` : travail par tranches, pièce déplacée entre-temps préservée, préparation des éclairages au chargement seulement.

@@ -80,7 +80,10 @@ export function snapshotStatic(root,refs=referencedObjects(root)){
 const unchanged=(o,s)=>s&&o.material===s.material&&o.parent===s.parent&&o.position.equals(s.position)&&o.quaternion.equals(s.quaternion)&&o.scale.equals(s.scale);
 
 // Fusionne, parent par parent, les pièces fixes de même matériau et de mêmes réglages d'ombre.
-export function batchStatic(root,refs=referencedObjects(root),shots=null){
+export function batchStatic(root,refs,shots=null){return finish(batchSteps(root,refs,shots));}
+const finish=steps=>{let r;do r=steps.next();while(!r.done);return r.value;};
+// Même travail, découpé : l'appelant s'arrête entre deux groupes pour ne jamais retenir une image.
+export function* batchSteps(root,refs=referencedObjects(root),shots=null){
  const buckets=new Map();
  root.traverse(o=>{
   if(!mergeable(o,refs)||!o.parent||shots&&!unchanged(o,shots.get(o)))return;
@@ -88,31 +91,35 @@ export function batchStatic(root,refs=referencedObjects(root),shots=null){
   if(!buckets.has(key))buckets.set(key,[]);
   buckets.get(key).push(o);
  });
- let removed=0,added=0;
- for(const meshes of buckets.values()){
+ let removed=0,added=0;yield;
+ for(const found of buckets.values()){
+  if(found.length<2)continue;
+  // Une pièce a pu bouger depuis le tri : on la laisse alors vivante.
+  const parent=found[0].parent,meshes=found.filter(o=>o.parent===parent&&parent&&mergeable(o,refs)&&(!shots||unchanged(o,shots.get(o)))),first=meshes[0];
   if(meshes.length<2)continue;
-  const parent=meshes[0].parent,first=meshes[0];
   const merged=new T.Mesh(mergeInto(meshes),first.material);
   merged.castShadow=first.castShadow;merged.receiveShadow=first.receiveShadow;
   merged.userData.staticBatch=meshes.length;
   for(const m of meshes)parent.remove(m);
-  parent.add(merged);removed+=meshes.length;added++;
+  parent.add(merged);removed+=meshes.length;added++;yield;
  }
  return {removed,added};
 }
 
 // Les pièces plates (marquages, bordures, chaussées) ou minuscules n'ont pas d'ombre visible :
 // on les retire du calcul d'ombre, qui redessine tous les objets plusieurs fois par seconde.
-export function pruneShadowCasters(root,refs=new Set()){
- const size=new T.Vector3(),scale=new T.Vector3();let pruned=0;
+export function pruneShadowCasters(root,refs){return finish(pruneSteps(root,refs));}
+export function* pruneSteps(root,refs=new Set()){
+ const size=new T.Vector3(),scale=new T.Vector3(),at=new T.Vector3(),turn=new T.Quaternion(),list=[];let pruned=0,seen=0;
  root.updateMatrixWorld(true);
- root.traverse(o=>{
-  if(!o.isMesh||!o.castShadow||refs.has(o)||!o.geometry?.attributes?.position)return;
+ root.traverse(o=>{if(o.isMesh&&o.castShadow&&!refs.has(o)&&o.geometry?.attributes?.position)list.push(o);});yield;
+ for(const o of list){
+  if(++seen%100===0)yield;
   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
-  o.geometry.boundingBox.getSize(size);o.matrixWorld.decompose(new T.Vector3(),new T.Quaternion(),scale);
+  o.geometry.boundingBox.getSize(size);o.matrixWorld.decompose(at,turn,scale);
   size.multiply(scale);
   const flat=Math.min(size.x,size.y,size.z)<.16&&size.y<.3,tiny=Math.max(size.x,size.y,size.z)<.3;
   if(flat||tiny){o.castShadow=false;pruned++;}
- });
+ }
  return pruned;
 }

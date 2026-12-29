@@ -75,7 +75,7 @@ import {FLEET_BASES,onFleetBase,policeFleet,policeStatusText,policeWaiting} from
 import {policeView} from './police-layout.js';
 import {buildOperationsRoom,operationsRoom} from './operations-room.js';
 import {SALLE_VEHICLE,isSalleVehicle,salleSpec,salleModel,buildSalleParking,syncSalle,updateSalleOfficer} from './salle-vehicle.js';
-import {referencedObjects,snapshotStatic,batchStatic as batchFixedParts,pruneShadowCasters} from './static-batching.js';
+import {referencedObjects,snapshotStatic,batchSteps as batchFixedSteps,pruneSteps} from './static-batching.js';
 import {reportMeans} from './command.js';
 import {initExtrication,tickExtrications,extricationStatus,rescueTruck} from './extrication.js';
 import {createExtricationVisuals} from './extrication-visuals.js';
@@ -1238,12 +1238,15 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{if(pausedByLoss
 let staticPass=null;const staticBatching=!(typeof location!=='undefined'&&/[?&]nobatch/.test(location.search||''));
 function staticOptimization(now){
  if(!staticBatching||staticPass?.done)return;
- const refs=()=>referencedObjects(world,[district,engines,police.units,specialists.units,state,markers,victims,hazards]);
- if(!staticPass){const r=refs();staticPass={at:now,shots:snapshotStatic(world,r)};return;}
+ if(!staticPass){staticPass={at:now,shots:snapshotStatic(world,liveParts())};return;}
  if(now-staticPass.at<4000)return;
- const r=refs(),shadows=pruneShadowCasters(world,r),result=batchFixedParts(world,r,staticPass.shots);
- staticPass={done:true,...result,shadows};renderer.shadowMap.needsUpdate=true;lightBudget.warm();
+ // Le regroupement avance par tranches de 3 ms : fait d'un bloc, il figeait l'image en pleine marche.
+ const steps=staticPass.steps||=staticWork(staticPass.shots),until=performance.now()+3;let r;
+ do r=steps.next();while(!r.done&&performance.now()<until);
+ if(r.done){staticPass={done:true,...r.value};renderer.shadowMap.needsUpdate=true;}
 }
+const liveParts=()=>referencedObjects(world,[district,engines,police.units,specialists.units,state,markers,victims,hazards]);
+function* staticWork(shots){const refs=liveParts();yield;const shadows=yield*pruneSteps(world,refs);yield;return {...yield*batchFixedSteps(world,refs,shots),shadows};}
 // Un bandeau qui s'ouvre ou se ferme recentre la vue en douceur, sans saut d'image.
 function easeView(dt){
  if(!viewShift.moving)return;const {to}=viewShift,k=1-Math.exp(-6*dt),at=viewShift.at||=to.slice();
@@ -1261,7 +1264,8 @@ document.querySelector('.sceneCaption').innerHTML=`<span class="eyebrow">${block
 if(resumeGuard){try{restoreGuard(resumeGuard,state,engines,district.hydrants,camera,controls,c=>onCall(c,true));}catch(error){state.paused=true;log('Reprise impossible : '+error.message,true);}}if(document.body?.dataset)document.body.dataset.role=state.role||'';
 log(resumeGuard?`Garde reprise à ${time(state.minute)} · simulation en pause.`:`Prise de garde à 08:00. ${playerLabel(state.playerProfile)}, vous dirigez le centre et pouvez vous rendre sur place avec votre VLCG.`);tickShift(state,0,onCall);renderUI();
 // L'écran de chargement reste lisible : la version y est vérifiée avant le brief, qui s'afficherait par-dessus.
-function finishLoading(){$('loading').remove();if(!resumeGuard&&/Chrome|Safari|Firefox|Edg/i.test(globalThis.navigator?.userAgent||''))showShiftBrief();}
+// Les éclairages (gyrophares, phares) sont préparés ici, derrière l'écran de chargement : plus tard, cela figerait l'image.
+function finishLoading(){lightBudget.warm();$('loading').remove();if(!resumeGuard&&/Chrome|Safari|Firefox|Edg/i.test(globalThis.navigator?.userAgent||''))showShiftBrief();}
 const loadingLeft=LOADING_MIN_MS-performance.now();if(loadingLeft>0)setTimeout(finishLoading,loadingLeft);else finishLoading();requestAnimationFrame(animate);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
