@@ -1122,3 +1122,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Titre de la ville masqué sur écran peu haut v309 — 29 décembre 2026
 
 - Vu dans le Chrome du joueur (1470 × 802) : texte à moitié caché par « Centre » et « Sud ». Même essai : 12 secondes de marche sans blocage avec la v308.
+
+## Pieds posés au sol v310 — 29 décembre 2026
+
+- Signalé avec une image : le personnage semble dans le sol. Mesuré : dalle de la cour à 0,33 m, personnage à 0 m ; la règle ne connaissait que chaussées et trottoirs.
+- `tests/ground-height.mjs` : hauteur calculée comparée à un rayon vertical sur le décor de la cour et des garages ; pieds à moins de 3 cm du sol.

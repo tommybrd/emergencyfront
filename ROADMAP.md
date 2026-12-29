@@ -1173,3 +1173,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Titre de la ville masqué sur écran peu haut v309 — 29 décembre 2026
 
 - En chef d’agrès, le titre décoratif « Valmont » passait sous les onglets des casernes : il est masqué dans ce cas.
+
+## Pieds posés au sol v310 — 29 décembre 2026
+
+- Le personnage s’enfonçait de 33 cm dans la cour. Le jeu relève maintenant ses grandes dalles au chargement (`dist/ground-height.js`) et pose dessus toutes les personnes à pied.

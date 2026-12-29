@@ -33,7 +33,7 @@ import {setInsigniaState,applyEngineInsignia,applyPersonInsignia} from './crew-i
 import {rollWheels} from './wheel-motion.js';
 import {updateWalkers} from './walk-animation.js';
 import {updateCrowd,setGround} from './human-model.js';
-setGround((x,z)=>{const d=nearestRoad([x,z]).distance;return d<4.5?.225:d<6.3?.105:0;});
+import {createGroundHeight} from './ground-height.js';
 import {volunteerFleet,createVolunteerStation,mobilizeLocalCrew,tickLocalCrew,localStationPanel} from './volunteer-station.js';
 import {localShortage,localVolunteersFree} from './volunteer-availability.js';
 import {createForestFire} from './forest-fire.js';
@@ -1254,6 +1254,7 @@ document.querySelector('.sceneCaption').innerHTML=`<span class="eyebrow">${block
 if(resumeGuard){try{restoreGuard(resumeGuard,state,engines,district.hydrants,camera,controls,c=>onCall(c,true));}catch(error){state.paused=true;log('Reprise impossible : '+error.message,true);}}if(document.body?.dataset)document.body.dataset.role=state.role||'';
 log(resumeGuard?`Garde reprise à ${time(state.minute)} · simulation en pause.`:`Prise de garde à 08:00. ${playerLabel(state.playerProfile)}, vous dirigez le centre et pouvez vous rendre sur place avec votre VLCG.`);tickShift(state,0,onCall);renderUI();
 // L'écran de chargement reste lisible : la version y est vérifiée avant le brief, qui s'afficherait par-dessus.
+export const groundHeight=createGroundHeight(world,(x,z)=>{const d=nearestRoad([x,z]).distance;return d<4.5?.225:d<6.3?.105:0;});setGround(groundHeight);
 // Le décor et les éclairages (gyrophares, phares) sont préparés ici, derrière l'écran de chargement.
 const inBrowser=/Chrome|Safari|Firefox|Edg/i.test(globalThis.navigator?.userAgent||'');
 function finishLoading(){
