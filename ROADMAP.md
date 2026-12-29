@@ -1182,3 +1182,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Barre Espace maintenue : le personnage court (9 m/s au lieu de 5), avec accélération et ralentissement doux.
 - À pied, la caméra avance exactement avec le personnage. De loin, l’ombre d’une personne se limite au torse et aux jambes.
+
+## Moins de déchets en mémoire v312 — 29 décembre 2026
+
+- Circulation calculée sans fabriquer de tableaux à chaque image : 129 → 59 Mo jetés par seconde en marchant. Mêmes priorités, mêmes passages.

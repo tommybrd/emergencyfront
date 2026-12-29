@@ -1132,3 +1132,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Demandé : courir avec Espace. Signalé : petit blocage toujours présent au départ. Aucune image lente retrouvée dans le Chrome du joueur (60 Hz, vrai clic) ; en revanche la caméra partait en retard et le personnage glissait à l’écran pendant une seconde avant de s’y figer.
 - Après : 0 px de glissement en marche, en course et à l’arrêt ; 1 361 dessins d’ombre au lieu de 1 539. `tests/walk.mjs` : course, retour à la marche, arrêt à la perte de la fenêtre.
+
+## Moins de déchets en mémoire v312 — 29 décembre 2026
+
+- Signalé : petit blocage juste après le début de la marche. Mesuré dans le Chrome du joueur : une image de 67 à 83 ms, par intermittence, à la prise de garde, avec un nettoyage de 416 Mo au même moment. Les trois quarts des déchets venaient de la circulation.
+- Ancienne et nouvelle version comparées : 0 différence sur 300 000 contacts, 20 000 déplacements et 44 000 passages de carrefour tenus.
