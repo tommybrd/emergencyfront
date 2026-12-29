@@ -1150,3 +1150,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - 31, diagonale : non reproduit. Quatre diagonales mesurées avec de vraies touches, en marchant et en courant. Cause probable : clavier qui bloque Espace + deux flèches ; Majuscule ajoutée.
 - 32, bip de l’échelle : `tests/vehicle-sounds.mjs`.
 - 33, renforts sous VLCG : `tests/agres-control.mjs`.
+
+## Diagonale en marchant v315 — 29 décembre 2026
+
+- Ticket 31, suite : la première flèche était oubliée si elle était relâchée avant l’appui sur la seconde. `tests/walk.mjs` couvre ce cas.

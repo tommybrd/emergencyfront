@@ -1198,3 +1198,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - VLCG sur les lieux : il demande les renforts, le bouton disparaît pour le chef d’agrès. En route, rien ne change.
 - EPA : bip de manœuvre pendant que l’échelle ou les stabilisateurs bougent ; ampoules rondes dans les gyrophares.
 - Courir : touche Majuscule en plus de la barre Espace.
+
+## Diagonale en marchant v315 — 29 décembre 2026
+
+- Deux flèches perpendiculaires tapotées l’une après l’autre se combinent en diagonale, en marchant comme en courant.

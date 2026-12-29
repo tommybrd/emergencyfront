@@ -1,12 +1,13 @@
 // Marche du personnage : les touches donnent une direction, la vitesse la rejoint en douceur. Rien d'autre.
 export const WALK_SPEED=5,RUN_SPEED=9,WALK_EASE=9,TAP=.35;
+const upright=key=>key==='ArrowUp'||key==='ArrowDown';
 export function createWalk(){
  const keys=new Map(),v={x:0,z:0};
  return {
   // Barre Espace maintenue : même marche, plus vite.
   running:false,
-  // Un appui compte au moins TAP seconde, même relâché aussitôt ; la direction la plus récente l'emporte sur un appui déjà relâché.
-  press(key){if(keys.get(key)?.held)return;for(const [k,s]of keys)if(!s.held&&k!==key)keys.delete(k);keys.set(key,{held:true,left:TAP});},
+  // Un appui compte au moins TAP seconde, même relâché aussitôt. Haut puis Gauche se combinent en diagonale ; sur un même axe, le dernier appui l'emporte.
+  press(key){if(keys.get(key)?.held)return;for(const [k,s]of keys)if(!s.held&&k!==key&&upright(k)===upright(key))keys.delete(k);keys.set(key,{held:true,left:TAP});},
   release(key){const s=keys.get(key);if(!s)return;s.held=false;if(s.left<=1e-6)keys.delete(key);},
   releaseAll(){this.running=false;for(const k of[...keys.keys()])this.release(k);},
   clear(){this.running=false;keys.clear();v.x=v.z=0;},
