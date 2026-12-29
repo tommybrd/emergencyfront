@@ -92,6 +92,7 @@ import {applyIncidentTemplate,createPatients} from './incident-catalog.js';
 import {incidentProps,fireAnchor} from './incident-props.js';
 import {disposeObject} from './dispose.js';
 import {isTyping} from './typing.js';
+import {createWalk,turnTo} from './walk.js';
 import {createMemoryGuard} from './memory-guard.js';
 import {probe,installPerformance} from './performance-report.js';
 import {trimBaked,crowdStats,peopleCount} from './human-model.js';
@@ -861,14 +862,8 @@ function showShiftBrief(){
  $('modalContent').querySelector('[data-brief-start]').onclick=()=>{if(!take(true))return;if(!state.dayPlan&&!state.calls.length)prepareDay(state,{seed:Math.floor(Math.random()*4294967296),weather:state.conditions.key,profile:'balanced',mode:'guard'});dialog.close();};$('modalContent').querySelector('[data-brief-start]').focus?.({preventScroll:true});renderUI();
 }
 // Chaque poste garde ses vues : salle sur la ville, caserne sur sa remise, chef d'agrès derrière son personnage.
-// À pied, le personnage avance de quelques mètres à l'écran avant que la caméra ne le suive : sinon c'est la carte qui semble bouger.
-const WALK_FREE=4;
-const agresKeys=new Set();
-// Un appui bref, relâché avant l'image suivante, donne quand même un pas entier ; des appuis enchaînés donnent une marche continue.
-const WALK_TAP=.3,agresSteps=new Map();
-function agresPress(key){if(agresKeys.has(key))return;for(const k of[...agresSteps.keys()])if(!agresKeys.has(k))agresSteps.delete(k);agresKeys.add(key);agresSteps.set(key,WALK_TAP);}
-function agresPressed(dt){const keys=new Set([...agresKeys,...agresSteps.keys()]);for(const [k,left]of agresSteps)if(left-dt>1e-6)agresSteps.set(k,left-dt);else agresSteps.delete(k);return keys;}
-function agresRelease(){agresKeys.clear();agresSteps.clear();}
+const viewShift={at:null,to:null,moving:false};
+const agresWalk=createWalk();let agresSpeed=0,agresStride=0;
 let agresAvatar=null,agresFollowed=null,agresIndoors=false,agresWalkTo=null,agresWalkMode=false,agresBoarding=false,agresPlaced=false,agresSpawn=null,agresDrive=null;
 // Chef d'agrès : l'engin attend que le joueur soit monté avant de partir ou de quitter les lieux.
 const agresAboard=e=>!!e&&state.agresAboard===e.id;
@@ -883,9 +878,9 @@ function agresBoard(e){state.agresAboard=e.id;agresSelect(e);vehiclePanelOpen=tr
 // Le joueur gare son engin aux flèches ; la place retenue devient celle d'où il repartira.
 let planted=null;
 function parkObstacles(e){planted??=[...plantedObstacles(world),...streetFurniture];return [...vehicleObstacles().filter(m=>m!==e.model),...planted.filter(o=>Math.hypot(o.position.x-e.model.position.x,o.position.z-e.model.position.z)<30)];}
-function startParking(e,c){const error=parkError(e,c);if(error){log(error,true);return;}agresRelease();agresDrive={id:e.id,speed:0,steer:0,warned:0};follow=true;$('follow').classList.add('active');}
+function startParking(e,c){const error=parkError(e,c);if(error){log(error,true);return;}agresWalk.clear();agresDrive={id:e.id,speed:0,steer:0,warned:0};follow=true;$('follow').classList.add('active');}
 function endParking(){
- const e=agresDrive&&agresDrive.id===myEngine()?.id?myEngine():null;agresDrive=null;agresRelease();if(!e||e.status!=='scene'||e.path)return;
+ const e=agresDrive&&agresDrive.id===myEngine()?.id?myEngine():null;agresDrive=null;agresWalk.clear();if(!e||e.status!=='scene'||e.path)return;
  e.parking={...parkedAt(e.model,vehicleObstacles().filter(m=>m!==e.model)),chosen:true};e.tacticalPlacement=null;if(e.kind!=='POLICE')e.sceneParking=e.parking;
 }
 function tickParking(e,c,dt,keys){
@@ -898,9 +893,9 @@ function agresAlight(e){if(!agresAboard(e)||!engineStopped(e))return false;endPa
 // Flèches : à pied le personnage marche ; à bord d'un engin arrêté, quel que soit son état, il descend puis marche ; s'il roule, le jeu dit pourquoi il ne bouge pas.
 let arrowTold=-Infinity;
 function agresArrow(key,repeat=false){
- if(agresAvatar?.visible||agresDrive){agresPress(key);return;}
+ if(agresAvatar?.visible||agresDrive){agresWalk.press(key);return;}
  const e=myEngine();if(repeat||!agresAboard(e))return;
- if(agresAlight(e)){agresPress(key);renderUI();return;}
+ if(agresAlight(e)){agresWalk.press(key);renderUI();return;}
  if(performance.now()-arrowTold<4000)return;arrowTold=performance.now();
  bannerNow(`Vous êtes à bord de ${e.id}, qui roule : vous pourrez marcher dès qu’il sera arrêté.`);
 }
@@ -1048,8 +1043,8 @@ export function agresKitAction(name,value){
 }
 $('agresKit').onclick=ev=>{const d=ev.target.closest('button')?.dataset;if(!d)return;if(d.kitTab)agresKitAction('tab',d.kitTab);else if(d.agresLance!=null){const e=myEngine();if(e)openLancePopup(e,Number(d.agresLance));}else if(d.agres)agresAction(d.agres);else if(d.kitOutfit)agresKitAction('outfit',d.kitOutfit);else if(d.kitPick!=null)agresKitAction('pick',Number(d.kitPick));else if('kitGo' in d)agresKitAction('go');else if(d.kitDrop!=null)agresKitAction('drop',Number(d.kitDrop));else if('kitTalk' in d)agresKitAction('talk');else if('kitVest' in d)agresKitAction('vest');else if('kitReinforce' in d)agresAction('reinforce');};
 // Croix tactile de manœuvre : même effet que les flèches tant que le doigt reste posé.
-$('agresKit').addEventListener('pointerdown',ev=>{const key=ev.target.closest('[data-drive]')?.dataset.drive;if(key&&agresDrive){ev.preventDefault();agresKeys.add(key);}});
-for(const name of['pointerup','pointercancel'])window.addEventListener(name,()=>{if(agresDrive)agresKeys.clear();});
+$('agresKit').addEventListener('pointerdown',ev=>{const key=ev.target.closest('[data-drive]')?.dataset.drive;if(key&&agresDrive){ev.preventDefault();agresWalk.press(key);}});
+for(const name of['pointerup','pointercancel'])window.addEventListener(name,()=>{if(agresDrive)agresWalk.releaseAll();});
 // Le boîtier du personnage se pose juste au-dessus du panneau de commande, quelle que soit sa hauteur.
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{const p=$('vehiclePanel'),h=p.classList.contains('hidden')?0:p.offsetHeight;document.body.style.setProperty('--console-height',h?h+8+'px':'0px');}).observe($('vehiclePanel'));
 const dressAgres=look=>dressedResponder(world,look,state.playerProfile);
@@ -1070,17 +1065,19 @@ function updateAgresAvatar(dt){
  // Changement d'engin (« prochain engin déclenché ») : le joueur descend de l'ancien.
  if(state.agresAboard&&state.agresAboard!==e?.id){const old=[...engines,...police.units].find(x=>x.id===state.agresAboard);state.agresAboard=null;if(old){const d=cabDoor(old);agresAvatar.position.set(d[0],0,d[1]);agresPlaced=true;}}
  if(!agresPlaced){const at=agresSpawn||(e?[e.model.position.x+3,e.model.position.z+(e.external?-4:3)]:agresPose(null,null,0).point);agresSpawn=null;agresAvatar.position.set(at[0],0,at[1]);agresPlaced=true;}
- const keys=agresPressed(dt);tickParking(e,c,dt,keys);const aboard=agresAboard(e);agresAvatar.visible=!aboard;
- if(aboard){agresWalkTo=null;agresBoarding=false;if(agresWalkMode){agresWalkMode=false;renderer.domElement.style.cursor='';}const d=cabDoor(e);agresAvatar.position.set(d[0],0,d[1]);}
+ const keys=agresWalk.pressed(dt);agresSpeed=0;tickParking(e,c,dt,keys);const aboard=agresAboard(e);agresAvatar.visible=!aboard;
+ if(aboard){if(!agresDrive)agresWalk.clear();agresWalkTo=null;agresBoarding=false;if(agresWalkMode){agresWalkMode=false;renderer.domElement.style.cursor='';}const d=cabDoor(e);agresAvatar.position.set(d[0],0,d[1]);}
  else{
-  const fromX=agresAvatar.position.x,fromZ=agresAvatar.position.z;
-  // Flèches du clavier : marche directe, relative à la caméra.
-  if(keys.size){const f=camera.getWorldDirection(new T.Vector3());f.y=0;f.normalize();const r=new T.Vector3().crossVectors(f,new T.Vector3(0,1,0)),m=new T.Vector3();if(keys.has('ArrowUp'))m.add(f);if(keys.has('ArrowDown'))m.sub(f);if(keys.has('ArrowRight'))m.add(r);if(keys.has('ArrowLeft'))m.sub(r);if(m.lengthSq()>0){m.normalize();agresWalkTo=null;agresBoarding=false;agresAvatar.position.x+=m.x*dt*5;agresAvatar.position.z+=m.z*dt*5;agresAvatar.rotation.y=Math.atan2(m.x,m.z);if(!follow){follow=true;$('follow').classList.add('active');}}}
+  // Flèches, ou point à rejoindre : une direction, puis une seule règle de marche (walk.js).
+  let x=0,z=0;const push=(keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0),side=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0);
+  if(push||side){const f=camera.getWorldDirection(new T.Vector3()),l=Math.hypot(f.x,f.z)||1,n=Math.hypot(push,side);x=(f.x*push-f.z*side)/l/n;z=(f.z*push+f.x*side)/l/n;agresWalkTo=null;agresBoarding=false;if(!follow){follow=true;$('follow').classList.add('active');}}
   // « Monter dans l'engin » : le personnage rejoint la portière, puis monte.
   if(agresBoarding&&e){if(!engineStopped(e))agresBoarding=false;else{agresWalkTo=cabDoor(e);if(agresDoorDistance(e)<=1.2){agresBoard(e);agresAvatar.visible=false;renderUI();}}}
-  if(agresWalkTo){const wx=agresWalkTo[0]-agresAvatar.position.x,wz=agresWalkTo[1]-agresAvatar.position.z,wd=Math.hypot(wx,wz);if(wd>.15){const stepLen=Math.min(wd,dt*5);agresAvatar.position.x+=wx/wd*stepLen;agresAvatar.position.z+=wz/wd*stepLen;agresAvatar.rotation.y=Math.atan2(wx,wz);}else agresWalkTo=null;}
-  // Les jambes et les bras suivent la marche.
-  const step=Math.hypot(agresAvatar.position.x-fromX,agresAvatar.position.z-fromZ)>1e-4?Math.sin(performance.now()*.009)*.5:0;agresAvatar.children[1].rotation.x=step;agresAvatar.children[2].rotation.x=-step;agresAvatar.children[3].rotation.x=-step*.6;agresAvatar.children[4].rotation.x=step*.6;
+  if(agresWalkTo){const wx=agresWalkTo[0]-agresAvatar.position.x,wz=agresWalkTo[1]-agresAvatar.position.z,wd=Math.hypot(wx,wz),pace=Math.min(1,wd);if(wd>.15){x=wx/wd*pace;z=wz/wd*pace;}else agresWalkTo=null;}
+  agresSpeed=agresWalk.step(agresAvatar.position,x,z,dt);
+  if(x||z)agresAvatar.rotation.y=turnTo(agresAvatar.rotation.y,Math.atan2(x,z),1-Math.exp(-12*dt));
+  // Les jambes et les bras suivent la distance parcourue.
+  agresStride+=agresSpeed*dt*1.8;const step=Math.sin(agresStride)*.1*agresSpeed;agresAvatar.children[1].rotation.x=step;agresAvatar.children[2].rotation.x=-step;agresAvatar.children[3].rotation.x=-step*.6;agresAvatar.children[4].rotation.x=step*.6;
  }
  if(e&&agresFollowed!==e.id&&agresPhase(e,c)!=='attente'){agresFollowed=e.id;selectEngine(e);setGarage(false);follow=true;$('follow').classList.add('active');vehiclePanelOpen=agresAboard(e);incidentPanelOpen=false;const at=e.model.position;controls.target.set(at.x,1,at.z);const inside=e.wasAtStation&&e.status==='departing';if(!atSmurBase(e))camera.position.set(at.x+(inside?11:15),inside?27:23,at.z+(inside?17:21));}
  // Escorte : le VSAV attend l'équipe médicale, le médecin finit par rejoindre sa voiture.
@@ -1182,7 +1179,7 @@ $('fleetFocus').onclick=()=>{
 $('fleetHide').onclick=()=>setFleetHidden(true);
 $('fleetShow').onclick=()=>{setFleetHidden(false);showFleetBase(null);renderUI();};
 window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&lanceMove){cancelLanceMove();return;}if(ev.key==='Escape'&&lancePopupAt){closeLancePopup();return;}if(ev.key==='Escape'&&agresDrive){endParking();renderUI();return;}if(ev.key==='Escape'&&agresWalkMode){agresWalkMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(ev.key==='Escape'&&moveMode){moveMode=false;renderer.domElement.style.cursor='';renderUI();return;}if(state.role==='agres'&&ev.key.startsWith('Arrow')&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&(!isTyping(ev.target)||document.activeElement!==ev.target)&&!$('modal').open){ev.preventDefault();if(ev.target?.tagName==='SELECT')ev.target.blur();agresArrow(ev.key,ev.repeat);return;}if(!['q','z','s','d','a','e','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())||ev.ctrlKey||ev.metaKey||ev.altKey||isTyping(ev.target)||$('modal').open||state.composingStation)return;ev.preventDefault();cameraKeys.add(ev.key.toLowerCase());if(['q','z','s','d','arrowleft','arrowup','arrowdown','arrowright'].includes(ev.key.toLowerCase())){follow=false;$('follow').classList.remove('active');}});
-window.addEventListener('keyup',ev=>{cameraKeys.delete(ev.key.toLowerCase());agresKeys.delete(ev.key);});window.addEventListener('blur',()=>{cameraKeys.clear();agresKeys.clear();});
+window.addEventListener('keyup',ev=>{cameraKeys.delete(ev.key.toLowerCase());agresWalk.release(ev.key);});window.addEventListener('blur',()=>{cameraKeys.clear();agresWalk.releaseAll();});
 function panKeyboard(dt){if(!cameraKeys.size)return;const turn=(cameraKeys.has('a')?1:0)-(cameraKeys.has('e')?1:0);if(turn){const offset=camera.position.clone().sub(controls.target);offset.applyAxisAngle(new T.Vector3(0,1,0),turn*dt);camera.position.copy(controls.target).add(offset);}const direction=camera.getWorldDirection(new T.Vector3());direction.y=0;direction.normalize();const right=new T.Vector3().crossVectors(direction,new T.Vector3(0,1,0)),movement=new T.Vector3();if(cameraKeys.has('z')||cameraKeys.has('arrowup'))movement.add(direction);if(cameraKeys.has('s')||cameraKeys.has('arrowdown'))movement.sub(direction);if(cameraKeys.has('d')||cameraKeys.has('arrowright'))movement.add(right);if(cameraKeys.has('q')||cameraKeys.has('arrowleft'))movement.sub(right);movement.normalize().multiplyScalar(dt*Math.max(16,camera.position.distanceTo(controls.target)*.55));controls.target.add(movement);camera.position.add(movement);}
 if(typeof ResizeObserver!=='undefined'){
  const header=document.querySelector('header'),footer=document.querySelector('.bottom'),dispatch=document.querySelector('.dispatch'),fleet=$('fleetSidebar'),panels=[$('incidentPanel'),$('vehiclePanel')];
@@ -1199,8 +1196,8 @@ if(typeof ResizeObserver!=='undefined'){
   }
   const radio=$('radioBanner');if(!radio.hidden)top=Math.max(top,radio.getBoundingClientRect().bottom+12);
   const bottom=dock.top-12;
-  if(right-left>80&&bottom-top>80)camera.setViewOffset(innerWidth,innerHeight,innerWidth/2-(left+right)/2,innerHeight/2-(top+bottom)/2,innerWidth,innerHeight);
-  else camera.clearViewOffset();
+  if(right-left>80&&bottom-top>80){viewShift.to=[innerWidth/2-(left+right)/2,innerHeight/2-(top+bottom)/2];viewShift.moving=true;}
+  else{viewShift.to=viewShift.at=null;viewShift.moving=false;camera.clearViewOffset();}
  });
  for(const node of [header,footer,dispatch,fleet,...panels,$('radioBanner')])layout.observe(node);
  let fleetHiddenSaved=false;try{fleetHiddenSaved=localStorage.getItem('valmont.fleetHidden')==='1';}catch{}
@@ -1247,13 +1244,19 @@ function staticOptimization(now){
  const r=refs(),shadows=pruneShadowCasters(world,r),result=batchFixedParts(world,r,staticPass.shots);
  staticPass={done:true,...result,shadows};renderer.shadowMap.needsUpdate=true;lightBudget.warm();
 }
+// Un bandeau qui s'ouvre ou se ferme recentre la vue en douceur, sans saut d'image.
+function easeView(dt){
+ if(!viewShift.moving)return;const {to}=viewShift,k=1-Math.exp(-6*dt),at=viewShift.at||=to.slice();
+ for(const i of[0,1])at[i]=Math.abs(to[i]-at[i])<.2?to[i]:at[i]+(to[i]-at[i])*k;
+ camera.setViewOffset(innerWidth,innerHeight,at[0],at[1],innerWidth,innerHeight);viewShift.moving=at[0]!==to[0]||at[1]!==to[1];
+}
 function animate(now){probe.begin(now);staticOptimization(now);updateSalleOfficer(world,state,engines);const cg=engines.find(e=>e.kind==='VLCG');if(cg){cg.officer??=captain(world,0,0,state.playerProfile);dressCaptain(cg.officer,state.playerProfile);setHighVisibility(cg.officer,cg.status==='scene'&&state.calls.some(c=>c.id===cg.call&&c.status!=='closed'),'white');setInterventionHelmet(cg.officer,cg.status==='scene'&&state.playerProfile.outfit==='station');cg.officer.rotation.set(0,0,0);cg.officer.children[1].rotation.x=0;cg.officer.children[2].rotation.x=0;cg.officer.visible=cg.status==='scene';cg.officer.position.set(cg.model.position.x+3,.3,cg.model.position.z+2);}requestAnimationFrame(animate);const wallDt=Math.max(0,(now-last)/1000),dt=Math.min(.06,wallDt);last=now;guardClock.tick(now);timeLapse.tick();probe.mark(0);
  if(document.hidden){radioVoice.sync(true);syncSiren(false,0,0);syncPoliceSiren(false);syncBuildingAlarm(0);syncAmbience({},true);syncTruckSounds({},true);return;}
 
  updateGarageWarnings(district.doors,now);updateGarageWarnings(localStation.doors,now);
  const hour=state.minute/60%24,night=(hour>=20||hour<7);if(night!==lastNight){lastNight=night;world.background.set(night?'#15272e':'#acbfbc');world.fog.color.copy(world.background);hemi.intensity=night?.5:2;sun.intensity=night?.3:3.2;sun.color.set(night?'#9bbdda':'#fff0d3');district.lamps.forEach(l=>l.material.emissiveIntensity=night?3:.15);$('night').textContent=night?'☀ Éclairage de jour':'☾ Éclairage de nuit';}
  radioVoice.sync(state.paused||state.ended||document.hidden);const soundingEngines=engines.filter(e=>e.siren||autoSiren(e,roadVehicles(),sirenJunctions)),fireSirenEngines=soundingEngines.filter(e=>e.kind!=='SAMU'),smurSirenEngines=soundingEngines.filter(e=>e.kind==='SAMU'),gainFor=list=>Math.max(0,...list.map(e=>vehicleSirenGain(e)*sirenScheduleScale(state.minute))),sirenEnabled=!document.hidden&&!state.paused&&!state.ended&&!timeLapse.running();sun.position.x=-65-90*timeLapse.sweep();syncSiren(sirenEnabled&&fireSirenEngines.length>0,gainFor(fireSirenEngines),vehicleSirenGain(selected())*sirenScheduleScale(state.minute),sirenEnabled&&smurSirenEngines.length>0,gainFor(smurSirenEngines));const lawSirens=police.units.filter(v=>!v.retired&&policeSiren(v)),gendarmerieSirens=lawSirens.filter(v=>v.force==='GN'),policeSirens=lawSirens.filter(v=>v.force!=='GN');syncPoliceSiren(sirenEnabled&&policeSirens.length>0,gainFor(policeSirens),sirenEnabled&&gendarmerieSirens.length>0,gainFor(gendarmerieSirens));syncBuildingAlarm(sirenEnabled?buildingAlarmGain(state.calls,buildingGain):0);extraFeatures?.visuals(elapsed,night);forestFire.visuals(state,elapsed);syncAmbience(extraFeatures?.ambient()||{},state.paused||state.ended);syncTruckSounds(vehicleSoundLevels(engines,state.calls,truckGain,now),state.paused||state.ended);district.beach.update(elapsed,state.minute);volunteerTravel.lights(night);noria.visuals();for(const e of engines){updateStationRefillVisual(e);animateContainer(e);}life.update(elapsed,state,engines);localStation.update(engines,state.minute);police.lights(elapsed,night,camera.position);police.detail(camera.position);specialists.lights(elapsed,night,camera.position);homeLife.update(state,engines.find(e=>e.kind==='VLCG'));responseFx.update(elapsed,state);incidentLife.update(state,engines,elapsed);cityActivity.update(state.minute,elapsed,(p,pad)=>perimeters.blockedPoint(p,pad),state.campaign?state.conditions:null);foamVisuals.update(state.calls);extricationVisuals.update(state.calls,engines,hazards,victims,elapsed);updateSupplyCrew(elapsed);updateElevatorVictims();updateRescueVictims();updateNauticalVisuals(elapsed);for(const [id,record]of victims){const c=state.calls.find(x=>x.id===id);if(c&&!c.nautical&&!c.complication)record.model.visible=!!c.patients?.some(p=>!p.evacuated&&!p.deceased&&(!p.assignedTo||!(p.transportRequired!==false&&engines.find(e=>e.id===p.assignedTo)?.patientProgress>.5)));else if(c?.patients?.every(p=>p.evacuated||p.assignedTo&&engines.find(e=>e.id===p.assignedTo)?.patientProgress>.5))record.model.visible=false;}aerialVisuals.update(state,elapsed,victims);for(const [id,effect]of fireEffects){const c=state.calls.find(c=>c.id===id);effect.setActive(!c?.forestFire&&c?.status!=='closed'&&c?.progress<1&&(!c.inspection||c.fireConfirmed===true));const waterOnFire=engines.reduce((sum,e)=>sum+(e.call===id&&e.status==='scene'?(e.flow||0)+(e.externalFlow||0):0),0);effect.update(elapsed,(1-(c?.progress||0))*(1+(c?.spread||0)*.5),c?.spread||0,c?.fireFront,Math.min(1,waterOnFire/500));}for(const e of engines){e.model.visible=e.localVolunteer||!e.mutualAid||!['ready','departing'].includes(e.status);{const lamps=responseHeadlights(e,night);e.model.userData.headlights.forEach(l=>l.material.emissiveIntensity=lamps?4:0);updateTailLights(e.model,lamps,night);}updateHazardLamps(e.model,!!e.hazards,now);const pulse=Math.sin(now*.018+(e.home[0]))>0;updateBlueLedEffects(e.model,e.beacons||e.model.userData.routineTesting,now,night);updatePenetrationLights(e.model,e.beacons,pulse);updateAmberEffects(e.model,e.model.userData.routineAmber||amberDefault(e),e.model.userData.routineAmber?e.amberPattern||'alternate':amberPatternFor(e),now,night,camera.position);const rotating=updateRotaryBeacons(e.model,e.beacons||e.model.userData.routineTesting,elapsed,camera.position);updateMastBeacon(e,e.beacons||e.model.userData.routineTesting,elapsed,camera.position);e.model.userData.light.visible=!rotating&&e.beacons&&e.model.userData.beacons.length>0;e.model.userData.light.intensity=e.model.userData.light.visible&&(pulse||e.model.userData.blueLedEffects?.domes?.length)?(night?8:3):0;e.model.userData.ring.visible=false;}for(const v of district.citizens){if(v.model.visible===false)continue;const r=v.road,phase=((state.minute-state.shiftStart)*.022+v.phase)%2,t=phase<1?phase:2-phase,dx=r.b[0]-r.a[0],dz=r.b[1]-r.a[1],len=Math.hypot(dx,dz);perimeters.movePedestrian(v,[r.a[0]+dx*t+dz/len*5.7,r.a[1]+dz*t-dx/len*5.7],state.paused||document.hidden?0:dt);v.model.children[1].rotation.x=v.waitingForPerimeter?0:Math.sin(elapsed*6+v.phase)*.4;v.model.children[2].rotation.x=-v.model.children[1].rotation.x;}for(const v of district.traffic)v.model.userData.headlights.forEach(l=>l.material.emissiveIntensity=night?3:0);for(const [id,h]of hazards){const c=state.calls.find(c=>c.id===id);if(c?.requires==='CCF')h.children.forEach((f,i)=>{f.scale.y=(.8+Math.sin(elapsed*8+i)*.3)*(1-c.progress);});}for(const [id,m]of markers){m.scale.setScalar(1+Math.sin(elapsed*3+id)*.15);}
- probe.mark(1);panKeyboard(dt);updateAgresAvatar(dt);updateWalkers(wallDt);updateCrowd(camera);if(follow){const target=(state.role==='agres'&&agresAvatar?.visible?agresAvatar.position:followed().model.position).clone();target.y=1;const delta=target.clone().sub(controls.target);if(state.role==='agres'&&agresAvatar?.visible){const gap=delta.length();delta.multiplyScalar(gap>WALK_FREE?1-WALK_FREE/gap:0);}delta.multiplyScalar(Math.min(1,dt*3));controls.target.add(delta);camera.position.add(delta);}controls.update();if(++shadowFrame%3===0&&now-lastShadow>100){renderer.shadowMap.needsUpdate=true;lastShadow=now;}positionLancePopup();probe.mark(2);memoryGuard.tick(now);lightBudget.apply(controls.target,now);probe.mark(3);renderer.render(world,camera);probe.mark(4);probe.drawn(renderer.info);lightBudget.release();if(now-lastUI>600){renderUI();renderLancePopup();lastUI=now;}probe.mark(5);}
+ probe.mark(1);easeView(dt);panKeyboard(dt);updateAgresAvatar(dt);updateWalkers(wallDt);updateCrowd(camera);if(follow){const onFoot=state.role==='agres'&&agresAvatar?.visible,target=(onFoot?agresAvatar.position:followed().model.position).clone();target.y=1;const delta=target.sub(controls.target).multiplyScalar(onFoot?1-Math.exp(-5*dt):Math.min(1,dt*3));controls.target.add(delta);camera.position.add(delta);}controls.update();if(++shadowFrame%(agresSpeed?2:3)===0&&(agresSpeed||now-lastShadow>100)){renderer.shadowMap.needsUpdate=true;lastShadow=now;}positionLancePopup();probe.mark(2);memoryGuard.tick(now);lightBudget.apply(controls.target,now);probe.mark(3);renderer.render(world,camera);probe.mark(4);probe.drawn(renderer.info);lightBudget.release();if(now-lastUI>600){renderUI();renderLancePopup();lastUI=now;}probe.mark(5);}
 document.querySelector('.sceneCaption').innerHTML=`<span class="eyebrow">${block.name}</span><span>Centre-ville · commerces · forêt & lac · stade · rocade</span>`;state.selected='VLCG';setGarage(true);extraFeatures=installGuardFeatures({state,engines,world,district,camera,controls,renderer,modal,renderUI,selectIncident,selectEngine,engageUnits,returnEngine,onCall,log,callNow,navigationDistance,arrive});
 if(resumeGuard){try{restoreGuard(resumeGuard,state,engines,district.hydrants,camera,controls,c=>onCall(c,true));}catch(error){state.paused=true;log('Reprise impossible : '+error.message,true);}}if(document.body?.dataset)document.body.dataset.role=state.role||'';
 log(resumeGuard?`Garde reprise à ${time(state.minute)} · simulation en pause.`:`Prise de garde à 08:00. ${playerLabel(state.playerProfile)}, vous dirigez le centre et pouvez vous rendre sur place avec votre VLCG.`);tickShift(state,0,onCall);renderUI();
@@ -1274,7 +1277,7 @@ export {extraFeatures,dispatchUnits,autoSiren};
 export const staticBatchReport=()=>staticPass;
 export const agresAvatarLook=()=>agresAvatar?{look:agresAvatar.userData.look}:null;
 export const policeSiren=v=>!!(v.siren||v.sirenHeld||patrolSiren(v));
-export const agresKey=(key,down=true,repeat=false)=>{if(down)agresArrow(key,repeat);else agresKeys.delete(key);};
+export const agresKey=(key,down=true,repeat=false)=>{if(down)agresArrow(key,repeat);else agresWalk.release(key);};
 export const agresBody=()=>({aboard:state.agresAboard||null,visible:!!agresAvatar?.visible,position:agresAvatar?[agresAvatar.position.x,agresAvatar.position.z]:null,walking:agresWalkMode,boarding:agresBoarding,walkTo:agresWalkTo,leg:agresAvatar?.children[1].rotation.x||0,look:[controls.target.x,controls.target.z]});
 export const agresClickGround=point=>{if(agresWalkMode){agresWalkTo=point.slice();agresBoarding=false;}};
 export {staticOptimization};

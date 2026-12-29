@@ -1154,3 +1154,9 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Un appui bref sur une flèche fait un vrai pas (environ 1,5 m), même si la touche est relâchée avant l’image suivante ; des appuis enchaînés donnent une marche continue. Touche maintenue : inchangé.
 - Même règle pour déplacer un engin aux flèches.
+
+## Marche simple et fluide v306 — 29 décembre 2026
+
+- Déplacement du personnage réécrit dans `dist/walk.js` : les touches donnent une direction, la vitesse la rejoint en douceur. Les correctifs des v304 et v305 (marge de caméra, pas forcés) sont retirés.
+- La caméra accompagne le personnage au lieu d’attendre quatre mètres ; il tourne et s’arrête sans à-coup ; son ombre suit quand il marche.
+- Un bandeau qui s’ouvre ou se ferme recentre la vue en douceur, au lieu d’un saut d’image.

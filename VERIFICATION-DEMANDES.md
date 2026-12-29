@@ -1101,3 +1101,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 - Signalé : le personnage change de direction sans avancer. Reproduit dans le Chrome du joueur avec des appuis relâchés aussitôt : vingt appuis, six centimètres. L’avancée ne comptait que le temps où la touche restait enfoncée.
 - Vraies touches dans le navigateur, avant puis après : un appui 0 m puis 1,58 m ; vingt appuis 0,17 m puis 13 m ; touche maintenue 3,6 m dans les deux cas.
 - `tests/shift-posts.mjs` : appui bref, appuis enchaînés, dernier appui prioritaire.
+
+## Marche simple et fluide v306 — 29 décembre 2026
+
+- Mesuré image par image, avant puis après : appuis répétés (2 par seconde), 5 arrêts puis 1 ; plus grand saut à l’écran, 24 pixels puis 2.
+- `tests/walk.mjs` : départ et arrêt progressifs, appui bref, marche continue, même distance à 30 et 75 images par seconde.
+- `tests/agres-control.mjs` : l’échec du contrôle complet de la v305 (« L’engin devait rouler ») venait du test, qui laissait parfois l’engin finir son trajet.

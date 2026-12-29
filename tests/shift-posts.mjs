@@ -20,13 +20,13 @@ assert.equal(state.role,'agres','Le poste affiché est pris');assert.equal(state
 frames(2);assert.equal(agresBody().visible,true,'Le personnage est dans la cour');
 {const a=agresBody();assert(Math.hypot(a.look[0]-a.position[0],a.look[1]-a.position[1])<1,'La vue démarre sur lui '+JSON.stringify([a,state.agresPosts,state.playerEngine]));
  game.agresKey('ArrowRight');frames(8);const b=agresBody(),d=Math.hypot(b.position[0]-a.position[0],b.position[1]-a.position[1]);
- assert(d>1.5,'Il marche : '+d);assert.notEqual(b.leg,0,'Ses jambes bougent');assert(Math.hypot(b.look[0]-a.look[0],b.look[1]-a.look[1])<.5,'Il avance à l’écran avant que la caméra ne suive');
- frames(60);const c=agresBody();assert(Math.hypot(c.look[0]-c.position[0],c.look[1]-c.position[1])<8,'La caméra ne le perd pas');
- game.agresKey('ArrowRight',false);frames(2);assert.equal(agresBody().leg,0,'Arrêté, ses jambes aussi');
+ assert(d>1.5,'Il marche : '+d);assert.notEqual(b.leg,0,'Ses jambes bougent');assert(Math.hypot(b.look[0]-b.position[0],b.look[1]-b.position[1])<1.5,'La caméra l’accompagne');
+ frames(60);const c=agresBody();assert(Math.hypot(c.look[0]-c.position[0],c.look[1]-c.position[1])<1.5,'Elle ne le perd pas');
+ game.agresKey('ArrowRight',false);frames(40);assert(Math.abs(agresBody().leg)<.02,'Arrêté, ses jambes aussi');{const e=agresBody();assert(Math.hypot(e.look[0]-e.position[0],e.look[1]-e.position[1])<.1,'La vue se recentre');}
  // Appui relâché avant l'image suivante (constaté chez le joueur : il pivotait sans avancer) : un vrai pas, puis il s'arrête.
  const tap=k=>{game.agresKey(k);game.agresKey(k,false);},gap=(p,q)=>Math.hypot(q.position[0]-p.position[0],q.position[1]-p.position[1]);
  const t0=agresBody();tap('ArrowLeft');frames(20);const t1=agresBody();assert(gap(t0,t1)>1.3&&gap(t0,t1)<1.8,'Un appui bref : un pas, '+gap(t0,t1));frames(10);assert(gap(t1,agresBody())<.01,'Puis il s’arrête');
  for(let i=0;i<10;i++){tap('ArrowLeft');frames(4);}frames(10);const t2=agresBody();assert(gap(t1,t2)>9&&gap(t1,t2)<13,'Appuis enchaînés : marche continue, '+gap(t1,t2));
  tap('ArrowRight');frames(1);tap('ArrowLeft');frames(20);assert(gap(t2,agresBody())>1,'Le dernier appui l’emporte');}
 }
-console.log('PASS prise de garde : poste pris par la croix ou Échap, vue sur le personnage, marche visible');
+console.log('PASS prise de garde : poste pris par la croix ou Échap, vue sur le personnage, caméra qui l’accompagne');

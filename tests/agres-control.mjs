@@ -18,7 +18,7 @@ assert(Math.hypot(agresBody().position[0]-start[0]-6,agresBody().position[1]-sta
 assert.equal(agresBody().walking,true,'Le mode déplacement reste actif pour enchaîner');
 agresAction('walk');assert.equal(agresBody().walking,false);
 // Flèches du clavier : marche directe, sans passer par le clic.
-{const from=agresBody().position;game.agresKey('ArrowUp');frames(20);game.agresKey('ArrowUp',false);const to=agresBody().position,moved=Math.hypot(to[0]-from[0],to[1]-from[1]);
+{const from=agresBody().position;game.agresKey('ArrowUp');frames(20);game.agresKey('ArrowUp',false);frames(20);const to=agresBody().position,moved=Math.hypot(to[0]-from[0],to[1]-from[1]);
  assert(moved>3&&moved<6,'Flèche haut : le personnage marche (~5 m/s) : '+moved.toFixed(2));frames(5);const still=agresBody().position;assert(Math.hypot(still[0]-to[0],still[1]-to[1])<.01,'Touche relâchée : il s’arrête');}
 renderRolePanel();assert.doesNotMatch(document.getElementById('rolePanel').innerHTML,/Flèches|Déplacer mon personnage/,'Ni aide clavier ni bouton de déplacement');
 assert.doesNotMatch(agresBodyBar(null,{aboard:false}),/data-agres="board"/,'Sans engin, rien à rejoindre');
@@ -75,7 +75,7 @@ assert.equal(agresBody().aboard,null);assert.equal(agresBody().visible,true);con
 const at=own.model.position.clone();game.returnEngine(own);for(let i=0;i<200;i++)game.advanceSimulation(.25);
 // Un appel spontané peut réengager l'engin pendant le retour : dans les deux cas il attend son chef.
 assert(['returning','departing'].includes(own.status),own.status);{assert(own.model.position.distanceTo(at)<1,'L’engin attend le chef d’agrès avant de rentrer');assert.match(own.controlWaiting||'',/chef d’agrès/);
- agresAction('board');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,own.id);for(let i=0;i<200;i++)game.advanceSimulation(.25);assert(own.model.position.distanceTo(at)>1,'Une fois à bord, l’engin rentre');}
+ agresAction('board');frames(400,()=>!!agresBody().aboard);assert.equal(agresBody().aboard,own.id);for(let i=0;i<200&&own.model.position.distanceTo(at)<=1;i++)game.advanceSimulation(.25);assert(own.model.position.distanceTo(at)>1,'Une fois à bord, l’engin rentre');}
 // En route, on ne descend pas, et les flèches le disent au lieu de ne rien faire.
 if(own.path&&agresBody().aboard){clock+=5000;assert.doesNotMatch(game.bannerText(),/qui roule/);game.agresKey('ArrowUp');game.agresKey('ArrowUp',false);assert.equal(agresBody().aboard,own.id);assert.match(game.bannerText(),/à bord de VSAV \d, qui roule/,'Le message passe devant ceux qui attendent');
  // Engin arrêté, quel que soit son état : la flèche fait descendre.
