@@ -1214,3 +1214,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Porte fermée v317 — 30 décembre 2026
 
 - Porte fermée : le chef d'agrès d'un VSAV peut la faire ouvrir par le VTU, le FPT ou le VSR arrivé sur place ; sans engin équipé, le bouton l'indique et renvoie vers la radio.
+
+## Démarreur de camion v318 — 30 décembre 2026
+
+- Démarreur de camion : il s'entend quand le conducteur monte au départ, au bouton « Allumer le moteur » et quand un engin repart après un vrai arrêt.
+- Le moteur ne tourne plus avant que l'équipage soit à bord ; le choix fait au bouton Moteur ne vaut que jusqu'au trajet suivant.

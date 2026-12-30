@@ -1163,3 +1163,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Porte fermée v317 — 30 décembre 2026
 
 - Ticket 51 : test ajouté dans `event-cover` (échoue en v316, passe ensuite). Contrôle complet non lancé.
+
+## Démarreur de camion v318 — 30 décembre 2026
+
+- Son fourni par le joueur, coupé du démarreur au ralenti (5 s). `tests/vehicle-sounds.mjs` : un seul coup de démarreur, conducteur à bord, bouton, partie reprise.
+- Vu dans le jeu : démarreur, puis accélération au départ 2,5 s plus tard.

@@ -167,3 +167,9 @@ D'après **Renault Master 2020 VSAV TIB BSPP**, publié par **ITXZ** sur Urgence
 Fichier : `dist/vehicules/scenic-skotaz.js`
 
 D'après **Renault Scénic 2020 Douane**, publié sur Urgences Mods (https://urgencesmods.fr/mods/vehicules/renault-scenic-2020-douane-els/). Crédits de la fiche : Skotaz (modèle d'origine), VTR (textures). Fiche sous CC BY-NC-ND, modification soumise à l’accord des auteurs, géré par l’éditeur du site ; usage non commercial. Aucune réutilisation sans cet accord. Modifications : conversion, allègement, retrait des marquages Douane, habillages Police municipale, Gendarmerie, CODIS, chef de groupe et SAMU dessinés pour le jeu (`dist/scenic-livery.js`).
+
+## Démarrage de camion
+
+Fichier : `dist/demarrage-camion.mp3`
+
+**Camion de pompier démarrage et sortie 01**, © Sound Fishing (2017), fourni par l'éditeur du site, qui gère les droits d'utilisation. Extrait de 5 secondes, du démarreur au ralenti, passé en mono avec un fondu à la fin. Ce son n'est pas couvert par la licence du code : aucune réutilisation hors du jeu.
