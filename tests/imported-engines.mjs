@@ -81,7 +81,7 @@ for(const kind of ['VSAV','VLCG']){const m=build(new T.Group(),kind,undefined,{i
  const cell=vehicle(new T.Scene(),'VSAV',undefined,{id:'VSAV 1'}).userData;assert(cell.cot&&cell.interior&&cell.rearDoors.length===2);}
 // Gyrophares ronds : le faisceau tourne, l'éclat passe face à la caméra, et rien ne tourne sur une rampe à LED ni à l'arrêt.
 {const view=new T.Vector3(4,8,30);
- for(const [kind,n]of [['FPT',3],['EPA',3],['CCF',3],['VSR',0],['VLCG',0]]){
+ for(const [kind,n]of [['FPT',3],['EPA',3],['CCF',3],['VSR',2],['VLCG',0]]){
   const g=make(kind),domes=g.userData.blueLedEffects.domes;assert.equal(domes.length,n,kind+' : gyrophares rotatifs');if(!n)continue;
   updateBlueLedEffects(g,true,0,true);updateRotaryBeacons(g,true,0,view);const before=domes.map(d=>d.rotor.rotation.y),peak=domes.map(()=>0),low=domes.map(()=>9);
   assert(domes.every(d=>d.rotor.visible&&d.sweep.visible&&d.glow.visible));

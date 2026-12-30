@@ -1202,3 +1202,11 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 ## Diagonale en marchant v315 — 29 décembre 2026
 
 - Deux flèches perpendiculaires tapotées l’une après l’autre se combinent en diagonale, en marchant comme en courant.
+
+## Dispositifs, brancard et vue en virage v316 — 30 décembre 2026
+
+- Dispositif prévisionnel : le chef d'agrès peut le quitter et rentrer au CIS ; heure de fin sur la tablette et le ticket ; un VSAV déjà sur place prend la victime sans reprendre la route ; un seul malaise à la fois ; pas de visite de sécurité au même endroit.
+- VSAV : les porteurs vont d'abord chercher le brancard, vide, dans l'engin ; le chargement de la victime est automatique ; trois pompiers affichés, joueur compris, quand la victime marche.
+- Vue suivie : la caméra pivote avec le véhicule dans les virages et garde l'angle choisi.
+- Vitesses ×1, ×3, ×5, ×10 directement dans la barre du haut ; touche Moteur sur le pupitre des engins, à l'arrêt.
+- Gyrophares arrière du VSR rotatifs. Noms de rues retirés des trottoirs. Bandeau radio du haut retiré : il ne répond plus qu'aux gestes refusés ou à confirmer. Annonce « La file s'étend » supprimée. Idée envoyée : un OK, puis le panneau se ferme.

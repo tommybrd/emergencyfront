@@ -31,19 +31,24 @@ export function dueSurveillance(state){
 const hhmm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`;
 export const mayorRequest=c=>`Demande du maire : ${c.name.replace('Dispositif · ','')}, ${hhmm(c.surveillance.from)} à ${hhmm(c.surveillance.to)}. Prépositionnez un VSAV ou un VTU.`;
 export const surveillanceBlocksWork=c=>!!c?.surveillance&&!c.surveillance.ended;
+// Engins du dispositif déjà à côté de la victime : ils la prennent en charge sans reprendre la route.
+export const onSite=(c,engines)=>c.fromSurveillance==null?[]:engines.filter(e=>e.call===c.fromSurveillance&&e.status==='scene'&&!e.path&&Math.hypot(e.model.position.x-(c.actionPoint||c.target)[0],e.model.position.z-(c.actionPoint||c.target)[1])<60);
 const incidentCall=(c,minute,name)=>({type:'SUAP',catalogId:'surveillance-incident',name,setting:c.setting,scene:'patient',requires:'VSAV',duration:22,severity:.12,casualties:'single',allowComplications:false,at:minute,fromSurveillance:c.id});
 // Avance le dispositif : présence tenue, incidents sur place, fin. Renvoie messages, incidents à créer et fin éventuelle.
-export function tickSurveillance(c,engines,minute,minutes){
+// busy : une victime du dispositif est encore prise en charge ; le malaise suivant attend, sinon deux interventions identiques se superposent.
+export function tickSurveillance(c,engines,minute,minutes,busy=false){
  const s=c.surveillance,result={messages:[],incidents:[],finished:false};
  if(!s||c.status==='closed'||s.ended)return result;
  const present=engines.some(e=>e.call===c.id&&e.status==='scene');
  if(minute>=s.from&&!s.opened){s.opened=true;result.messages.push(present?{text:'Dispositif en place, début de la manifestation.'}:{urgent:true,text:'La manifestation commence sans moyens en place.'});}
  if(minute>=s.from&&minute<s.to&&present){s.held+=minutes;s.staffed=true;}
  if(!s.staffed&&minute>=s.from+UNSTAFFED_LIMIT&&!engines.some(e=>e.call===c.id)){s.ended=true;c.status='closed';c.closedAt=minute;c.postponed=true;result.messages.push({urgent:true,text:'Dispositif non tenu faute de moyens : le maire est informé.'});return result;}
- while(s.incidents.length&&s.incidents[0]<=minute){s.incidents.shift();result.incidents.push(incidentCall(c,minute,s.incident));}
+ if(!busy&&s.incidents[0]<=minute){s.incidents.shift();result.incidents.push(incidentCall(c,minute,s.incident));}
  if(minute>=s.to){s.ended=true;s.share=Math.min(1,s.held/(s.to-s.from));result.finished=true;result.messages.push({text:`Fin de la manifestation, dispositif tenu ${Math.round(s.share*100)} % du temps. ${s.share>=HELD_THANKS?'Le maire remercie les équipes.':'Le maire regrette un dispositif dégarni.'}`});}
  return result;
 }
+// Heure de fin annoncée, montrée sur le ticket et la fiche du chef d'agrès.
+export const surveillanceEnd=c=>c?.surveillance?hhmm(c.surveillance.to):'';
 export function surveillanceStatus(c,minute){
  const s=c.surveillance;if(!s)return '';
  const span=`${hhmm(s.from)} à ${hhmm(s.to)}`;

@@ -8,7 +8,7 @@ import {applyEngineInsignia} from './crew-insignia.js';
 import {protectsAccident,nozzleLimit,nozzleCount,equipmentBusy,staffedHoses,hoseFlowing} from './hydraulics.js';
 import {disposeObject} from './dispose.js';
 import {updateWalkingPatient} from './walking-patient.js';
-import {updateLoading} from './ambulance-loading.js';
+import {updateLoading,FETCH_FROM} from './ambulance-loading.js';
 import {dynamicTube} from './dynamic-tube.js';
 import {nearestRoad,block} from './roads.js';
 import * as T from 'three';
@@ -53,7 +53,7 @@ export function responseVisuals(world,engines){
    box(stretcher,.8,.18,2,'#efb35b',0,.7,0);box(stretcher,.45,.3,1.5,'#7c9d9f',0,.94,0);
    for(const x of[-.3,.3])for(const z of[-.7,.7])box(stretcher,.08,.6,.08,'#666e72',x,.35,z);
    for(const z of[-1.18,1.18]){box(stretcher,.68,.055,.055,'#b8c5c6',0,.72,z);for(const x of[-.3,.3])box(stretcher,.045,.045,.28,'#b8c5c6',x,.72,z-Math.sign(z)*.12);}
-   const patient=person(stretcher,0,.8,'#6b8794');patient.rotation.x=-Math.PI/2;patient.position.y=1.23;patient.scale.setScalar(.94);e.stretcherModel=stretcher;
+   const patient=person(stretcher,0,.8,'#6b8794');patient.rotation.x=-Math.PI/2;patient.position.y=1.23;patient.scale.setScalar(.94);stretcher.userData.patient=patient;e.stretcherModel=stretcher;
   }
   const team=Array.from({length:['VLCG','VLCS'].includes(e.kind)?0:e.kind==='VLI'?1:e.kind==='SAMU'||e.kind==='VSAV'?3:2},()=>e.kind==='VPL'?diverResponder(g):e.kind==='CCF'?forestResponder(g):e.kind==='SAMU'?smurResponder(g):!e.firstAid&&['VSAV','VTU','PC','VPCE'].includes(e.kind)?medicalResponder(g):e.kind==='VLI'?medicalResponder(g):person(g,0,0,'',true));
   const kit=team[0]?setGear(team[0],'rucksack','Sac de secours dorsal',{color:'#c92f35'}):new T.Group();kit.visible=false;e.hoseVisuals=lines;
@@ -102,11 +102,11 @@ export function responseVisuals(world,engines){
     const foaming=e.foamFlow>0&&h.index===0;jet.material.color.set(foaming?'#f3f6e9':'#bcf0ff');jet.material.opacity=foaming?.95:shape.opacity;if(foaming)aim.y=.3;else if(shape.reach<1)aim.lerpVectors(tip,aim,shape.reach);
     if(jet.visible&&t-line.lastJet>=1/30){line.lastJet=t;jetTube.points.forEach((point,j)=>{const k=j/(jetTube.points.length-1);point.copy(tip).lerp(aim,k);point.y+=Math.sin(k*Math.PI)*(foaming?2:shape.arc)+Math.sin(t*25+j)*.03;});jetTube.update(style.jet*(foaming?1.7:shape.width));}
    });
-   stretcher.visible=!!(medical&&(e.kind==='VSAV'||e.medicalTransport)&&e.patientAssigned&&e.patientProgress>.5&&c.patients?.some(p=>p.assignedTo===e.id&&p.transportRequired!==false));
+   stretcher.visible=!!(medical&&(e.kind==='VSAV'||e.medicalTransport)&&e.patientAssigned&&e.patientProgress>FETCH_FROM&&c.patients?.some(p=>p.assignedTo===e.id&&p.transportRequired!==false));
    updateLoading(e,stretcher,team,end,state.minute);
-   // Brancardage et accueil à l'hôpital : le personnage du joueur compte dans l'équipage, on ne dessine pas un équipier de plus.
-   if(avatar)team.forEach((p,i)=>{if(i>=shown)p.visible=false;});
    if(e.kind==='VSAV'&&updateWalkingPatient(e,g,team,end,c,t))stretcher.visible=false;
+   // Brancardage, victime accompagnée à pied, accueil à l'hôpital : le personnage du joueur compte dans l'équipage, on ne dessine pas un équipier de plus.
+   if(avatar)team.forEach((p,i)=>{if(i>=shown)p.visible=false;});
    for(let i=0;i<(e.perimeterCrew||0)+(e.buildingCrew||0)+(e.ventilationCrew||0);i++)if(team[i])team[i].visible=false;
    // Le conducteur est le deuxième de l'équipage : jamais dessiné deux fois.
    if(driver){

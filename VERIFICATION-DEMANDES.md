@@ -1154,3 +1154,8 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 ## Diagonale en marchant v315 — 29 décembre 2026
 
 - Ticket 31, suite : la première flèche était oubliée si elle était relâchée avant l’appui sur la seconde. `tests/walk.mjs` couvre ce cas.
+
+## Dispositifs, brancard et vue en virage v316 — 30 décembre 2026
+
+- Tickets 34 à 48 et 50 : nouveau test `event-cover` (échoue en v315, passe ensuite), tests `player-roles` et `imported-engines` mis à jour selon les demandes du joueur, scénarios ciblés réussis.
+- Vu dans un vrai navigateur : dispositif, brancard, virages, vitesses (ordinateur et téléphone), touche Moteur, fenêtre OK. Contrôle complet non lancé.

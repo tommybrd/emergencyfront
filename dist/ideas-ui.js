@@ -4,6 +4,7 @@ import * as ID from './ideas.js';
 import {pageErrors} from './debug-report.js';
 import {isTyping} from './typing.js';
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e;};
+const OK_SHOWN=1500;
 const btn=(text,cls,on,props={})=>{const b=el('button',{type:'button',className:cls,textContent:text,...props});b.addEventListener('click',on);return b;};
 const link=(text,cls,href)=>el('a',{className:cls,href,target:'_blank',rel:'noopener noreferrer',textContent:text});
 const store={getItem:k=>{try{return localStorage.getItem(k);}catch{return null;}},setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>{try{localStorage.removeItem(k);}catch{}}};
@@ -55,7 +56,8 @@ export function installIdeas({read,report=()=>''}){
     btn('Continuer sans clé, en pré-rempli','ideaAlt',()=>{try{store.setItem(ID.KEYS.plain,'1');}catch{}if(text.trim())prefill();else go('form')();}),note('Elle reste dans ce navigateur et ne part que vers GitHub. Vous pouvez la supprimer à tout moment, ici ou sur GitHub.'))];},
   sending:()=>[head('💡 Envoi en cours…'),body('Un instant.')],
   sent(){const R=res??{},again=btn('Écrire une autre idée','ideaAlt',()=>{view='form';look();draw();pace();p.querySelector('textarea')?.focus();});
-   if(R.ok)return [head('💡 Envoyé'),body(box('ideaBox',`C’est envoyé${R.n?`, numéro ${R.n}`:''}.`,'La garde continue.'),link('Voir sur GitHub','ideaAlt',R.url),again)];
+   // Envoyé : un simple OK, puis le panneau se referme seul.
+   if(R.ok){setTimeout(()=>{if(view==='sent'&&res===R&&!p.hidden)close();},OK_SHOWN);return [body(box('ideaBox','✓ OK','C’est envoyé.'))];}
    if(R.wait)return [head('💡 En attente'),body(box('ideaBox wait','GitHub ne répond pas.','Votre message est gardé. Il partira tout seul dès que possible.'),again)];
    if(R.link)return [head('💡 Issue prête'),body(box('ideaBox','GitHub s’ouvre, tout est rempli.','Touchez « Create » sur GitHub pour la valider.'),link('Rouvrir GitHub','ideaGo',url),cut?note('Le récap était trop long pour un lien : il est raccourci.'):null,cut?copy():null,again)];
    return [head('💡 Pas envoyé'),body(box('ideaBox bad',R.full?'Ce navigateur ne peut rien garder.':R.bad?'La clé n’a pas le droit d’envoyer.':'GitHub a refusé ce message.',R.bad?'Elle est expirée, ou elle ne couvre pas ce dépôt. Votre message est gardé.':'Votre message est gardé.','alert'),R.bad?btn('Changer la clé','ideaGo',go('key')):null,btn('L’envoyer en pré-rempli','ideaAlt',prefill),btn('Revenir au message','ideaAlt',go('form')))];}};

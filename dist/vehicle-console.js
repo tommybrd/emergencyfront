@@ -7,12 +7,15 @@ import {escapeHtml} from './player-profile.js';
 import {AMBER_PATTERNS,amberDefault} from './signalling.js';
 import {nozzleAllowed,nozzleLimit,nozzleCount,lanceFlows,lanceLabel,JETS,LANCE_REACH,equipmentStatus} from './hydraulics.js';
 import {aerialActionError,aerialBusy,aerialStatus,aerialReturnError} from './aerial-operations.js';
+import {engineRunning} from './vehicle-sounds.js';
+import {pumpInUse} from './response-visuals.js';
 import {canManualRecovery} from './traffic-recovery.js';
 
 const symbols={radio:'<rect x="7" y="10" width="18" height="20" rx="2"/><path d="M11 10V2m0 14h10M11 21h10m-10 4h6M21 3q7 0 7 7"/>',noria:'<path d="M6 10h20l-5-5m5 5-5 5M26 22H6l5 5m-5-5 5-5"/>',
  lake:'<path d="M3 24q4-4 8 0t8 0t8 0M3 29q4-4 8 0t8 0t8 0M7 20V8h13v12m-4 0h8m-6-4h4"/>',
  foam:'<path d="m4 24 7-7m-2-3 5-5 6 6-5 5zM20 7l7-3m-4 7 7-1"/><circle cx="24" cy="21" r="3"/><circle cx="29" cy="25" r="2"/><circle cx="18" cy="25" r="2"/>',
  headlight:'<path d="M15 5q9 0 9 10t-9 10q-3-10 0-20ZM11 8l-8-2m7 7-8-1m8 5-8 1m9 4-8 2"/>',
+ engine:'<path d="M9 10h12l4 4h4v9h-4l-3 3H11l-4-4V10M7 13H3v7h4M12 10V6m6 4V6M9 6h12"/>',
  hazard:'<path d="M17 4 30 26H4ZM17 12l6 10H11Z"/>',
  beacon:'<path d="M9 24V14a7 7 0 0 1 14 0v10M6 25h20M16 2v3M3 10l4 2m19 0 4-2M6 4l3 4m14 0 3-4"/>',
  horn:'<path d="M4 13h6l10-6v16l-10-6H4zM24 10q6 5 0 10M28 7q8 8 0 16"/>',
@@ -85,6 +88,7 @@ export function vehicleConsole(e,{headlights=false,boarding=false,autoSiren=fals
  const buttons=[
   ...signalButtons(e,autoSiren),
   {action:'data-headlights',icon:'headlight',label:headlights?'Éteindre les phares':'Allumer les phares',color:'lampKey',caption:'PHARES',on:headlights},
+  {action:'data-engine-key',icon:'engine',label:e.path?'Moteur en marche · l’engin roule':pumpInUse(e,engines)?'Moteur en marche · il entraîne la pompe':engineRunning(e)?'Couper le moteur':'Allumer le moteur',color:'lampKey',caption:'MOTEUR',on:engineRunning(e),disabled:!!e.path||pumpInUse(e,engines)},
   {action:'data-hazards',icon:'hazard',label:e.hazards?'Couper les feux de détresse':'Feux de détresse',color:'hazardKey',caption:'WARNING',on:!!e.hazards},
   ...(lamps?[{action:`data-amber-mode="${amber?'off':lamps>=8?e.amberPattern||'alternate':'flash'}"`,icon:'beacon',label:amber?'Éteindre les feux orange':'Allumer les feux orange',color:'amberMain',caption:'ORANGE',on:!!amber}]:[]),
   ...(e.kind==='VSR'?[{action:'data-support-action="road-sign"',icon:'roadSign',label:e.roadSignDeployed?'Replier le panneau de signalisation':'Déployer le panneau de signalisation',color:'amberKey',on:e.roadSignDeployed,disabled:!!e.path||!['scene','idle','ready'].includes(e.status)}]:[]),

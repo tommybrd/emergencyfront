@@ -16,7 +16,8 @@ export function duePrevention(state){
   const at=day*1440+slot,key=String(at);
   if(state.minute<at||state.minute>=day*1440+PREVENTION_END||at<state.shiftStart||state.preventionDone.includes(key))continue;
   state.preventionDone.push(key);
-  const site=SITES[(day+PREVENTION_SLOTS.indexOf(slot))%SITES.length];
+  // Pas de visite là où se tient un dispositif : deux missions sans rapport s'y mélangeraient.
+  const held=new Set((state.calls||[]).filter(c=>c.surveillance&&c.status!=='closed').map(c=>c.setting)),first=day+PREVENTION_SLOTS.indexOf(slot),site=[0,1,2].map(i=>SITES[(first+i)%SITES.length]).find(x=>!held.has(x.setting));
   due.push({type:'OD',catalogId:'prevention',name:site.name,setting:site.setting,requires:'VTU',duration:40,prevention:true,allowComplications:false,expiresAt:day*1440+PREVENTION_END,at:state.minute});
  }
  return due;

@@ -12,6 +12,7 @@ import {rescueTruck,extricationStatus} from './extrication.js';
 import {ANY_ENGINE,ANY_SMUR,callLead,manyPosts} from './player-role.js';
 import {SERVICES,serviceOf,serviceWords} from './services.js';
 import {smurOrders,smurSteps} from './smur-post.js';
+import {surveillanceEnd} from './surveillance.js';
 import {policeOrders,policeSteps} from './police-post.js';
 
 const MUSTER=[-73,82],RECON_WALK=14;
@@ -102,6 +103,8 @@ export function sceneOrders(e,c,engines,vsav=null){
   if(!c.reconComplete&&!c.reconLaunched&&!(c.reconProgress>0))order('recon','Partir en reconnaissance',{primary:true});
   if(c.reconComplete&&!c.bilanSent&&!c.prevention&&!samu)reports.push(givesBilan(e,c)?{key:'bilan',title:'Bilan au CODIS',text:codisBilan(e,c,engines).message}:{key:'bilan',title:'Bilan',text:situationWithMeans(c,engines).message});
  }
+ // Dispositif prévisionnel : sans victime à prendre en charge, le chef d'agrès peut rentrer avant la fin.
+ if(c.surveillance&&!c.surveillance.ended)order('leave','Quitter le dispositif · rentrer au CIS',{title:`Fin prévue à ${surveillanceEnd(c)}`});
  if(c.accessClosed&&c.reconComplete&&!c.accessTask)order('access','Ouvrir la porte',{primary:true});
  const next=vsav?.find(x=>x.await);if(next)order(`vsav:${next.key}`,escapeHtml(next.button),{primary:true});
  const road=!vsav&&roadWork(e,c),fire=!vsav&&!road&&(fightsFire(e,c)||e.capacity>0&&count>0);
@@ -135,7 +138,7 @@ function agresScreen(s,e,c,engines,options={}){
  const orders=!leads?`<p class="agresLead">${lead.kind==='VLCG'?'Le VLCG dirige l’intervention : vous exécutez ses ordres.':`${escapeHtml(lead.id)} est référent de l’intervention : vous exécutez ses ordres.`}</p>`:(lead?'<p class="agresLead">Vous êtes le référent : vous dirigez l’intervention.</p>':'');
  const fire=fightsFire(e,c),count=nozzleCount(e),started=c.reconLaunched||c.reconComplete||c.reconProgress>0;
  const vsav=options.vsav?options.vsav.map(x=>step(x.done,x.title,'',x.await)).join(''):'';
- const crews=`<small>${fire?`${count} / ${nozzleLimit(e)} binômes engagés`:c.reconComplete?(c.victimCount?'L’équipage prend les victimes en charge.':'Aucune lance nécessaire.'):'Après la reconnaissance.'}</small>`;
+ const crews=`<small>${fire?`${count} / ${nozzleLimit(e)} binômes engagés`:c.surveillance?`Surveillance jusqu’à ${surveillanceEnd(c)}, aucune victime pour le moment.`:c.reconComplete?(c.victimCount?'L’équipage prend les victimes en charge.':'Aucune lance nécessaire.'):'Après la reconnaissance.'}</small>`;
  const recon=step(c.reconComplete,'Reconnaissance',started&&!c.reconComplete?`<small>${Math.round((c.reconProgress||0)*100)} %</small>`:'',!c.reconComplete);
  const medical=givesBilan(e,c),samu=medical?step(samuSent(e,c),'Bilan au SAMU','',c.reconComplete&&!samuSent(e,c)):'',bilan=step(c.bilanSent,medical?'Bilan au CODIS':'Bilan à la salle','',c.reconComplete&&!c.bilanSent&&(!medical||samuSent(e,c)));
  const access=c.accessClosed&&c.reconComplete?step(false,'Accès fermé',c.accessTask?'<small>Ouverture en cours</small>':'',true):'';

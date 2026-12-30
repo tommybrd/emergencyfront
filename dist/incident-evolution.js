@@ -28,7 +28,8 @@ export function evolveIncident(c,minute,condition='mild'){
   // Pénalité silencieuse : le feu grossit, sans alerte ni badge (choix du joueur).
   c.spreadBeforeArrival=weather==='wind'?'wind':'spread';c.evolutionState=null;
  }else if(c.type==='AVP'){
-  c.trafficEscalated=true;c.evolutionState='Axe fortement perturbé';events.push({urgent:true,message:'La file s’étend : fermeture complète et déviation des civils nécessaires.'});
+  // Sans annonce radio (choix du joueur) : la fiche montre l'axe perturbé.
+  c.trafficEscalated=true;c.evolutionState='Axe fortement perturbé';
  }else if(c.type==='SUAP'){
   const patient=c.patients?.find(p=>!p.evacuated&&!p.deceased);if(patient){patient.health=Math.max(20,(patient.health??(patient.severe?65:95))-10);if(patient.health<=70)patient.severe=true;patient.healthState='Aggravation avant arrivée';}
   c.evolutionState='État de la victime aggravé';events.push({urgent:true,message:'Aggravation signalée par le requérant avant l’arrivée des secours.'});

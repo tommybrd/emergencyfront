@@ -279,18 +279,19 @@ dialog:has(.settingsTabs){width:min(480px,calc(100vw - 24px));padding:0}
 .briefTrendIcon{width:30px;height:30px;flex:none;fill:currentColor;color:#9ad5b2}
 .briefMood[data-level="3"] .briefTrendIcon{color:#e1b96b}
 .briefMood[data-level="4"] .briefTrendIcon{color:#ec8f69}
-/* Commandes fréquentes à droite, en icônes, sélecteur natif accessible. */
+/* Commandes fréquentes à droite, en icônes, vitesses côte à côte. */
 header .topbuttons{flex:1;min-width:0}
 header .playbackControls{margin-left:auto}
 header .stationViews{border:0;padding-right:0}
-header #pause,header #audio,header #settings,header .speedControl{width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center;font-size:21px}
-header .speedControl{position:relative;pointer-events:auto;border:1px solid var(--border);border-radius:5px;background:#22383cf0;backdrop-filter:blur(15px);color:var(--text)}
-.speedControl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-header .speedControl #speed{position:absolute;inset:0;width:100%;max-width:none;height:100%;opacity:0;cursor:pointer;padding:0}
-.speedControl:focus-within{outline:2px solid var(--accent);outline-offset:3px}
-.speedControl:hover{background:#3b5152}
+header #pause,header #audio,header #settings{width:40px;height:40px;min-width:40px;padding:0;display:grid;place-items:center;font-size:21px}
+header .speedControl{display:flex;height:40px;overflow:hidden;pointer-events:auto;border:1px solid var(--border);border-radius:5px;background:#22383cf0;backdrop-filter:blur(15px)}
+header .speedControl button{min-width:36px;height:100%;padding:0 6px;border:0;border-radius:0;background:none;color:var(--text);font:700 13px Inter,Arial,sans-serif;cursor:pointer}
+header .speedControl button+button{border-left:1px solid var(--border)}
+header .speedControl button:hover{background:#3b5152}
+header .speedControl button[aria-pressed="true"]{color:#142124;background:var(--accent)}
+header .speedControl button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 @media(max-width:900px){header .topbuttons{width:100%}}
-@media(max-width:650px){header #pause,header #audio,header #settings,header .speedControl{width:36px;min-width:36px;height:36px}header .topbuttons{gap:5px}header .playbackControls{gap:4px}}
+@media(max-width:650px){header #pause,header #audio,header #settings{width:36px;min-width:36px;height:36px}header .speedControl{height:36px}header .speedControl button{min-width:29px;padding:0 3px;font-size:12px}header .topbuttons{gap:5px}header .playbackControls{gap:4px}}
 
 #incidentPanel .incidentTitle{display:flex;align-items:baseline;gap:10px;flex-wrap:nowrap;font-size:22px;margin:0 0 8px;line-height:1.2}
 #incidentPanel .incidentTitle .incidentIdentifier{flex:none;font-size:18px}

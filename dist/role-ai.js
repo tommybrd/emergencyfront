@@ -9,6 +9,7 @@ import {fireCapable,firstAidFire,engagementError} from './operations.js';
 import {nozzleLimit,nozzleCount,setNozzle,equipmentBusy} from './hydraulics.js';
 import {rescueOptions} from './incident-events.js';
 import {foamError,toggleFoam} from './foam.js';
+import {onSite} from './surveillance.js';
 import {smurNeeded} from './smur-regulation.js';
 import {findHydrantSupply} from './water-supply.js';
 import {recallCapacity,requestVolunteers} from './reinforcements.js';
@@ -45,7 +46,9 @@ export function createRoleAI({state,engines,dispatch,hydrants,toggleHydrant,togg
   const plan=planDeparture(c,engines,state,kinds);
   if(plan.unavailable.length&&!handles(state,'recall')&&recallCapacity(state)&&!c.roleRecalled){c.roleRecalled=true;if(requestVolunteers(state,1))announce(c,'Caserne','Rappel des personnels demandé pour compléter le départ.');}
   if(handles(state,'dispatch'))return;
-  const ids=preferPlayerEngine(c,plan.ids);
+  // Malaise sur un dispositif : le VSAV déjà sur place le prend, plutôt qu'un autre venu de la caserne.
+  const near=onSite(c,engines).find(e=>e.kind==='VSAV'),taken=near?plan.ids.findIndex(id=>engines.find(e=>e.id===id)?.kind==='VSAV'):-1;
+  const ids=taken<0?preferPlayerEngine(c,plan.ids):plan.ids.map((id,i)=>i===taken?near.id:id);
   if(!ids.length)return;
   c.forAgres=null;c.forUnit=null;
   if(state.role==='caserne')announce(c,'CODIS',`Départ ordonné : ${ids.join(', ')}.`);
