@@ -70,12 +70,14 @@ export const playerLeads=(s,c,engines)=>s.role==='agres'&&!c.hydrantRound&&callL
 export const playerAtCall=(s,c,engines)=>s.role==='agres'&&engines.some(e=>e.id===s.playerEngine&&e.call===c.id);
 // Commandes retirées de l'interface selon le rôle : le contrôle est refait au clic pour un bouton encore affiché.
 const SCENE='#move,#extinguish,[data-nozzle],[data-hydrant],[data-lance-select],[data-lance-open],[data-lance-move],[data-lance-jet],[data-lance-flow],[data-foam],[data-noria],[data-aerial-action],[data-ladder],[data-support-action],[data-lake-supply],[data-zone-light],[data-rescue],[data-placement],[data-placement-choice],[data-work]';
+// Mât d'éclairage et panneau de toit : des signaux, comme les feux orange, que le chef de salle commande aussi.
+const SIGNALS='[data-zone-light],[data-support-action="road-sign"]';
 const DISPATCH='#return,[data-cis],[data-choose],[data-confirm],[data-departure-engage],[data-departure-edit],[data-recall],[data-captain-go],[data-abandon-incident]';
 const POLICE='[data-police],[data-police-force],[data-police-signal],[data-specialist]',SMUR='[data-notify-smur],[data-orientation]';
 export function roleRefusal(s,target,selected=null){
  if(!hasRole(s))return null;
  const hit=selector=>target?.closest?.(selector);
- if(hit(SCENE)&&!playerRuns(s,selected))return s.role==='agres'?'Cet engin est commandé par son propre chef d’agrès.':'Les chefs d’agrès IA mènent cette intervention.';
+ if(hit(SCENE)&&!playerRuns(s,selected)&&!(s.role==='salle'&&hit(SIGNALS)))return s.role==='agres'?'Cet engin est commandé par son propre chef d’agrès.':'Les chefs d’agrès IA mènent cette intervention.';
  if(hit(DISPATCH)&&!handles(s,'dispatch'))return 'Le CODIS décide des engagements.';
  if(hit(POLICE)&&!handles(s,'police')&&!(selected?.kind==='POLICE'&&playerRuns(s,selected)&&hit('[data-police-signal]')))return 'La salle coordonne la police et les équipes spécialisées.';
  if(hit(SMUR)&&!handles(s,'smur'))return 'La salle gère la régulation médicale.';

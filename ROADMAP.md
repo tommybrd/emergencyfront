@@ -1219,3 +1219,8 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 
 - Démarreur de camion : il s'entend quand le conducteur monte au départ, au bouton « Allumer le moteur » et quand un engin repart après un vrai arrêt.
 - Le moteur ne tourne plus avant que l'équipage soit à bord ; le choix fait au bouton Moteur ne vaut que jusqu'au trajet suivant.
+
+## Signaux et bip du chef de salle v319 — 30 décembre 2026
+
+- Chef de salle : le mât d’éclairage et le panneau triangle du toit se commandent depuis la fiche de l’engin, comme les feux orange (tickets 52 et 53). Les autres manœuvres restent aux chefs d’agrès.
+- Chef de salle : le bip ne sonne plus que pour le départ de la VL CODIS ; le départ du VLCG et les alertes de la caserne restent dans la main courante (ticket 55).

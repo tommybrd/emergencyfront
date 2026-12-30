@@ -24,6 +24,13 @@ import {crewLeader} from '../dist/crew-identity.js';
  assert.match(roleRefusal({role:'salle'},button('[data-nozzle]'),own),/chefs d’agrès IA/);
  assert.equal(roleRefusal({role:'agres',playerEngine:'FPT 1'},button('[data-nozzle]'),own),null,'My own engine obeys me');
  assert.match(roleRefusal({role:'agres',playerEngine:'FPT 1'},button('[data-nozzle]'),{id:'VSAV 1'}),/propre chef d’agrès/);
+ // Mât et panneau de toit : simples signaux, comme les feux orange. Le chef de salle les commande, le reste de la scène non.
+ const signalKey=(...own)=>({closest:s=>own.some(x=>s.split(',').includes(x))?{}:null});
+ for(const key of [signalKey('[data-zone-light]'),signalKey('[data-support-action]','[data-support-action="road-sign"]')]){
+  assert.equal(roleRefusal({role:'salle'},key,own),null,'Salle : mât et panneau de toit utilisables');
+  assert(roleRefusal({role:'agres',playerEngine:'FPT 1'},key,{id:'VSAV 1'}),'Agrès : pas ceux d’un autre engin');
+ }
+ assert(roleRefusal({role:'salle'},signalKey('[data-support-action]'),own),'Salle : les autres manœuvres restent aux chefs d’agrès');
  assert.match(roleRefusal({role:'caserne'},button('[data-police]')),/salle coordonne/);
  assert(playerRuns({role:null},own));assert(!playerRuns({role:'caserne'},own));assert(!playerRuns({role:'salle'},own),'Salle delegates scenes by default');assert(playerRuns({role:'salle',salleScene:true},own),'Salle can keep the scenes');assert.equal(roleRefusal({role:'salle',salleScene:true},button('[data-nozzle]'),own),null);
 }

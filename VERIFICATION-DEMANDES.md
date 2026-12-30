@@ -1168,3 +1168,9 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Son fourni par le joueur, coupé du démarreur au ralenti (5 s). `tests/vehicle-sounds.mjs` : un seul coup de démarreur, conducteur à bord, bouton, partie reprise.
 - Vu dans le jeu : démarreur, puis accélération au départ 2,5 s plus tard.
+
+## Signaux et bip du chef de salle v319 — 30 décembre 2026
+
+- Tests `player-roles` et `captain-pager` : échec avant la correction, réussite après.
+- Vrai navigateur : VSR parti en intervention, mât allumé et panneau déployé par le chef de salle ; bip absent pour le VLCG, présent pour la VL CODIS.
+- `captain-pager` : l’ancienne attente d’une tenue changeant avec l’engin est alignée sur la règle de la v314.

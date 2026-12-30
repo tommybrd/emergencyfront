@@ -24,7 +24,8 @@
 .shiftBrief:has(.rolePicker) .briefMood b{font-size:12px;font-weight:500;color:inherit}.shiftBrief:has(.rolePicker) .briefTrendIcon{width:16px;height:16px}
 .shiftBrief:has(.rolePicker) .briefHeading>button{width:28px;height:28px;padding:0;font-size:18px;line-height:1}
 .shiftBrief:has(.rolePicker) .actions{margin:0}.shiftBrief:has(.rolePicker) .briefStart{width:100%;padding:11px}
-.roleLocked :is([data-nozzle],[data-hydrant],[data-lance-select],[data-foam],[data-noria],[data-aerial-action],[data-ladder],[data-support-action],[data-lake-supply],[data-zone-light],[data-extricate],[data-rescue],[data-placement],[data-work],.incidentEquipment){display:none}
+.roleLocked :is([data-nozzle],[data-hydrant],[data-lance-select],[data-foam],[data-noria],[data-aerial-action],[data-ladder],[data-support-action]:not([data-support-action="road-sign"]),[data-lake-supply],[data-extricate],[data-rescue],[data-placement],[data-work],.incidentEquipment){display:none}
+.roleLocked:not(.salleSignals) :is([data-zone-light],[data-support-action="road-sign"]){display:none}
 body[data-role="salle"] :is(#recallDuty,#recallAll,#recall,#dismissSpv){display:none}
 body[data-role="agres"] :is(.dispatch,#fleetSidebar:not(.baseShown),#codisToggle,.staffActions,.staffRecall){display:none}
 body[data-role="caserne"] :is([data-police],[data-notify-smur],[data-specialist]){display:none}
