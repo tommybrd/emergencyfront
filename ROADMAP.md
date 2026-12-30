@@ -1210,3 +1210,7 @@ Le centre peut grouper deux victimes légères dans un même VSAV, avec une remi
 - Vue suivie : la caméra pivote avec le véhicule dans les virages et garde l'angle choisi.
 - Vitesses ×1, ×3, ×5, ×10 directement dans la barre du haut ; touche Moteur sur le pupitre des engins, à l'arrêt.
 - Gyrophares arrière du VSR rotatifs. Noms de rues retirés des trottoirs. Bandeau radio du haut retiré : il ne répond plus qu'aux gestes refusés ou à confirmer. Annonce « La file s'étend » supprimée. Idée envoyée : un OK, puis le panneau se ferme.
+
+## Porte fermée v317 — 30 décembre 2026
+
+- Porte fermée : le chef d'agrès d'un VSAV peut la faire ouvrir par le VTU, le FPT ou le VSR arrivé sur place ; sans engin équipé, le bouton l'indique et renvoie vers la radio.

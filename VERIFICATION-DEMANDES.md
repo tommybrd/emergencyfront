@@ -1159,3 +1159,7 @@ Validation v189 : scénarios complets passés avant publication ; tests adaptés
 
 - Tickets 34 à 48 et 50 : nouveau test `event-cover` (échoue en v315, passe ensuite), tests `player-roles` et `imported-engines` mis à jour selon les demandes du joueur, scénarios ciblés réussis.
 - Vu dans un vrai navigateur : dispositif, brancard, virages, vitesses (ordinateur et téléphone), touche Moteur, fenêtre OK. Contrôle complet non lancé.
+
+## Porte fermée v317 — 30 décembre 2026
+
+- Ticket 51 : test ajouté dans `event-cover` (échoue en v316, passe ensuite). Contrôle complet non lancé.

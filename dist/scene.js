@@ -154,7 +154,7 @@ import {joinsAhead,followPoint,pathLength,escortSpacing,followedPace,escortDepar
 import {createShift,tickShift,nextCallTime,bringCallForward,nextCallBlocked,continueShift,fleet,medicalSupportFleet,SHIFT,time} from './sim.js';
 import {createIncidentFx} from './effects.js';
 import {batchStatic} from './batching.js';
-import {accessCapable,fireCapable,canEngage,capability,engagementError} from './operations.js';
+import {accessCapable,accessOpener,fireCapable,canEngage,capability,engagementError} from './operations.js';
 import {reserveParking,parkingExit,streetFurniture} from './parking.js';
 import {parkPhase,parkError,driveStep,parkedAt,kerbSlot,plantedObstacles} from './park-drive.js';
 import {buildingAlarmGain} from './building-alarm.js';
@@ -957,7 +957,7 @@ function agresAction(action){
  else if(action==='hydrant')toggleHydrant(e);
  else if(action==='extricate'){if(c.reconComplete&&c.extrication&&!c.extrication.done&&!c.extrication.ordered&&rescueTruck(e)){c.extrication.ordered=true;c.extrication.waiting=false;}}
  else if(action==='protect'){if(setFireProtection(e,c,!nozzleCount(e)))log(`${e.id} — ${nozzleCount(e)?'protection incendie : une lance en attente':'lance de protection incendie repliée'}.`);}
- else if(action==='access'){if(c.reconComplete&&c.accessClosed&&!c.accessTask){if(accessCapable(e)&&e.crew>=2){c.accessTask={unit:e.id,at:state.minute};log(`${e.id} — ouverture de l’accès en cours.`);}else log('Ouverture impossible avec cet engin : il faut un VTU, FPT ou VSR avec deux équipiers.',true);}}
+ else if(action==='access'){if(c.reconComplete&&c.accessClosed&&!c.accessTask){const opener=accessOpener(e,c,engines);if(opener){c.accessTask={unit:opener.id,at:state.minute};log(`${opener.id} — ouverture de l’accès en cours.`);}else log('Porte fermée : demandez un VTU, un FPT ou un VSR dans l’onglet Radio.',true);}}
 
  renderUI();
 }

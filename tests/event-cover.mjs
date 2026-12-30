@@ -41,4 +41,9 @@ ok('36 : le brancard se prend au VSAV, vide, avant la victime',()=>{
  const s=own.stretcherModel,rear=()=>Math.hypot(s.position.x-own.model.position.x,s.position.z-own.model.position.z);
  show(.35,false);assert(!s.visible,'encore dans le VSAV');assert.equal(drawn(),3);show(.41,false);assert(s.visible&&!s.userData.patient.visible,'sorti vide');const goal=c.actionPoint||c.target,gap=()=>Math.hypot(s.position.x-goal[0],s.position.z-goal[1]),out=gap();show(.495,false);assert(gap()<out&&gap()<1,`apporté vers la victime : ${out.toFixed(1)} puis ${gap().toFixed(1)} m`);assert(!s.userData.patient.visible);show(.55,false);assert(s.userData.patient.visible,'victime installée');});
 ok('42 : retour après « Quitter le dispositif »',()=>{Object.assign(d,{status:'active',leftBy:[]});d.surveillance.ended=false;own.patientAssigned=false;c.status='closed';own.call=d.id;own.status='scene';game.agresAction('leave');assert.equal(own.call,null);assert.equal(own.status,'reconditioning');assert.deepEqual(d.leftBy,[own.id]);});
+ok('51 : le chef d’agrès du VSAV fait ouvrir la porte par le VSR arrivé sur place',()=>{
+ const door={...c,id:951,status:'active',accessClosed:true,accessTask:null,reconComplete:true,patients:[]};state.calls.push(door);own.call=door.id;own.status='scene';
+ if(game.agresKitState().tab!=='action')game.agresKitAction('tab','action');game.renderRolePanel();assert.match(kit(),/data-agres="access" disabled/,'sans engin d’ouverture, pas de bouton trompeur');game.agresAction('access');assert(!door.accessTask);
+ const vsr=engines.find(e=>['VSR','VTU'].includes(e.kind)&&!e.external),kept={call:vsr.call,status:vsr.status,crew:vsr.crew};Object.assign(vsr,{call:door.id,status:'scene',crew:3});game.renderRolePanel();
+ assert(kit().includes(`Faire ouvrir la porte par ${vsr.id}`));game.agresAction('access');assert.equal(door.accessTask?.unit,vsr.id);Object.assign(vsr,kept);door.status='closed';});
 process.exit(process.exitCode||0);

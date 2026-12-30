@@ -44,3 +44,5 @@ export function engagementError(engines,c,staff,roster){
  staff-=engines.reduce((n,e)=>n+(e.outing?e.crew||0:0),0);
  return required>staff?`Effectif insuffisant : ${required} personnels nécessaires, ${staff} disponibles.`:null;
 }
+// Porte fermée : l'engin du chef d'agrès l'ouvre s'il le peut, sinon un autre engin équipé déjà sur place.
+export const accessOpener=(e,c,engines)=>{const able=x=>x.call===c.id&&x.status==='scene'&&accessCapable(x)&&x.crew>=2&&x.extricationTask==null;return able(e)?e:engines.find(able)||null;};

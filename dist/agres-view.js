@@ -2,7 +2,7 @@
 import {boardingPosition} from './crew.js';
 import {crewLeader} from './crew-identity.js';
 import {escapeHtml} from './player-profile.js';
-import {fireCapable} from './operations.js';
+import {fireCapable,accessOpener} from './operations.js';
 import {canRoadRefill,roadRefillStatus} from './road-refill.js';
 import {radioTitle} from './radio-titles.js';
 import {situationWithMeans} from './command.js';
@@ -105,7 +105,10 @@ export function sceneOrders(e,c,engines,vsav=null){
  }
  // Dispositif prévisionnel : sans victime à prendre en charge, le chef d'agrès peut rentrer avant la fin.
  if(c.surveillance&&!c.surveillance.ended)order('leave','Quitter le dispositif · rentrer au CIS',{title:`Fin prévue à ${surveillanceEnd(c)}`});
- if(c.accessClosed&&c.reconComplete&&!c.accessTask)order('access','Ouvrir la porte',{primary:true});
+ if(c.accessClosed&&c.reconComplete&&!c.accessTask){
+  const opener=accessOpener(e,c,engines);
+  order('access',!opener?'Porte fermée · engin d’ouverture attendu':opener===e?'Ouvrir la porte':`Faire ouvrir la porte par ${escapeHtml(opener.id)}`,{primary:true,disabled:!opener,title:opener?'':'Il faut un VTU, un FPT ou un VSR sur place : demandez-le dans l’onglet Radio'});
+ }
  const next=vsav?.find(x=>x.await);if(next)order(`vsav:${next.key}`,escapeHtml(next.button),{primary:true});
  const road=!vsav&&roadWork(e,c),fire=!vsav&&!road&&(fightsFire(e,c)||e.capacity>0&&count>0);
  if(road){
@@ -141,7 +144,7 @@ function agresScreen(s,e,c,engines,options={}){
  const crews=`<small>${fire?`${count} / ${nozzleLimit(e)} binômes engagés`:c.surveillance?`Surveillance jusqu’à ${surveillanceEnd(c)}, aucune victime pour le moment.`:c.reconComplete?(c.victimCount?'L’équipage prend les victimes en charge.':'Aucune lance nécessaire.'):'Après la reconnaissance.'}</small>`;
  const recon=step(c.reconComplete,'Reconnaissance',started&&!c.reconComplete?`<small>${Math.round((c.reconProgress||0)*100)} %</small>`:'',!c.reconComplete);
  const medical=givesBilan(e,c),samu=medical?step(samuSent(e,c),'Bilan au SAMU','',c.reconComplete&&!samuSent(e,c)):'',bilan=step(c.bilanSent,medical?'Bilan au CODIS':'Bilan à la salle','',c.reconComplete&&!c.bilanSent&&(!medical||samuSent(e,c)));
- const access=c.accessClosed&&c.reconComplete?step(false,'Accès fermé',c.accessTask?'<small>Ouverture en cours</small>':'',true):'';
+ const access=c.accessClosed&&c.reconComplete?step(false,'Accès fermé',`<small>${c.accessTask?'Ouverture en cours':accessOpener(e,c,engines)?'À faire ouvrir : onglet Action':'VTU, FPT ou VSR nécessaire : renfort par la radio'}</small>`,true):'';
  // FPT sur accident : protection incendie, puis désincarcération si une victime est coincée.
  const road=roadWork(e,c)?roadSteps(e,c):'';
  return head+card+orders+`<ol class="agresSteps">${leads?recon:''}${samu}${leads&&!c.prevention?bilan:''}${access}${vsav||road||step(count>0||!fire&&c.reconComplete,'Binômes',crews,fire&&!count)}</ol>`;
